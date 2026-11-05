@@ -1,5 +1,5 @@
 import { CustomError } from '../../ErrorHandler/CustomError'
-import { db } from '../../Infrastructure/Database'
+import { db } from '../../Infrastructure/Database/config/database.config'
 import AuditLogRepo from '../AuditLog/AuditLog.repo'
 import { VAuth } from '../Auth/auth.validator'
 import ClientRepo from '../Client/Client.repo'
@@ -17,10 +17,10 @@ export const dealService = {
       clientId: body.clientId,
     })
     if (!client) {
-      throw new CustomError(404, 'client not found', 'NOT_FOUND')
+      throw new CustomError(404)
     }
     if (client && client.organizationId != param.organizationId) {
-      throw new CustomError(400, 'invalid client seleted', 'BAD_REQUEST')
+      throw new CustomError(400)
     }
     const deal = await db.transaction(async (tx) => {
       const createdDeal = await DealRepo.create(tx, {
@@ -28,7 +28,7 @@ export const dealService = {
         organizationId: param.organizationId,
       })
       if (!createdDeal) {
-        throw new CustomError(500, 'deal not created', 'SERVER_ERROR')
+        throw new CustomError(500)
       }
       await AuditLogRepo.create(tx, {
         organizationId: createdDeal.organizationId,
@@ -52,7 +52,7 @@ export const dealService = {
       organizationId: param.organizationId,
     })
     if (!foundDeal) {
-      throw new CustomError(404, 'Deal not found', 'DEAL_NOT_FOUND')
+      throw new CustomError(404)
     }
 
     return foundDeal
@@ -77,15 +77,14 @@ export const dealService = {
       dealId: param.dealId,
       organizationId: param.organizationId,
     })
-    if (!found) throw new CustomError(404, 'Deal not found', 'NOT_FOUND')
+    if (!found) throw new CustomError(404)
     const updatedDeal = await db.transaction(async (tx) => {
       const updated = await DealRepo.update(tx, {
         dealId: param.dealId,
         organizationId: param.organizationId,
         ...body,
       })
-      if (!updated)
-        throw new CustomError(500, 'deal not updated', 'SOMETHING_WENT_WRONG')
+      if (!updated) throw new CustomError(500)
       await AuditLogRepo.create(tx, {
         organizationId: updated.organizationId,
         userId: user.userId,
@@ -120,7 +119,7 @@ export const dealService = {
         dealId: param.dealId,
         organizationId: param.organizationId,
       })
-      if (!deleted) throw new CustomError(404, 'deal not found', 'NOT_FOUND')
+      if (!deleted) throw new CustomError(404)
       await AuditLogRepo.create(tx, {
         organizationId: param.organizationId,
         userId: user.userId,

@@ -17,6 +17,7 @@ export const authorize = {
         organizationId: params.organizationId,
         userId: request.user.userId,
       })
+      console.log(member)
       if (!member) throw new CustomError(403)
       if (!allowedRoles.includes(member.role)) throw new CustomError(403)
     }
@@ -32,26 +33,16 @@ export const authorize = {
       }
       const params = request.params as VOrganizationMember.memberId
       const targetMember = await OrganizationMembersRepo.getById({ ...params })
-      if (!targetMember)
-        throw new CustomError(404)
+      if (!targetMember) throw new CustomError(404)
       if (targetMember.user.id === request.user.userId)
-        throw new CustomError(
-          400,
-          `you can not ${action} yourself`,
-        )
+        throw new CustomError(400, `you can not ${action} yourself`)
       const requestingMember = await OrganizationMembersRepo.getByUserId({
         organizationId: params.organizationId,
         userId: request.user.userId,
       })
-      if (!requestingMember)
-        throw new CustomError(
-          403
-        )
+      if (!requestingMember) throw new CustomError(403)
       if (targetMember.role === 'owner')
-        throw new CustomError(
-          403,
-          `you can not ${action} owner`,
-        )
+        throw new CustomError(403, `you can not ${action} owner`)
       if (requestingMember.role === 'admin' && targetMember.role === 'admin')
         throw new CustomError(
           403,
@@ -63,17 +54,13 @@ export const authorize = {
     return async (request: FastifyRequest) => {
       const params = request.params as VOrganizationInvitation.invitationId
       const invitation = await OrganizationInvitationRepo.getById({ ...params })
-      if (!invitation)
-        throw new CustomError(404)
+      if (!invitation) throw new CustomError(404)
       const organization = await OrganizationRepo.getById({
         organizationId: params.organizationId,
       })
-      if (!organization)
-        throw new CustomError(404)
+      if (!organization) throw new CustomError(404)
       if (request.user.userId != organization.owner.id) {
-        throw new CustomError(
-          403
-        )
+        throw new CustomError(403)
       }
     }
   },

@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm'
 import { VAuth } from './auth.validator'
 import { users } from '../../Infrastructure/Database/schemas/users.Schema'
-import { db } from '../../Infrastructure/Database'
+import { db } from '../../Infrastructure/Database/config/database.config'
 
 class AuthRepo {
   public async create(data: typeof users.$inferInsert) {
@@ -61,6 +61,7 @@ class AuthRepo {
         .select()
         .from(users)
         .where(eq(users.refreshToken, data.refreshToken))
+        .limit(1)
     )[0]
   }
 }

@@ -11,7 +11,7 @@ import {
   SQL,
 } from 'drizzle-orm'
 import { VConversationMember } from './conversationMember.validator'
-import { db } from '../../Infrastructure/Database'
+import { db } from '../../Infrastructure/Database/config/database.config'
 import { conversation_members } from '../../Infrastructure/Database/schemas/conversation_members.Schema'
 import { CursorTypes } from '../../Utils/Cursor/cursor.types'
 import { users } from '../../Infrastructure/Database/schemas/users.Schema'

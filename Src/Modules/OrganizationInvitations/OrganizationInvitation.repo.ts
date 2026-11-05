@@ -3,7 +3,7 @@ import { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import { organization_invitations } from '../../Infrastructure/Database/schemas/organization_invitation.Schema'
 import { VOrganizationInvitation } from './organizationInvitation.validator'
 import { users } from '../../Infrastructure/Database/schemas/users.Schema'
-import { db } from '../../Infrastructure/Database'
+import { db } from '../../Infrastructure/Database/config/database.config'
 import organizationInvitationRefColumns from './organizationInvitation.refrence'
 import userRefColumns from '../User/user.reference'
 class OrganizationInvitationRepo {

@@ -26,7 +26,7 @@ export const auditLogService = {
     const auditLog = await AuditLogRepo.findById(param)
 
     if (!auditLog) {
-      throw new CustomError(404, 'Audit log not found', 'AUDIT_LOG_NOT_FOUND')
+      throw new CustomError(404)
     }
 
     return auditLog

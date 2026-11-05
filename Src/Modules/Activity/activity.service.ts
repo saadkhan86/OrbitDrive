@@ -1,5 +1,5 @@
 import { CustomError } from '../../ErrorHandler/CustomError'
-import { db } from '../../Infrastructure/Database'
+import { db } from '../../Infrastructure/Database/config/database.config'
 import { cursorUtils } from '../../Utils/Cursor/cursor.utils'
 import AuditLogRepo from '../AuditLog/AuditLog.repo'
 import { VAuth } from '../Auth/auth.validator'
@@ -20,8 +20,7 @@ export const activityService = {
         organizationId: param.organizationId,
         userId: user.userId,
       })
-      if (!created)
-        throw new CustomError(500, 'activity not created', 'SERVER_ERROR')
+      if (!created) throw new CustomError(500)
       await AuditLogRepo.create(tx, {
         organizationId: param.organizationId,
         userId: user.userId,
@@ -69,7 +68,7 @@ export const activityService = {
     const foundActivity = await ActivityRepo.findById({ ...param })
 
     if (!foundActivity) {
-      throw new CustomError(404, 'Activity not found', 'ACTIVITY_NOT_FOUND')
+      throw new CustomError(404)
     }
 
     return foundActivity
@@ -77,14 +76,14 @@ export const activityService = {
   findByClient: async (param: { clientId: string; organizationId: string }) => {
     const client = await ClientRepo.getById(param)
     if (!client) {
-      throw new CustomError(404, 'Client not found', 'CLIENT_NOT_FOUND')
+      throw new CustomError(404)
     }
     return await ActivityRepo.findByClient(param)
   },
   findByDeal: async (param: { dealId: string; organizationId: string }) => {
     const deal = await DealRepo.findById(param)
     if (!deal) {
-      throw new CustomError(404, 'Deal not found', 'DEAL_NOT_FOUND')
+      throw new CustomError(404)
     }
     return await ActivityRepo.findByDeal(param)
   },
@@ -96,7 +95,7 @@ export const activityService = {
     const existingActivity = await ActivityRepo.findById({ ...param })
 
     if (!existingActivity) {
-      throw new CustomError(404, 'Activity not found', 'ACTIVITY_NOT_FOUND')
+      throw new CustomError(404)
     }
 
     if (body.clientId) {
@@ -106,7 +105,7 @@ export const activityService = {
       })
 
       if (!client) {
-        throw new CustomError(404, 'Client not found', 'CLIENT_NOT_FOUND')
+        throw new CustomError(404)
       }
     }
 
@@ -117,7 +116,7 @@ export const activityService = {
       })
 
       if (!deal) {
-        throw new CustomError(404, 'Deal not found', 'DEAL_NOT_FOUND')
+        throw new CustomError(404)
       }
 
       const clientId =
@@ -127,9 +126,8 @@ export const activityService = {
 
       if (clientId && deal.client.id !== clientId) {
         throw new CustomError(
-          400,
+          409,
           'Deal does not belong to the specified client',
-          'DEAL_CLIENT_MISMATCH',
         )
       }
     }
@@ -168,7 +166,7 @@ export const activityService = {
     const existingActivity = await ActivityRepo.findById({ ...param })
 
     if (!existingActivity) {
-      throw new CustomError(404, 'Activity not found', 'ACTIVITY_NOT_FOUND')
+      throw new CustomError(404)
     }
 
     await db.transaction(async (tx) => {

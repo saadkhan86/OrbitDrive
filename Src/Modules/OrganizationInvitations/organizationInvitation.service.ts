@@ -10,7 +10,7 @@ import OrganizationMembersRepo from '../OrganizationMember/OrganizationMembers.r
 import UserRepo from '../User/User.repo'
 import OrganizationInvitationRepo from './OrganizationInvitation.repo'
 import { VOrganizationInvitation } from './organizationInvitation.validator'
-import { db } from '../../Infrastructure/Database'
+import { db } from '../../Infrastructure/Database/config/database.config'
 import { getIo } from '../../Infrastructure/Socket/server.socket'
 
 export const organizationInvitationService = {
@@ -20,11 +20,7 @@ export const organizationInvitationService = {
     body: VOrganizationInvitation.create,
   ) => {
     if (body.email.toLowerCase() == user.email.toLowerCase()) {
-      throw new CustomError(
-        409,
-        'You can not create invitation to self',
-        'CANNOT_CREATE_INVITATION_TO_SELF',
-      )
+      throw new CustomError(409, 'You can not create invitation to self')
     }
     const { invitations, count } = await OrganizationInvitationRepo.query({
       organizationId: param.organizationId,
@@ -33,18 +29,10 @@ export const organizationInvitationService = {
       limit: 1,
     })
     if (invitations.length == 1 && invitations[0]?.status == 'pending') {
-      throw new CustomError(
-        409,
-        'Invitation already exists',
-        'INVITATION_ALREADY_EXISTS',
-      )
+      throw new CustomError(409)
     }
     if (invitations.length == 1 && invitations[0]?.status == 'accepted') {
-      throw new CustomError(
-        409,
-        'Invitation already accepted',
-        'INVITATION_ALREADY_ACCEPTED',
-      )
+      throw new CustomError(409, 'Invitation already accepted')
     }
     const targetUser = await UserRepo.findByEmail({ email: body.email })
     const token = await tokenUtils.generateToken()
@@ -59,12 +47,7 @@ export const organizationInvitationService = {
         expiresAt,
         createdBy: user.userId,
       })
-      if (!createdInvitation)
-        throw new CustomError(
-          500,
-          'something went wrong',
-          'SOMETHING_WENT_WRONG',
-        )
+      if (!createdInvitation) throw new CustomError(500)
       await AuditLogRepo.create(tx, {
         organizationId: param.organizationId,
         action: 'invite',
@@ -96,11 +79,7 @@ export const organizationInvitationService = {
       organizationId: invitation.organizationId,
     })
     if (!organization) {
-      throw new CustomError(
-        404,
-        'Organization Not Found',
-        'ORGANIZATION_NOT_FOUND',
-      )
+      throw new CustomError(404)
     }
     await Promise.all([
       await EmailQueue.addEmailJob('organization-invitation-job', {
@@ -133,7 +112,7 @@ export const organizationInvitationService = {
   getById: async (param: VOrganizationInvitation.invitationId) => {
     const foundInvitation = await OrganizationInvitationRepo.getById(param)
     if (!foundInvitation) {
-      throw new CustomError(404, 'Invitation not found', 'INVITATION_NOT_FOUND')
+      throw new CustomError(404)
     }
     return foundInvitation
   },
@@ -144,14 +123,10 @@ export const organizationInvitationService = {
   ) => {
     const invitation = await OrganizationInvitationRepo.getById({ ...param })
     if (!invitation) {
-      throw new CustomError(404, 'Invitation not found', 'NOT_FOUND')
+      throw new CustomError(404)
     }
     if (invitation.status == 'accepted') {
-      throw new CustomError(
-        400,
-        'Accepted invitation can not be edited',
-        'CANNOT_EDIT_INVITATION',
-      )
+      throw new CustomError(400, 'Accepted invitation can not be edited')
     }
     await db.transaction(async (tx) => {
       const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
@@ -167,7 +142,7 @@ export const organizationInvitationService = {
         createdBy: user.userId,
       })
       if (!editedInvitation) {
-        throw new CustomError(404, 'invitation not found', 'NOT_FOUND')
+        throw new CustomError(404)
       }
       await AuditLogRepo.create(tx, {
         organizationId: editedInvitation.organizationId,
@@ -211,22 +186,14 @@ export const organizationInvitationService = {
       token: hashToken,
     })
     if (!invitation) {
-      throw new CustomError(
-        404,
-        'Invalid invitation token',
-        'INVALID_INVITATION_token',
-      )
+      throw new CustomError(404)
     }
     if (
       invitation.status == 'accepted' ||
       invitation.status == 'expired' ||
       invitation.status == 'revoked'
     ) {
-      throw new CustomError(
-        409,
-        `Invitation ${invitation.status}`,
-        `INVITATION_${invitation.status.toUpperCase()}`,
-      )
+      throw new CustomError(409, `Invitation ${invitation.status}`)
     }
     if (invitation.expiresAt && invitation.expiresAt < new Date()) {
       await db.transaction(async (tx) => {
@@ -235,14 +202,10 @@ export const organizationInvitationService = {
           status: 'expired',
         })
       })
-      throw new CustomError(410, 'Invitation expired', 'INVITATION_EXPIRED')
+      throw new CustomError(401)
     }
     if (invitation.email.toLowerCase() !== user.email.toLowerCase()) {
-      throw new CustomError(
-        403,
-        'This invitation belongs to a different email',
-        'INVITATION_EMAIL_MISMATCH',
-      )
+      throw new CustomError(403, 'This invitation belongs to a different email')
     }
     const member = await db.transaction(async (tx) => {
       const accepted = await OrganizationInvitationRepo.update(tx, {
@@ -252,12 +215,7 @@ export const organizationInvitationService = {
         acceptedAt: new Date(),
         expiresAt: null,
       })
-      if (!accepted)
-        throw new CustomError(
-          500,
-          'something went wrong',
-          'SOMETHING_WENT_WRONG',
-        )
+      if (!accepted) throw new CustomError(500)
       const createdMember = await OrganizationMembersRepo.create(tx, {
         organizationId: accepted.organizationId,
         userId: user.userId,

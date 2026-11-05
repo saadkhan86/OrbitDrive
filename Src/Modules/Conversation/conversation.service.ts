@@ -39,8 +39,7 @@ export const conversationService = {
       ...param,
       ...query,
     })
-    if (!conversation)
-      throw new CustomError(404, 'conversation not found', 'NOT_FOUND')
+    if (!conversation) throw new CustomError(404)
     const latestMessages = await MessageRepo.query({
       conversationId: conversation.id,
       limit: 1,

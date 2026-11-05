@@ -4,7 +4,7 @@ import { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import { VClient } from './client.validator'
 import clientRefColumns from './client.refrence'
 import { clients } from '../../Infrastructure/Database/schemas/clients.Schema'
-import { db } from '../../Infrastructure/Database'
+import { db } from '../../Infrastructure/Database/config/database.config'
 
 class ClientRepo {
   public async create(tx: NodePgDatabase, data: typeof clients.$inferInsert) {

@@ -34,13 +34,7 @@ export const notificationService = {
       userId: user.userId,
     })
 
-    if (!data) {
-      throw new CustomError(
-        404,
-        'Notification not found',
-        'NOTIFICATION_NOT_FOUND',
-      )
-    }
+    if (!data) throw new CustomError(404)
 
     return data
   },

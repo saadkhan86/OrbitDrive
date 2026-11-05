@@ -1,5 +1,5 @@
 import { CustomError } from '../../ErrorHandler/CustomError'
-import { db } from '../../Infrastructure/Database'
+import { db } from '../../Infrastructure/Database/config/database.config'
 import AuditLogRepo from '../AuditLog/AuditLog.repo'
 import { VAuth } from '../Auth/auth.validator'
 import ClientRepo from './Client.repo'
@@ -22,7 +22,7 @@ export const clientService = {
         notes: body.notes,
       })
       if (!createdClient) {
-        throw new CustomError(500, 'client not created', 'SERVER_ERROR')
+        throw new CustomError(500)
       }
       await AuditLogRepo.create(tx, {
         organizationId: createdClient.organizationId,
@@ -51,7 +51,7 @@ export const clientService = {
     const foundClient = await ClientRepo.getById({ ...param })
 
     if (!foundClient) {
-      throw new CustomError(404, 'Client not found', 'CLIENT_NOT_FOUND')
+      throw new CustomError(404)
     }
 
     return foundClient
@@ -63,12 +63,7 @@ export const clientService = {
   ) => {
     const updatedClient = await db.transaction(async (tx) => {
       const updated = await ClientRepo.update(tx, { ...param, ...body })
-      if (!updated)
-        throw new CustomError(
-          500,
-          'something went wrong while updating client',
-          'SERVER_ERROR',
-        )
+      if (!updated) throw new CustomError(500)
       await AuditLogRepo.create(tx, {
         organizationId: param.organizationId,
         action: 'update',
@@ -87,7 +82,7 @@ export const clientService = {
   delete: async (user: VAuth.userId, data: VClient.clientId) => {
     const client = await db.transaction(async (tx) => {
       const deleted = await ClientRepo.delete(tx, { ...data })
-      if (!deleted) throw new CustomError(404, 'Client Not Found', 'NOT_FOUND')
+      if (!deleted) throw new CustomError(404)
       await AuditLogRepo.create(tx, {
         organizationId: deleted.organizationId,
         action: 'delete',

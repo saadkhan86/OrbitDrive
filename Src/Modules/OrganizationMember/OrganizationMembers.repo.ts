@@ -1,5 +1,5 @@
 import { and, count, desc, eq, getTableColumns, ilike } from 'drizzle-orm'
-import { db } from '../../Infrastructure/Database'
+import { db } from '../../Infrastructure/Database/config/database.config'
 import { VAuth } from '../Auth/auth.validator'
 import { organization_members } from '../../Infrastructure/Database/schemas/organization_members.Schema'
 import { organizations } from '../../Infrastructure/Database/schemas/organization.Schema'

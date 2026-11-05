@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer'
-import { loadEnv } from '../../../Config/env.config'
+import { loadEnv } from '../../Config/env.config'
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   pool: true,

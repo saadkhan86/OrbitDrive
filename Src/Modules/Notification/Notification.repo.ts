@@ -15,7 +15,7 @@ import notificationRefColumns from './notification.refrence'
 import organizationRefColumns from '../Organization/organization.refrence'
 import { notifications } from '../../Infrastructure/Database/schemas/notification.Schema'
 import { CursorTypes } from '../../Utils/Cursor/cursor.types'
-import { db } from '../../Infrastructure/Database'
+import { db } from '../../Infrastructure/Database/config/database.config'
 import { organizations } from '../../Infrastructure/Database/schemas/organization.Schema'
 
 class NotificationRepo {

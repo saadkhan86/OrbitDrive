@@ -1,5 +1,5 @@
 import { CustomError } from '../../ErrorHandler/CustomError'
-import { db } from '../../Infrastructure/Database'
+import { db } from '../../Infrastructure/Database/config/database.config'
 import { getIo } from '../../Infrastructure/Socket/server.socket'
 import AuditLogRepo from '../AuditLog/AuditLog.repo'
 import { VAuth } from '../Auth/auth.validator'
@@ -30,8 +30,7 @@ export const organizationMemberService = {
   },
   getById: async (param: VOrganizationMember.memberId) => {
     const member = await OrganizationMembersRepo.getById({ ...param })
-    if (!member)
-      throw new CustomError(404, 'organization member not found', 'NOT_FOUND')
+    if (!member) throw new CustomError(404)
     return member
   },
   update: async (
@@ -44,7 +43,7 @@ export const organizationMemberService = {
     })
 
     if (!targetOrganizationMember) {
-      throw new CustomError(404, 'organization member not found', 'NOT_FOUND')
+      throw new CustomError(404)
     }
 
     const member = await db.transaction(async (tx) => {
@@ -87,14 +86,10 @@ export const organizationMemberService = {
       ...param,
     })
     if (!targetOrganizationMember) {
-      throw new CustomError(404, 'organization member not found', 'NOT_FOUND')
+      throw new CustomError(404)
     }
     if (targetOrganizationMember.user.id == user.userId) {
-      throw new CustomError(
-        403,
-        'You cannot delete yourself',
-        'CANNOT_DELETE_SELF_ROLE',
-      )
+      throw new CustomError(403, 'You cannot delete yourself')
     }
     const member = await db.transaction(async (tx) => {
       await Promise.all([

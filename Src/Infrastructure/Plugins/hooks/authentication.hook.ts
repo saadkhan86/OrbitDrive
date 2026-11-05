@@ -14,7 +14,6 @@ export const authenticate = {
     request.user = {
       userId: user.id,
       email: user.email,
-      type: 'access',
     }
   },
 }

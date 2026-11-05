@@ -6,7 +6,7 @@ import inviteQueue from '../Queues/Invite.queue.js'
 import { redisConnection } from '../../Redis/Config/redis.config.js'
 
 import { loadEnv } from '../../../Config/env.config.js'
-import { db } from '../../Database/index.js'
+import { db } from '../../Database/config/database.config.js'
 import { organization_invitations } from '../../Database/schemas/organization_invitation.Schema.js'
 
 export const inviteWorker = new Worker(

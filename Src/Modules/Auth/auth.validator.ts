@@ -41,8 +41,8 @@ export const authValidator = {
       .meta({ example: 'Saad@123456' }),
   }),
   passwordReset: z.object({
-    token: z.string({ message: 'invalid token' }).length(64, {
-      message: 'Token must be 64 characters long',
+    token: z.string({ message: 'invalid token' }).length(36, {
+      message: 'Token must be 36 characters long',
     }),
     password: z
       .string()

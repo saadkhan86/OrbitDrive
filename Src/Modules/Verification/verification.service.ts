@@ -12,17 +12,11 @@ export const verificationService = {
   verifyEmailVerification: async (body: VVerification.emailVerification) => {
     const hashedToken = await tokenUtils.hashToken(body.token!)
     const session = await redisTokenUtils.get('email-verification', hashedToken)
-    if (!session || !session.userId)
-      throw new CustomError(410, 'Expired token', 'EXPIRED_TOKEN')
+    if (!session || !session.userId) throw new CustomError(401)
     const updatedUser = await AuthRepo.updateIsEmailVerified({
       userId: session.userId,
     })
-    if (!updatedUser)
-      throw new CustomError(
-        500,
-        'something went wrong while verifying email',
-        'COULD_NOT_VERIFY',
-      )
+    if (!updatedUser) throw new CustomError(500)
     await Promise.all([
       redisTokenUtils.delete('email-verification', hashedToken),
       redisTokenUtils.delete('email-verification', session.userId),
@@ -36,16 +30,12 @@ export const verificationService = {
   resendEmailVerification: async (body: VVerification.emailVerification) => {
     const user = await UserRepo.findByEmail({ email: body.email! })
     if (!user)
-      throw new CustomError(
-        404,
-        'User not found associated with this email',
-        'USER_NOT_FOUND',
-      )
+      throw new CustomError(404, 'User not found associated with this email')
 
     if (user.isEmailVerified)
-      throw new CustomError(409, 'Email already verified', 'ALREADY_VERIFIED')
+      throw new CustomError(409, 'Email already verified')
     const session = await redisTokenUtils.get('email-verification', user.id)
-    if (session) throw new CustomError(409, 'OTP already sent', 'ALREADY_SENT')
+    if (session) throw new CustomError(429, 'OTP already sent')
     const otp = randomInt(100000, 1000000).toString()
     const hashedToken = await tokenUtils.hashToken(otp)
     await Promise.all([
@@ -67,9 +57,7 @@ export const verificationService = {
   passwordResetVerification: async (body: VVerification.passwordReset) => {
     const hashedToken = await tokenUtils.hashToken(body.token)
     const session = await redisTokenUtils.get('password-reset', hashedToken)
-    if (!session || !session.userId) {
-      throw new CustomError(400, 'OTP has been expired', 'EXPIRED_TOKEN')
-    }
+    if (!session || !session.userId) throw new CustomError(400, 'Expired OTP')
     await Promise.all([
       redisTokenUtils.delete('password-reset', hashedToken),
       redisTokenUtils.delete('password-reset', session.userId),

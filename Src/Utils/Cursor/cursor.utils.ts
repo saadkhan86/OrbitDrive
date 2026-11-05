@@ -26,7 +26,7 @@ export const cursorUtils = {
 
       return payload as CursorTypes['CursorPayload']
     } catch {
-      throw new CustomError(400, 'Invalid cursor', 'INVALID_INPUT')
+      throw new CustomError(400, 'Invalid cursor')
     }
   },
 }

@@ -32,7 +32,7 @@ export const dealRouter = async (app: FastifyInstance) => {
         params: dealValidator.organizationId,
         querystring: dealValidator.query,
       },
-      preHandler: authorize.role(['admin', 'member', 'owner']),
+      preHandler: authorize.role(),
     },
     dealController.query,
   )

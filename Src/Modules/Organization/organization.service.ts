@@ -1,4 +1,4 @@
-import { db } from '../../Infrastructure/Database'
+import { db } from '../../Infrastructure/Database/config/database.config'
 import { CustomError } from '../../ErrorHandler/CustomError'
 import { VAuth } from '../Auth/auth.validator'
 import OrganizationMembersRepo from '../OrganizationMember/OrganizationMembers.repo'
@@ -16,8 +16,7 @@ export const organizationService = {
         name: body.name,
         slug,
       })
-      if (!createdOrganization)
-        throw new CustomError(500, 'organization not created', 'SERVER_ERROR')
+      if (!createdOrganization) throw new CustomError(500)
       await OrganizationMembersRepo.create(tx, {
         organizationId: createdOrganization.id,
         userId: user.userId,
@@ -43,7 +42,7 @@ export const organizationService = {
       organizationId: param.organizationId,
     })
     if (!organization) {
-      throw new CustomError(404, 'organization not found', 'NOT_FOUND')
+      throw new CustomError(404)
     }
     return organization
   },

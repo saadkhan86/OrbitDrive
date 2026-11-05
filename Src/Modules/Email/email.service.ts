@@ -1,5 +1,5 @@
 import { loadEnv } from '../../Config/env.config.js'
-import transporter from '../../Infrastructure/Mail/Config/transporter.config.js'
+import transporter from '../../Infrastructure/Mail/transporter.config.js'
 import { EmailJobData } from '../../Infrastructure/Queue/Types/jobs.types.js'
 import { EmailType } from './email.type.js'
 

@@ -10,7 +10,7 @@ import {
   swaggerPlugin,
 } from './Infrastructure/Plugins/fastify/fastify.plugins'
 import { responseTimeHook } from './Infrastructure/Plugins/hooks/responseTime.hook'
-import { checkDatabaseConnection } from './Infrastructure/Database'
+import { checkDatabaseConnection } from './Infrastructure/Database/config/database.config'
 import { SocketServer } from './Infrastructure/Socket/server.socket'
 export const startServer = async (app: FastifyInstance) => {
   await checkDatabaseConnection()

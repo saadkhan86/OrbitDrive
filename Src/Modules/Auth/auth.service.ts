@@ -14,11 +14,10 @@ export const authService = {
     if (isExist && !isExist.isEmailVerified)
       throw new CustomError(
         409,
-        'Email already exists but email verification is pending',
-        'EMAIL_ALREADY_EXISTS',
+        'Email already registered. Please verify your email to continue.',
       )
     if (isExist && isExist.isEmailVerified)
-      throw new CustomError(409, 'Email already exists', 'EMAIL_ALREADY_EXISTS')
+      throw new CustomError(409, 'Email already exists')
     const passwordHash = await argon2.hash(body.password)
     const otp = randomInt(100000, 1000000).toString()
     const hashedToken = await tokenUtils.hashToken(otp)
@@ -26,8 +25,7 @@ export const authService = {
       ...body,
       passwordHash,
     })
-    if (!user)
-      throw new CustomError(500, 'something went wrong', 'SOMETHING_WENT_WRONG')
+    if (!user) throw new CustomError(500)
     await EmailQueue.addEmailJob('email-verification-job', {
       email: user.email,
       name: user.fullName,
@@ -42,46 +40,29 @@ export const authService = {
     return user
   },
   login: async (body: VAuth.login) => {
-    const user = await AuthRepo.findByEmail({ email: body.email })
-    if (!user)
-      throw new CustomError(401, 'User does not exist', 'USER_NOT_FOUND')
+    const user = await AuthRepo.findByEmail({
+      email: body.email,
+    })
+    if (!user) throw new CustomError(404)
     if (!user.isEmailVerified)
-      throw new CustomError(
-        403,
-        'Email verification is pending.Verify your email first',
-        'EMAIL_VERIFICATION_PENDING',
-      )
+      throw new CustomError(403, 'Please verify your email to continue.')
     const isMatch = await argon2.verify(user.passwordHash, body.password)
-    if (!isMatch)
-      throw new CustomError(401, 'Invalid credentials', 'INVALID_CREDENTIALS')
+    if (!isMatch) throw new CustomError(401)
     const refreshToken = await tokenUtils.generateToken()
-    await AuthRepo.updateRefreshToken({
+    const updated = await AuthRepo.updateRefreshToken({
       userId: user.id,
       refreshToken,
     })
-    return { refreshToken, user }
+    return { refreshToken, user: updated! }
   },
   forgotPassword: async (body: VAuth.email) => {
     const user = await AuthRepo.findByEmail({ email: body.email })
-    if (!user)
-      throw new CustomError(
-        404,
-        'User not found associated with this email',
-        'USER_NOT_FOUND',
-      )
+    if (!user) throw new CustomError(404)
     if (!user.isEmailVerified)
-      throw new CustomError(
-        403,
-        'User email is not verified',
-        'EMAIL_NOT_VERIFIED',
-      )
+      throw new CustomError(403, 'User email is not verified')
     const session = await redisTokenUtils.get('password-reset', user.id)
     if (session) {
-      throw new CustomError(
-        400,
-        'OTP already sent! check your inbox',
-        'ALREADY_SENT',
-      )
+      throw new CustomError(400, 'OTP already sent! check your inbox')
     }
     const otp = randomInt(100000, 1000000).toString()
     const hashedToken = await tokenUtils.hashToken(otp)
@@ -104,7 +85,7 @@ export const authService = {
     const hashedToken = await tokenUtils.hashToken(body.token)
     const session = await redisTokenUtils.get('password-reset', hashedToken)
     if (!session || !session.userId) {
-      throw new CustomError(500, 'request a new OTP', 'SERVER_ERROR')
+      throw new CustomError(401, 'Invalid token')
     }
     await Promise.all([
       redisTokenUtils.delete('password-reset', body.token),
@@ -117,12 +98,11 @@ export const authService = {
     })
     return true
   },
-  refresh: async (param: VAuth.refreshToken) => {
+  refresh: async (body: VAuth.refreshToken) => {
     const user = await AuthRepo.findByRefreshToken({
-      refreshToken: param.refreshToken,
+      refreshToken: body.refreshToken,
     })
-    if (!user)
-      throw new CustomError(400, 'Invalid Token! try to login', 'INVALID_TOKEN')
+    if (!user) throw new CustomError(401)
     const refreshToken = await tokenUtils.generateToken()
     await AuthRepo.updateRefreshToken({
       refreshToken,

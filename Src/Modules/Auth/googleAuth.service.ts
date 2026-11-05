@@ -21,7 +21,7 @@ export const googleAuthService = {
       !googlePayload.email ||
       !googlePayload.email_verified
     ) {
-      throw new CustomError(400, 'Invalid Google Token', 'INVALID_TOKEN')
+      throw new CustomError(400, 'Invalid Google Token')
     }
     let user = await UserRepo.findBypid(googlePayload.sub)
     const refreshToken = await tokenUtils.generateToken()
@@ -54,7 +54,7 @@ export const googleAuthService = {
       }
     }
     if (!user) {
-      throw new CustomError(404, 'User not found', 'USER_NOT_FOUND')
+      throw new CustomError(404)
     }
     await AuthRepo.updateRefreshToken({ userId: user.id, refreshToken })
     return { refreshToken, user }

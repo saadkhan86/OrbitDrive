@@ -5,7 +5,7 @@ import clientRefColumns from '../Client/client.refrence'
 import dealRefColumns from './deal.refrence'
 import { deals } from '../../Infrastructure/Database/schemas/deals.Schema'
 import { clients } from '../../Infrastructure/Database/schemas/clients.Schema'
-import { db } from '../../Infrastructure/Database'
+import { db } from '../../Infrastructure/Database/config/database.config'
 
 class DealRepo {
   public async create(

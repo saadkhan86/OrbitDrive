@@ -6,9 +6,8 @@ import { authenticate } from '../../Infrastructure/Plugins/hooks/authentication.
 export const userRouter = async (app: FastifyInstance) => {
   app.addHook('onRoute', (route) => {
     route.schema = { ...route.schema, tags: ['user'] }
-    route.preHandler = authenticate.user
   })
-
+  app.addHook('preHandler', authenticate.user)
   app.get(
     '/me',
     {
@@ -41,7 +40,7 @@ export const userRouter = async (app: FastifyInstance) => {
   )
 
   app.get(
-    '/query',
+    '/',
     {
       schema: {
         summary: 'Search or filter users by query parameters',

@@ -1,7 +1,7 @@
 import { and, desc, eq, ilike, lt, or, SQL } from 'drizzle-orm'
 import { VAuth } from '../Auth/auth.validator'
 import { users } from '../../Infrastructure/Database/schemas/users.Schema'
-import { db } from '../../Infrastructure/Database'
+import { db } from '../../Infrastructure/Database/config/database.config'
 import { VUser } from './user.validator'
 import userRefColumns from './user.reference'
 import { CursorTypes } from '../../Utils/Cursor/cursor.types'

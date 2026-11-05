@@ -1,5 +1,5 @@
 import { CustomError } from '../../ErrorHandler/CustomError'
-import { db } from '../../Infrastructure/Database'
+import { db } from '../../Infrastructure/Database/config/database.config'
 import { getIo } from '../../Infrastructure/Socket/server.socket'
 import { cursorUtils } from '../../Utils/Cursor/cursor.utils'
 import AuditLogRepo from '../AuditLog/AuditLog.repo'
@@ -19,8 +19,7 @@ export const taskService = {
         ...body,
         organizationId: param.organizationId,
       })
-      if (!task)
-        throw new CustomError(500, 'task not created', 'SOMETHING_WENT_WRONG')
+      if (!task) throw new CustomError(500)
       await AuditLogRepo.create(tx, {
         organizationId: param.organizationId,
         userId: user.userId,
@@ -52,7 +51,7 @@ export const taskService = {
     const task = await TaskRepo.findById({ ...taskId })
 
     if (!task) {
-      throw new CustomError(404, 'Task not found', 'TASK_NOT_FOUND')
+      throw new CustomError(404)
     }
 
     return task
@@ -85,13 +84,12 @@ export const taskService = {
     const existingTask = await TaskRepo.findById({ ...param })
 
     if (!existingTask) {
-      throw new CustomError(404, 'Task not found', 'TASK_NOT_FOUND')
+      throw new CustomError(404)
     }
 
     const updatedTask = await db.transaction(async (tx) => {
       const updated = await TaskRepo.update(tx, { ...param, ...body })
-      if (!updated)
-        throw new CustomError(500, 'task not updated', 'SERVER_ERROR')
+      if (!updated) throw new CustomError(500)
       await AuditLogRepo.create(tx, {
         organizationId: updated!.organizationId,
         userId: user.userId,
@@ -120,7 +118,7 @@ export const taskService = {
   delete: async (user: VAuth.userId, param: VTask.taskId) => {
     await db.transaction(async (tx) => {
       const deleted = await TaskRepo.delete(tx, { ...param })
-      if (!deleted) throw new CustomError(404, 'task not found', 'NOT_FOUND')
+      if (!deleted) throw new CustomError(404)
       await AuditLogRepo.create(tx, {
         organizationId: deleted.organizationId,
         userId: user.userId,

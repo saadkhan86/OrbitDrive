@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "tsx watch ./Src/index.ts",
     "build": "tsc",
-    "start": "node ./Dist/index.js"
+    "start": "node ./Dist/index.js",
+    "db:seed": "tsx Src/Infrastructure/Database/seeds/search.seed.ts"
   },
   "keywords": [],
   "author": "Saad Muhammad Bin Ramzan",
