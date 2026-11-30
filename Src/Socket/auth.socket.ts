@@ -12,7 +12,7 @@ export const SocketAuth = (server: FastifyInstance) => {
             if (decoded.type != "access") return next(new Error("Invalid token"));
             const foundUser = await UserRepo.findById({ userId: decoded.userId })
             if (!foundUser) return next(new Error("User Not Found"));
-            (socket as AuthenticatedSocket).user = { userId: foundUser.id, email: foundUser.email, name: foundUser.fullName }
+            (socket as AuthenticatedSocket).user = { userId: foundUser.id, email: foundUser.email, fullName: foundUser.fullName }
             next()
         } catch (error) {
             next(new Error("Invalid or expired token"))

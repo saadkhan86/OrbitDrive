@@ -86,7 +86,7 @@ export const dealService = {
         metadata: {
           previous: {
             title: found.title,
-            clientId: found.clientId,
+            clientId: found.client.id,
             value: found.value,
           },
           updated: {

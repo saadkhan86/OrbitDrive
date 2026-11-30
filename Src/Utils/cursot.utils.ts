@@ -8,6 +8,7 @@ export const cusrorUtils = {
         return Buffer.from(JSON.stringify(payload)).toString("base64url")
     },
     decode: (cursor?: string): ICursor.CursorPayload | null => {
+
         if (!cursor) return null
         try {
             console.log(cursor)

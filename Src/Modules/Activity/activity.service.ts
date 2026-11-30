@@ -107,9 +107,9 @@ export const activityService = {
       }
 
       const clientId =
-        body.clientId !== undefined ? body.clientId : existingActivity.clientId;
+        body.clientId !== undefined ? body.clientId : existingActivity.client?.id;
 
-      if (clientId && deal.clientId !== clientId) {
+      if (clientId && deal.client.id !== clientId) {
         throw new CustomError(
           400,
           "Deal does not belong to the specified client",
@@ -133,8 +133,8 @@ export const activityService = {
           previous: {
             title: existingActivity.title,
             type: existingActivity.type,
-            clientId: existingActivity.clientId,
-            dealId: existingActivity.dealId,
+            clientId: existingActivity.client?.id,
+            dealId: existingActivity.deal?.id,
           },
           updated: {
             title: updated.title,
@@ -166,8 +166,8 @@ export const activityService = {
         metadata: {
           title: existingActivity.title,
           type: existingActivity.type,
-          clientId: existingActivity.clientId,
-          dealId: existingActivity.dealId,
+          clientId: existingActivity.client?.id,
+          dealId: existingActivity.deal?.id,
         },
       });
     })

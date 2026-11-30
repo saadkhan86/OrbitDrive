@@ -6,7 +6,7 @@ import { IReply } from "../../Interfaces/IReply";
 
 export const messageController = {
     query: async (request: FastifyRequest, reply: FastifyReply) => {
-        const messages: IReply.queryReturn = await messageService.query(request.params as VConversation.conversationId, request.body as VMessageValidator.query)
+        const messages: IReply.queryReturn = await messageService.query(request.params as VConversation.conversationId, request.query as VMessageValidator.query)
         reply.status(200).send({ success: true, message: "messages fetched successfully", data: { messages } })
     }
 }

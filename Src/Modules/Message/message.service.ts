@@ -7,6 +7,7 @@ import { VMessageValidator } from "./message.validator"
 export const messageService = {
     query: async (param: VConversation.conversationId, query: VMessageValidator.query): Promise<IReply.queryReturn> => {
         const decodedCursor = cusrorUtils.decode(query.cursor)
+        console.log(decodedCursor)
         const cursor = decodedCursor ? { createdAt: new Date(decodedCursor.createdAt), id: decodedCursor.id } : null
         const messages = await MessageRepo.query({ ...param, ...query, cursor })
         const hasNextPage = messages.length > query.limit

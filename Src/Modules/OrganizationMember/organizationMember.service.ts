@@ -46,7 +46,7 @@ export const organizationMemberService = {
         });
 
       await AuditLogRepo.create(tx, {
-        organizationId: targetOrganizationMember.organization.id,
+        organizationId: targetOrganizationMember.organizationId,
         action: "create",
         entityType: "organization_member",
         entityId: targetOrganizationMember.id,
@@ -62,7 +62,7 @@ export const organizationMemberService = {
       const notification = NotificationRepo.create(tx, {
         type: "role",
         userId: targetOrganizationMember.user.id!,
-        organizationId: targetOrganizationMember.organization.id,
+        organizationId: targetOrganizationMember.organizationId,
         title: `You role has been updated from ${targetOrganizationMember.role} to ${body.role}`,
       });
 
@@ -94,7 +94,7 @@ export const organizationMemberService = {
         ...param,
       });
       await AuditLogRepo.create(tx, {
-        organizationId: targetOrganizationMember.organization.id,
+        organizationId: targetOrganizationMember.organizationId,
         action: "delete",
         entityType: "organization_member",
         entityId: targetOrganizationMember.id,
@@ -108,7 +108,7 @@ export const organizationMemberService = {
       const notification = NotificationRepo.create(tx, {
         type: "role",
         userId: targetOrganizationMember.user.id,
-        organizationId: targetOrganizationMember.organization.id,
+        organizationId: targetOrganizationMember.organizationId,
         title: "You are removed from organization",
       })
       getIo().to(targetOrganizationMember.user.id).emit("new-notification", notification)

@@ -8,7 +8,7 @@ export const messageValidator = {
         messageId: z.uuid({ message: "invalid message id" })
     }),
     query: z.object({
-        cursor: z.string().optional(),
+        cursor: z.coerce.string().optional(),
         limit: z.coerce.number().optional().default(100)
     })
 

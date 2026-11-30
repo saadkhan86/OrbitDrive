@@ -49,7 +49,7 @@ export const authorize = {
       if (!invitation) throw new CustomError(404, "Invitation not found", "NOT_FOUND")
       const organization = await OrganizationRepo.getById({ organizationId: params.organizationId })
       if (!organization) throw new CustomError(404, "Organization not found", "NOT_FOUND")
-      if (request.user.userId != organization.ownerId) {
+      if (request.user.userId != organization.owner.id) {
         throw new CustomError(400, "Only owner can modify this invitation", "ACCESS_DENIED")
       }
     }
