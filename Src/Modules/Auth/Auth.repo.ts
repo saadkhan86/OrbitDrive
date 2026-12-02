@@ -12,14 +12,16 @@ class AuthRepo {
           fullName: data.fullName,
           email: data.email,
           passwordHash: data.passwordHash,
+          pid: data.pid || "",
+          provider: data.provider || "password",
+          profile: {
+            avatar: data.profile?.avatar || null,
+            bio: data.profile?.bio || null
+          },
+          isEmailVerified: data.isEmailVerified || false,
+          refreshToken: data.refreshToken || ""
         })
-        .returning({
-          id: users.id,
-          fullName: users.fullName,
-          email: users.email,
-          isEmailVerified: users.isEmailVerified,
-          createdAt: users.createdAt,
-        })
+        .returning()
     )[0];
   }
   public async findByEmail(data: VAuth.email) {

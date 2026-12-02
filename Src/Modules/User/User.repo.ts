@@ -44,10 +44,12 @@ class UserRepo {
         .returning()
     )[0]
   }
+
   public async logout(data: VUser.userId) {
     await db.update(users).set({ refreshToken: null }).where(eq(users.id, data.userId));
     return true;
   }
+
   public async query(data: Omit<VUser.query, "cursor"> & ICursor.query) {
     const _query: SQL[] = []
     if (data.userId) _query.push(eq(users.id, data.userId))
@@ -76,6 +78,15 @@ class UserRepo {
       .orderBy(desc(users.createdAt), desc(users.id))
       .limit(data.limit + 1)
   }
-}
+  public async findBypid(pid: string) {
+    return (
+      await db
+        .select()
+        .from(users)
+        .where(eq(users.pid, pid))
+        .limit(1)
+    )[0]
+  }
 
+}
 export default new UserRepo();

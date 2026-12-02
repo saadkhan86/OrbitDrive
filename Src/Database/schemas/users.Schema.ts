@@ -16,8 +16,8 @@ export const users = pgTable(
   {
     id: uuid("id").defaultRandom().primaryKey(),
     provider: authProviderEnum("provider").notNull().default("password"),
-    pid: varchar("provider_user_id", { length: 255 }),
-    fullName: varchar("full_name", { length: 50 }).notNull(),
+    pid: varchar("provider_user_id", { length: 255 }).default(""),
+    fullName: varchar("full_name", { length: 50 }).notNull().default("Orbit Drive User"),
     email: varchar("email", { length: 50 }).notNull().unique(),
     passwordHash: varchar("password_hash", { length: 255 }).notNull(),
     profile: jsonb("profile").$type<UserTypes.UserProfile>().default({ avatar: null, bio: null }),

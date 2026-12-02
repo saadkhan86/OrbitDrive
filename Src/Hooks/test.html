@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Google Login</title>
+    <!-- Google Identity Services Library -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #f4f4f9;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 350px;
+        }
+
+        pre {
+            background: #222;
+            color: #0f0;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: left;
+            overflow-x: auto;
+            max-width: 90vw;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <h2>Google Auth Test</h2>
+        <p>Login karke apna Fastify backend test karein</p>
+
+        <!-- Google Sign-In Config -->
+        <div id="g_id_onload" data-client_id="407576100220-91vipv3q9at5pakek0p5eoig355fhhkl.apps.googleusercontent.com"
+            data-context="signin" data-ux_mode="popup" data-callback="handleCredentialResponse"
+            data-auto_prompt="false">
+        </div>
+
+        <!-- Google Sign-In Button -->
+        <div class="g_id_signin" data-type="standard" data-shape="rectangular" data-theme="outline"
+            data-text="signin_with" data-size="large" data-logo_alignment="left">
+        </div>
+    </div>
+
+    <!-- Backend Response yahan nazar aayega -->
+    <pre id="output">Response yahan show hoga...</pre>
+
+    <script>
+        // Jab user Google se login karega to ye function chalega
+        async function handleCredentialResponse(response) {
+            const output = document.getElementById("output");
+            const googleIdToken = response.credential; // Yehi aapka idToken hai
+
+            output.textContent = "Google Token mil gaya! Backend ko bhej rahe hain...\nToken: " + googleIdToken.substring(0, 30) + "...";
+
+            try {
+                // Apne Fastify route ka URL yahan dalen
+                const res = await fetch("http://localhost:8080/api/auth/login", {
+                    method: "POST", // Ya GET, jo bhi aapne route banaya hai
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${googleIdToken}` // Aapka middleware yahan se token uthayega
+                    }
+                });
+
+                const data = await res.json();
+                output.textContent = "Backend Response:\n" + JSON.stringify(data, null, 2);
+            } catch (err) {
+                output.textContent = "Error aaya:\n" + err.message;
+            }
+        }
+    </script>
+
+</body>
+
+</html>
