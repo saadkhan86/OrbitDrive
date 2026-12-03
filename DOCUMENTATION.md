@@ -1,8 +1,8 @@
-# OrbitDrive — Complete Project Documentation
+# OrbitDrive — Complete Backend Documentation
 
 > **Author:** Saad Muhammad Bin Ramzan  
 > **Version:** 1.0.0  
-> **Stack:** Node.js · Fastify · TypeScript · PostgreSQL (Drizzle ORM) · Redis (BullMQ) · Nodemailer
+> **Stack:** Node.js · Fastify 5 · TypeScript · PostgreSQL (Drizzle ORM) · Redis (ioredis / BullMQ) · Socket.IO · Zod · Argon2 · Nodemailer · Cloudinary
 
 ---
 
@@ -13,906 +13,524 @@
 3. [Project Structure](#3-project-structure)
 4. [Environment Variables](#4-environment-variables)
 5. [Database Schema](#5-database-schema)
-6. [API Reference](#6-api-reference)
-7. [Architecture & Request Lifecycle](#7-architecture--request-lifecycle)
-8. [Modules Deep Dive](#8-modules-deep-dive)
-9. [Authentication & Security Flow](#9-authentication--security-flow)
-10. [Email Verification Flow](#10-email-verification-flow)
-11. [Password Reset Flow](#11-password-reset-flow)
-12. [Scripts & Commands](#12-scripts--commands)
-13. [Drizzle ORM & Migrations](#13-drizzle-orm--migrations)
+6. [Authentication, Authorization & Error Handling](#6-authentication-authorization--error-handling)
+7. [API Reference](#7-api-reference)
+   - [Health Check](#71-health-check)
+   - [Auth (`/api/v1/auth`)](#72-auth--apiv1auth)
+   - [Verification (`/api/v1/verification`)](#73-verification--apiv1verification)
+   - [Users (`/api/v1/users`)](#74-users--apiv1users)
+   - [Organizations (`/api/v1/organizations`)](#75-organizations--apiv1organizations)
+   - [Organization Members (`/api/v1/organization-members`)](#76-organization-members--apiv1organization-members)
+   - [Organization Invitations (`/api/v1/organization-invitations`)](#77-organization-invitations--apiv1organization-invitations)
+   - [Clients (`/api/v1/:organizationId/clients`)](#78-clients--apiv1organizationidclients)
+   - [Deals (`/api/v1/:organizationId/deals`)](#79-deals--apiv1organizationiddeals)
+   - [Tasks (`/api/v1/:organizationId/tasks`)](#710-tasks--apiv1organizationidtasks)
+   - [Activities (`/api/v1/:organizationId/activities`)](#711-activities--apiv1organizationidactivities)
+   - [Audit Logs (`/api/v1/:organizationId/audit-log`)](#712-audit-logs--apiv1organizationidaudit-log)
+   - [Conversations (`/api/v1/conversations`)](#713-conversations--apiv1conversations)
+   - [Conversation Members (`/:conversationId/conversation-members`)](#714-conversation-members-currently-disabled-in-router)
+   - [Messages (`/api/v1/:conversationId/messages`)](#715-messages--apiv1conversationidmessages)
+   - [Notifications (`/api/v1/notifications`)](#716-notifications--apiv1notifications)
+8. [Socket.IO Real-Time Protocol](#8-socketio-real-time-protocol)
+9. [Pagination Formats](#9-pagination-formats)
+10. [Queues, Workers, Caching & Media](#10-queues-workers-caching--media)
+11. [Scripts & Migrations](#11-scripts--migrations)
 
 ---
 
 ## 1. Project Overview
 
-**OrbitDrive** is a RESTful backend API built with **Fastify** and **TypeScript**. It provides:
+**OrbitDrive** is a multi-tenant SaaS backend built with **Fastify 5** and **TypeScript**, structured around modular domain folders (`Src/Modules/<Module>`), each separating `router`, `validator`, `controller`, `service`, `repo`, and column `reference` definitions.
 
-- User **signup / login** with email & password
-- **Email verification** via tokenised links
-- **Forgot password** and **password reset** flows
-- **User profile update** (protected endpoint)
-- Asynchronous **email delivery** via BullMQ + Redis job queues
-- **PostgreSQL** as the primary database (accessed via Drizzle ORM)
-- JWT-based authentication (access tokens, refresh tokens, password-reset tokens)
+Core capabilities:
+- **Authentication:** Email/password signup & login, Argon2 hashing, JWT access tokens, 64-char refresh tokens, Redis-backed email verification & password reset tokens, and Google ID token verification.
+- **Multi-Tenant Workspaces:** Organizations with owner/admin/member/viewer RBAC, member management, and 24-hour tokenized email invitations.
+- **CRM & Workflows:** Clients, sales pipeline Deals, assignable Tasks, and CRM Activities.
+- **Compliance & Alerts:** Automatic transactional Audit Logs and real-time Notifications via PostgreSQL + Socket.IO.
+- **Real-Time Chat:** Direct conversation history and live messaging over Socket.IO. *(Group chat member routes and document sharing are planned/in progress.)*
 
 ---
 
 ## 2. Tech Stack & Dependencies
 
 ### Runtime Dependencies
-
 | Package | Version | Purpose |
 |---|---|---|
 | `fastify` | ^5.12.3 | HTTP web framework |
-| `@fastify/jwt` | ^10.2.2 | JWT sign / verify plugin |
-| `fastify-plugin` | ^6.0.0 | Fastify plugin helper |
-| `fastify-type-provider-zod` | ^7.0.0 | Zod schema integration with Fastify |
-| `zod` | ^4.6.1 | Request schema validation |
-| `drizzle-orm` | ^0.45.2 | Type-safe ORM for PostgreSQL |
-| `pg` | ^8.23.0 | PostgreSQL client (node-postgres) |
-| `bullmq` | ^6.3.4 | Redis-backed job queue |
-| `ioredis` | ^6.0.0 | Redis client |
-| `nodemailer` | ^10.0.8 | Email transport |
+| `@fastify/cors` | ^11.3.0 | Cross-origin resource sharing (`origin: "*"`) |
+| `@fastify/jwt` | ^10.2.2 | JWT signing and verification |
+| `@fastify/rate-limit` | ^11.2.1 | Global (`100 req/min`) and per-route rate limiting |
+| `fastify-plugin` | ^6.0.1 | Global plugin encapsulation helper |
+| `fastify-type-provider-zod` | ^7.0.0 | Zod validator/serializer compilers + OpenAPI transform |
+| `zod` | ^4.6.1 | Request & query schema validation |
+| `drizzle-orm` | ^0.45.2 | Type-safe PostgreSQL query builder |
+| `pg` | ^8.23.0 | PostgreSQL client pool |
+| `ioredis` | ^6.0.0 | Redis client for caching and verification/reset tokens |
+| `bullmq` | ^6.3.4 | Redis-backed async email job queue |
+| `socket.io` | ^4.8.4 | WebSocket server attached to Fastify's HTTP server |
 | `argon2` | ^0.45.1 | Password hashing |
-| `dotenv` | ^17.4.2 | Environment variable loader |
+| `google-auth-library` | ^11.3.4 | Google OAuth2 ID token verification |
+| `nodemailer` | ^10.0.8 | Pooled Gmail SMTP delivery |
+| `cloudinary` | ^2.11.0 | User avatar upload & image transformation |
+| `dotenv` | ^17.4.2 | Environment variable loading |
 
 ### Dev Dependencies
-
-| Package | Purpose |
-|---|---|
-| `tsx` | TypeScript execution + hot-reload watcher |
-| `typescript` | TypeScript compiler |
-| `drizzle-kit` | Drizzle CLI for migrations |
-| `@types/node` | Node.js type definitions |
-| `@types/nodemailer` | Nodemailer type definitions |
-| `@types/pg` | pg type definitions |
+| Package | Version | Purpose |
+|---|---|---|
+| `@fastify/swagger` | ^9.9.1 | OpenAPI 3 specification generator |
+| `@fastify/swagger-ui` | ^6.1.1 | Interactive Swagger docs at `/swagger` |
+| `drizzle-kit` | ^0.31.10 | Drizzle migration generator and Studio |
+| `tsx` | ^4.23.13 | TypeScript watch runner |
+| `typescript` | ^7.0.2 | TypeScript compiler |
 
 ---
 
 ## 3. Project Structure
 
-```
-OrbitDrive/
+```text
+backend/
 ├── Src/
-│   ├── server.ts                        # Application entry point
+│   ├── server.ts                         # Fastify init, Swagger, CORS, RateLimit, Router, SocketServer
+│   ├── Caching/
+│   │   └── redis.caching.ts              # RedisCache class (get, set, delete, exists, expire)
 │   ├── Config/
-│   │   ├── Redis.Config.ts              # Redis connection options
-│   │   ├── StartServer.Config.ts        # Server startup (DB check + listen)
-│   │   └── Transporter.Config.ts        # Nodemailer Gmail transporter
+│   │   ├── coudinary.config.ts           # Cloudinary v2 config
+│   │   ├── google.config.ts              # OAuth2Client(GOOGLE_CLIENT_ID)
+│   │   ├── redis.config.ts               # BullMQ ConnectionOptions + ioredis instance
+│   │   ├── shutdownServer.config.ts      # Graceful SIGINT/SIGTERM closing EmailWorker & Fastify
+│   │   ├── startServer.config.ts         # checkDatabaseConnection() + listen on port 8080
+│   │   ├── swagger.config.ts             # OpenAPI bearerAuth + /swagger UI
+│   │   └── transporter.config.ts         # Nodemailer pooled Gmail transport
 │   ├── Constants/
-│   │   └── Constants.ts                 # App-wide constants (email templates, token TTL)
-│   ├── Controller/
-│   │   ├── auth.Controller.ts           # Handles auth HTTP request/response
-│   │   ├── user.Controller.ts           # Handles user HTTP request/response
-│   │   └── verification.Controller.ts   # Handles verification HTTP request/response
+│   │   └── constants.ts                  # tokenExpireTime & email HTML/text templates
 │   ├── Database/
-│   │   ├── index.ts                     # Drizzle db instance + connection check
-│   │   └── Schemas/
-│   │       ├── users.Schema.ts          # users table definition
-│   │       └── email_verification_tokens.Schema.ts
-│   ├── Drizzle/
-│   │   ├── 0000_dusty_devos.sql         # Initial migration
-│   │   └── 0001_rare_big_bertha.sql     # Subsequent migration
-│   ├── Errors/
-│   │   ├── CustomError.ts               # Custom application error class
-│   │   └── GlobalErrorHandler.ts        # Fastify global error handler
+│   │   ├── index.ts                      # pg Pool + Drizzle db instance
+│   │   └── schemas/                      # Drizzle PostgreSQL schemas
+│   ├── Drizzle/                          # Generated SQL migrations & journal
+│   ├── ErrorHandler/
+│   │   ├── CustomError.ts                # CustomError(statusCode, message, code)
+│   │   └── GlobalErrorHandler.ts         # Handles DrizzleQueryError, pg DatabaseError, CustomError, JWT, Zod
 │   ├── Hooks/
-│   │   ├── AuthenticationHook.ts        # JWT preHandler guard
-│   │   └── ResponseTimeHook.ts          # X-Response-Time header plugin
-│   ├── Interfaces/
-│   │   └── IEmail.ts                    # TypeScript interfaces for email jobs
+│   │   ├── authentication.hook.ts        # authenticate.user (Google ID token or JWT)
+│   │   ├── authorization.hook.ts         # authorize.role, authorize.manageMember, authorize.manageInvitation
+│   │   ├── responseTime.hook.ts          # Sets X-Response-Time response header
+│   │   └── test.html                     # Google Sign-In test page
+│   ├── Interfaces/                       # ICloudinary, ICursor, IEmail, IReply, IUser
+│   ├── Modules/                          # 15 domain modules (router, validator, controller, service, repo, ref)
 │   ├── Plugin/
-│   │   └── JWTPlugin.ts                 # Registers @fastify/jwt + jwtUtils decorator
+│   │   └── JWT.plugin.ts                 # Registers @fastify/jwt and decorates app.jwtUtils
 │   ├── Queues/
-│   │   └── Email.Queue.ts               # BullMQ Queue for email jobs
-│   ├── Repositories/
-│   │   ├── Auth.Repo.ts                 # DB operations: signup, verify email
-│   │   ├── User.Repo.ts                 # DB operations: find, update user
-│   │   └── Verification.Repo.ts         # DB operations: token CRUD
+│   │   └── email.queue.ts                # BullMQ "email" queue (5 attempts, exponential backoff)
 │   ├── Router/
-│   │   ├── Router.ts                    # Root router — mounts sub-routers
-│   │   ├── auth.Router.ts               # /api/v1/auth routes
-│   │   ├── user.Router.ts               # /api/v1/user routes
-│   │   └── verification.Router.ts       # /api/v1/verification routes
+│   │   └── router.ts                     # Mounts all module routers under /api/v1
 │   ├── Services/
-│   │   ├── auth.Service.ts              # Business logic: signup, login, password flows
-│   │   ├── user.Service.ts              # Business logic: user update
-│   │   ├── verification.Service.ts      # Business logic: email token verify / resend
-│   │   └── Email.Service.ts             # Send email via nodemailer transporter
-│   ├── Types/
-│   │   └── fastify.d.ts                 # Fastify module augmentation (JWT payload types)
-│   ├── Utils/
-│   │   ├── JWTUtils.ts                  # JWT token generators (access, refresh, reset)
-│   │   └── authTokenUtils.ts            # Crypto token generator + SHA-256 hasher
-│   ├── Validators/
-│   │   ├── user.Validator.ts            # Zod schemas: signup, login, update, passwordReset
-│   │   ├── email.Validator.ts           # Zod schema: email only
-│   │   └── token.Validator.ts           # Zod schema: 64-char token param
+│   │   ├── Email.service.ts              # Email link builders & transporter.sendMail
+│   │   └── cloudinary.utils.ts           # Uploads 500x500 face-cropped user avatars
+│   ├── Socket/                           # SocketServer, SocketAuth, RegisterSocketEvents, SocketRepo, response, types
+│   ├── Types/                            # emailJob.ts, fastify.d.ts, organization.ts
+│   ├── Utils/                            # JWT.utils, authToken.utils, cleaner.utils, cursot.utils, redis.utils, slug.utils, uploader.utils
 │   └── Workers/
-│       └── Email.Worker.ts              # BullMQ Worker: processes email jobs
-├── drizzle.config.ts                    # Drizzle Kit configuration
+│       └── email.worker.ts               # BullMQ worker handling verify-email, password-reset, organization-invitation
+├── drizzle.config.ts
 ├── package.json
-├── tsconfig.json
-└── .env                                 # Environment variables (not committed)
+└── tsconfig.json
 ```
 
 ---
 
 ## 4. Environment Variables
 
-Create a `.env` file in the project root:
-
-| Variable | Description | Example |
+| Variable | Description | Default / Example |
 |---|---|---|
-| `DATABASE_URL` | PostgreSQL connection string | `postgresql://user:pass@localhost:5432/orbitdrive` |
-| `JWT_SECRET_KEY` | Secret key for signing JWTs | `super_secret_key_here` |
-| `REDIS_HOST` | Redis server host | `localhost` |
-| `REDIS_PORT` | Redis server port | `6379` |
-| `EMAIL_USER` | Gmail address for sending emails | `youremail@gmail.com` |
-| `EMAIL_PASSWORD` | Gmail app password | `xxxx xxxx xxxx xxxx` |
-| `VERIFICATION_URL` | Base URL of the frontend app | `http://localhost:3000` |
-| `TOKEN_EXPIRE_TIME` | Token TTL in minutes (default: 15) | `15` |
-| `EMAIL_JOB_CONCURRENCY` | BullMQ worker concurrency (default: 5) | `5` |
-
-> **Note:** `EMAIL_USER`/`EMAIL_PASSWORD` require a Gmail **App Password** (not your account password). Enable 2FA first in Google Account settings.
+| `DATABASE_URI` | PostgreSQL connection URI | `postgresql://user:pass@localhost:5432/orbitdrive` |
+| `JWT_SECRET_KEY` | Secret key for signing/verifying JWTs | `your_jwt_secret` |
+| `TOKEN_EXPIRE_TIME` | Redis TTL in minutes for verify-email & password-reset tokens | `15` |
+| `VERIFICATION_URL` | Frontend base URL (listed in `.env.example`) | `http://localhost:3000` |
+| `APP_URL` | Base URL used by `EmailService` to build email links (`/verify?type=...&token=...`) | `http://localhost:8080` |
+| `EMAIL_USER` | Gmail sender address | `youremail@gmail.com` |
+| `EMAIL_PASSWORD` | Gmail App Password | `xxxx xxxx xxxx xxxx` |
+| `REDIS_HOST` | Redis host for BullMQ | `localhost` |
+| `REDIS_PORT` | Redis port (also passed to `new Redis(...)` in `redis.config.ts`) | `6379` |
+| `EMAIL_JOB_CONCURRENCY` | BullMQ worker concurrency | `5` |
+| `GOOGLE_CLIENT_ID` | Google OAuth Client ID for `OAuth2Client` | `...apps.googleusercontent.com` |
+| `PHASE` | Environment phase flag | `DEVELOPMENT` |
 
 ---
 
 ## 5. Database Schema
 
-### `users` Table
+All tables use UUID primary keys (`defaultRandom()`). Enums and schemas live in `Src/Database/schemas/`.
 
-| Column | Type | Constraints | Description |
-|---|---|---|---|
-| `id` | `uuid` | PK, default random | Unique user ID |
-| `fullName` | `varchar(50)` | NOT NULL | User's display name |
-| `provider` | `auth_provider` enum | NOT NULL, default `'password'` | Auth provider: `password` or `google` |
-| `provider_user_id` | `varchar(255)` | nullable | OAuth provider user ID |
-| `email` | `varchar(50)` | NOT NULL, UNIQUE | User email address |
-| `passwordHash` | `varchar(255)` | NOT NULL | Argon2 password hash |
-| `isEmailVerified` | `boolean` | NOT NULL, default `false` | Email verification status |
-| `createdAt` | `timestamp` | NOT NULL, default now | Record creation time |
-| `updatedAt` | `timestamp` | NOT NULL, default now | Record last update time |
+### `users` (`users.Schema.ts`)
+- **Enum:** `auth_provider` (`"password"`, `"google"`)
+- **Columns:** `id` (uuid PK), `provider` (default `"password"`), `pid` (`provider_user_id`, varchar 255, default `""`), `fullName` (varchar 50, default `"Orbit Drive User"`), `email` (varchar 50, unique), `passwordHash` (varchar 255), `profile` (`jsonb` `{ avatar: string | null, bio: string | null }`), `isEmailVerified` (boolean, default `false`), `refreshToken` (varchar, default `""`), `createdAt`, `updatedAt`.
+- **Constraints & Indexes:** `unique(provider, pid)`, `index(id, createdAt)`.
 
-**Unique constraint:** `(provider, provider_user_id)` — prevents duplicate OAuth accounts.
+### `organizations` (`organization.Schema.ts`)
+- **Columns:** `id` (uuid PK), `ownerId` (FK `users.id` cascade), `name` (varchar 255), `slug` (varchar 255), `createdAt`, `updatedAt`.
+- **Constraints:** `unique(ownerId, slug)`.
 
-**Enum:** `auth_provider` → values: `'password'`, `'google'`
+### `organization_members` (`organization_members.Schema.ts`)
+- **Enum:** `organization_member_role` (`"owner"`, `"admin"`, `"member"`, `"viewer"`)
+- **Columns:** `id` (uuid PK), `organizationId` (FK `organizations.id` cascade), `userId` (FK `users.id` cascade), `role` (default `"member"`), `createdAt`, `updatedAt`.
+- **Constraints:** `unique(organizationId, userId)`.
 
-### `email_verification_tokens` Table
+### `organization_invitations` (`organization_invitation.Schema.ts`)
+- **Columns:** `id` (uuid PK), `organizationId` (FK `organizations.id` cascade), `createdBy` (FK `users.id` cascade), `email` (varchar 255), `role` (default `"member"`), `tokenHash` (varchar 64, unique), `expiresAt` (default `now() + 24 hours`), `acceptedAt` (nullable), `createdAt`.
 
-| Column | Type | Constraints | Description |
-|---|---|---|---|
-| `id` | `uuid` | PK, default random | Token record ID |
-| `user_id` | `uuid` | FK → `users.id` ON DELETE CASCADE | Owner user |
-| `token_hash` | `varchar(64)` | UNIQUE, nullable | SHA-256 hash of the raw token |
-| `expires_at` | `timestamptz` | nullable | Token expiry time |
-| `claimed_at` | `timestamptz` | nullable | Timestamp when token was used |
-| `created_at` | `timestamptz` | default now | Record creation time |
+### `clients` (`clients.Schema.ts`)
+- **Enum:** `client_status` (`"active"`, `"inactive"`, `"prospect"`, `"customer"`, `"lead"`, `"vip"`)
+- **Columns:** `id` (uuid PK), `organizationId` (FK `organizations.id` cascade), `name` (varchar 50), `email` (varchar 50), `phone` (varchar 20), `company` (varchar 255), `status` (default `"active"`), `notes` (text), `createdAt`, `updatedAt`.
+- **Constraints:** `unique(email, organizationId)`, `unique(id, organizationId)`.
 
-> Tokens are stored **hashed** (SHA-256). After use, `token_hash` and `expires_at` are nullified and `claimed_at` is stamped.
+### `deals` (`deals.Schema.ts`)
+- **Enum:** `deal_stage` (`"lead"`, `"qualified"`, `"proposal"`, `"negotiation"`, `"won"`, `"lost"`)
+- **Columns:** `id` (uuid PK), `organizationId` (FK `organizations.id` cascade), `clientId` (FK `clients.id` cascade), `title` (varchar 150), `value` (`numeric(12,2)`), `currency` (varchar 3, default `"USD"`), `stage` (default `"lead"`), `expectedCloseDate`, `description` (text), `createdAt`, `updatedAt`.
+- **Constraints:** `unique(id, organizationId)`, composite FK `(clientId, organizationId) -> clients(id, organizationId)` (`onDelete: "restrict"`).
+
+### `tasks` (`tasks.Schema.ts`)
+- **Enums:** `task_priority` (`"high"`, `"medium"`, `"low"`, `"urgent"`), `task_status` (`"todo"`, `"in_progress"`, `"completed"`, `"cancelled"`)
+- **Columns:** `id` (uuid PK), `organizationId` (FK `organizations.id` cascade), `clientId` (uuid), `assignedTo` (FK `users.id` cascade), `dealId` (FK `deals.id` set null), `title` (varchar 255), `description` (text), `priority` (varchar 50), `status` (varchar 50), `dueDate`, `createdAt`, `updatedAt`.
+- **Constraints & Indexes:** composite FKs to `clients(id, organizationId)` (set null), `deals(id, organizationId)` (set null), `organization_members(organizationId, userId)` (cascade); `index(createdAt, organizationId, id)`.
+
+### `activities` (`activity.Schema.ts`)
+- **Enum:** `activity_type` (`"call"`, `"email"`, `"meeting"`, `"note"`)
+- **Columns:** `id` (uuid PK), `organizationId` (FK `organizations.id` cascade), `clientId` (FK `clients.id` set null), `dealId` (FK `deals.id` set null), `userId` (FK `users.id` cascade), `type`, `title` (varchar 150), `description` (text), `occurredAt` (default now), `createdAt`, `updatedAt`.
+- **Indexes:** `index(createdAt, id)`.
+
+### `audit_logs` (`audit_log.Schema.ts`)
+- **Enums:** `audit_log_action` (`"create"`, `"update"`, `"delete"`, `"invite"`, `"join"`), `audit_log_entity_type` (`"organization_member"`, `"organization_invite"`, `"deal"`, `"client"`, `"task"`, `"activity"`)
+- **Columns:** `id` (uuid PK), `organizationId` (FK `organizations.id` cascade), `userId` (FK `users.id` set null), `entityType`, `action`, `entityId` (uuid), `metadata` (jsonb), `createdAt`.
+- **Indexes:** `index(id, createdAt)`.
+
+### `notifications` (`notification.Schema.ts`)
+- **Enum:** `notification_type` (`"task_assigned"`, `"task_updated"`, `"deal_updated"`, `"role"`, `"invitation"`, `"system"`)
+- **Columns:** `id` (uuid PK), `type`, `organizationId` (FK `organizations.id` cascade), `userId` (column `"userId"`, FK `users.id` cascade), `title` (text), `description` (text), `isRead` (boolean, default `false`), `readAt`, `createdAt`, `updatedAt`.
+- **Indexes:** `index(id, createdAt)`.
+
+### `conversations`, `conversation_members`, `messages`
+- **`conversations`:** `id` (uuid PK), `type` (`"direct"` | `"group"`, default `"direct"`), `name` (varchar 100), `createdBy` (FK `users.id`), `createdAt`, `updatedAt`.
+- **`conversation_members`:** `id` (uuid PK), `conversationId` (FK `conversations.id` cascade), `userId` (FK `users.id` cascade), `joinedAt`; `unique(conversationId, userId)`.
+- **`messages`:** `id` (uuid PK), `conversationId` (FK `conversations.id` cascade), `senderId` (FK `users.id`), `content` (varchar), `createdAt`, `updatedAt`.
+
+*(Note: `users_sessions.Schema.ts` is currently commented out and unused.)*
 
 ---
 
-## 6. API Reference
+## 6. Authentication, Authorization & Error Handling
 
-**Base URL:** `http://localhost:8080`  
-**API Prefix:** `/api/v1`
+### `authenticate.user` (`Src/Hooks/authentication.hook.ts`)
+Expects `Authorization: Bearer <token>`.
+1. **Google ID Token Path:** Attempts `googleClient.verifyIdToken({ idToken: token })`. If valid and `sub`, `email`, `email_verified` exist, finds or creates the Google user, updates `refreshToken`, and returns `200` directly from the hook with `{ success: true, message: "Signin successfull", data: { token: { accessToken, refreshToken }, user } }`.
+2. **JWT Path:** Calls `request.jwtVerify<{ userId: string }>()`, verifies the user exists, has `isEmailVerified === true`, and has a non-empty `refreshToken` (otherwise throws `401 EXPIRED_TOKEN`). Populates `request.user = { userId, email, type: "access" }`.
 
-All request/response bodies are `application/json`.
+### `authorize` (`Src/Hooks/authorization.hook.ts`)
+- `authorize.role(allowedRoles = ["admin", "member", "owner", "viewer"])`: Checks membership in `organization_members` for `(params.organizationId, request.user.userId)`. Throws `403 NOT_FOUND` if not a member, or `403 NOT_AUTHORIZED` if role is excluded.
+- `authorize.manageMember()`: Blocks assigning `"owner"` role, blocks updating/deleting self, blocks modifying `"owner"`, and prevents `"admin"` from modifying another `"admin"`.
+- `authorize.manageInvitation()`: Verifies invitation and organization exist and restricts modification to `organization.owner.id`.
 
-**Standard Error Response Shape:**
+### Standard Error Response (`GlobalErrorHandler.ts`)
 ```json
 {
   "success": false,
   "error": {
     "code": "ERROR_CODE",
-    "message": "Human readable error message"
+    "message": "Human readable message"
   }
 }
 ```
+Handles:
+1. `DrizzleQueryError` (`23505` unique violation -> `400`, `1048` / `23503` -> `400`, others -> `500`)
+2. `pg.DatabaseError` (`500 DATABASE_ERROR`)
+3. `CustomError` (`error.statusCode`, `error.code`, `error.message`)
+4. `@fastify/jwt` errors (`FST_JWT_*`, `401`)
+5. Zod validation errors (`400 Validation_ERROR`)
+6. Fallback (`500 INTERNAL_SERVER_ERROR`)
 
 ---
 
-### Health Check
+## 7. API Reference
 
-#### `GET /ping`
-No auth required. Returns `{ "message": "pong" }` with status `200`.
+**Base URL:** `http://localhost:8080`  
+**API Prefix:** `/api/v1`  
+**Swagger UI:** `http://localhost:8080/swagger`  
+**Global Rate Limit:** `100 requests / 1 minute` (plus stricter route overrides noted below).
+
+### 7.1 Health Check
+- **`GET /api/v1/ping`** — Public. Returns `{ "message": "pong" }`.
 
 ---
 
-### Auth Routes — `/api/v1/auth`
+### 7.2 Auth — `/api/v1/auth`
+
+| Method & Path | Rate Limit | Body Schema | Response |
+|---|---|---|---|
+| `POST /signup` | 3 / 1 min | `{ fullName (3–50), email, password (6–20, upper+lower+digit+special @$!%*?&) }` | `201`: `{ success: true, message }` |
+| `POST /login` | 5 / 1 min | `{ email, password (6–30) }` | `200`: `{ success: true, message, data: { tokens: { accessToken, refreshToken }, user } }` |
+| `POST /forgot-password` | 2 / 1 min | `{ email }` | `201`: `{ success: true, message }` |
+| `PATCH /reset-password` | 1 / 5 min | `{ token (64 chars), password (6–30, regex) }` | `200`: `{ success: true, message }` |
+| `POST /refresh` | 2 / 1 min | `{ refreshToken (64 chars) }` | `200`: `{ success: true, message, data: { tokens: { refreshToken, accessToken } } }` |
+
+**Notes:**
+- `signup` stores SHA-256 hashed verification token in Redis under `verify-email:{hash}` and `verify-email:{userId}` (`TOKEN_EXPIRE_TIME` min) and enqueues `verify-email`.
+- `login` requires `isEmailVerified === true` (returns `403 EMAIL_VERIFICATION_PENDING` otherwise). `accessToken` is a JWT (`1d` expiry); `refreshToken` is a 64-char hex string.
+- `forgot-password` requires verified user and prevents duplicate active tokens (`400 ALREADY_SENT`).
 
 ---
 
-#### `POST /api/v1/auth/signup`
+### 7.3 Verification — `/api/v1/verification`
 
-Register a new user. Sends email verification link.
+| Method & Path | Rate Limit | Querystring | Response |
+|---|---|---|---|
+| `POST /email-verification` | 5 / 10 min | `{ action: "verify-email" \| "resend-email", token?: string, email?: string }` | `verify-email`: `200 { success: true, message: "Email verified successfully" }`<br>`resend-email`: `201 { success: true, message: "Verification email has been sent" }` |
 
-**Request Body:**
-```json
-{
-  "fullName": "John Doe",
-  "email": "john@example.com",
-  "password": "securePass123"
-}
-```
+**Email Link Formats (`Src/Services/Email.service.ts`):**
+- Email verification: `${APP_URL}/verify?type=email&token=${token}`
+- Password reset: `${APP_URL}/verify?type=password-reset&token=${token}`
+- Org invitation: `${APP_URL}/verify?type=invitation&token=${token}`
 
-**Validation:**
-- `fullName`: string, 3–50 chars
-- `email`: valid email
-- `password`: string, 6–30 chars
+---
 
-**Response `201`:**
-```json
-{ "message": "Account created successfully!, Check your email for verification" }
-```
+### 7.4 Users — `/api/v1/users`
 
-**Errors:**
+All routes require `authenticate.user`.
 
-| Status | Code | Trigger |
+| Method & Path | Input | Response |
 |---|---|---|
-| `409` | `EMAIL_ALREADY_EXISTS` | Email already registered (verified or pending) |
-| `400` | `Validation_ERROR` | Invalid request body |
+| `GET /me` | — | `200`: `{ success: true, message, data: { user } }` (Redis cached 5m) |
+| `PATCH /update` | Body (min 1 field): `{ fullName? (3–50), password? (6–30, regex), profile?: { avatar?: string, bio?: string (max 300) } }` | `200`: `{ success: true, message, data: { user } }` |
+| `GET /logout` | — | `200`: `{ success: true, message: "logout successfull" }` |
+| `GET /query` | Query (requires `search` or `userId`): `{ search?, userId?, limit=10, cursor? }` | `200`: `{ success: true, message, data: { result: { data, pagination } } }` |
 
-**Side Effect:** Enqueues `email-verification` job → sends verification email.
+*(Note: `avatar` accepts HTTP URLs or base64 strings uploaded to Cloudinary via `uploaderUtils.convertToUrl`.)*
 
 ---
 
-#### `POST /api/v1/auth/login`
+### 7.5 Organizations — `/api/v1/organizations`
 
-Authenticate an existing user.
+All routes require `authenticate.user`.
 
-**Request Body:**
-```json
-{
-  "email": "john@example.com",
-  "password": "securePass123"
-}
-```
+| Method & Path | Rate Limit | Input | Response |
+|---|---|---|---|
+| `POST /` | 30 / min | Body: `{ name (5–100), logo? }` | `201`: `{ success: true, message, data: { organization } }` (auto-adds creator as `"owner"` in `organization_members`) |
+| `GET /` | — | Query: `{ search?, page=1, limit=10 }` | `200`: `{ success: true, message, data: { result: { data, pagination } } }` (lists organizations owned by current user) |
+| `GET /:organizationId` | — | Params: `{ organizationId }` | `200`: `{ success: true, message, data: { organization } }` (includes `owner` details) |
+| `PATCH /:organizationId` | 30 / min | Params: `{ organizationId }`, Body: `{ name (3–100) }` | `200`: `{ success: true, message, data: { organization } }` (owner only) |
+| `DELETE /:organizationId` | 30 / min | Params: `{ organizationId }` | `200`: `{ success: true, message: "Organization deleted successfully" }` (owner only) |
 
-**Response `200`:**
-```json
-{
-  "message": "User logged in successfully",
-  "user": {
-    "id": "uuid",
-    "fullName": "John Doe",
-    "email": "john@example.com",
-    "provider": "password",
-    "providerUserId": null,
-    "isEmailVerified": true,
-    "createdAt": "2026-01-01T00:00:00.000Z",
-    "updatedAt": "2026-01-01T00:00:00.000Z"
-  }
-}
-```
+---
 
-> `passwordHash` is stripped from the response.
+### 7.6 Organization Members — `/api/v1/organization-members`
 
-**Errors:**
+All routes require `authenticate.user`.
 
-| Status | Code | Trigger |
+| Method & Path | Roles / Guards | Input | Response |
+|---|---|---|---|
+| `GET /` | Authenticated | — | `200`: `{ success: true, message, data: { organizations } }` (all org memberships for current user) |
+| `GET /:organizationId` | Any org member | Query: `{ role?, page=1, limit=10 }` | `200`: `{ success: true, message, data: { result: { data, pagination } } }` |
+| `GET /:organizationId/:organizationMemberId` | Any org member | Params: `{ organizationId, organizationMemberId }` | `200`: `{ success: true, message, data: member }` |
+| `PATCH /:organizationId/:organizationMemberId` | `owner`, `admin` + `manageMember` (30/min) | Body: `{ role: "owner" \| "admin" \| "member" \| "viewer" }` | `200`: `{ success: true, message, data: organizationMember }` |
+| `DELETE /:organizationId/:organizationMemberId` | `owner`, `admin` + `manageMember` (30/min) | Params: `{ organizationId, organizationMemberId }` | `200`: `{ success: true, message }` |
+
+**Side effects:** `PATCH` and `DELETE` record an audit log (`organization_member`) and emit Socket.IO `new-notification` to the target user.
+
+---
+
+### 7.7 Organization Invitations — `/api/v1/organization-invitations`
+
+All routes require `authenticate.user`.
+
+| Method & Path | Roles / Guards | Input | Response |
+|---|---|---|---|
+| `POST /:organizationId` | `owner`, `admin` (30/min) | Body: `{ email, role: "admin" \| "member" \| "viewer" }` | `201`: `{ success: true, message, data: { invitation } }` |
+| `GET /:organizationId` | `owner`, `admin` | Query: `{ search?, role?, createdBy?, page=1, limit=10 }` | `200`: `{ success: true, data: { result: { data, pagination } } }` |
+| `GET /:organizationId/:invitationId` | `owner`, `admin` | Params: `{ organizationId, invitationId }` | `200`: `{ success: true, message, data: invitation }` |
+| `DELETE /:organizationId/:invitationId` | `owner`, `admin` (30/min) | Params: `{ organizationId, invitationId }` | `200`: `{ success: true, message }` |
+| `PATCH /accept/:token` | Authenticated user | Params: `{ token (64 chars) }` | `200`: `{ success: true, message: "Invitation accepted successfully" }` |
+
+**Notes:** `accept` checks token hash, non-accepted status, `24h` expiration, and `invitation.email === user.email` (case-insensitive), then creates the `organization_members` record and `join` audit log in a transaction.
+
+---
+
+### 7.8 Clients — `/api/v1/:organizationId/clients`
+
+All routes require `authenticate.user`.
+
+| Method & Path | Roles | Input | Response |
+|---|---|---|---|
+| `POST /` | `owner`, `admin`, `member` (30/min) | Body: `{ name (1–255), email, phone (max 30), company (max 255), status? ("active" default), notes (string) }` | `201`: `{ success: true, message, data: { client } }` |
+| `GET /` | All roles | Query: `{ search?, status?, page=1, limit=10 }` | `200`: `{ success: true, message, data: { result: { data, pagination } } }` |
+| `GET /:clientId` | All roles | Params: `{ organizationId, clientId }` | `200`: `{ success: true, message, data: { client } }` |
+| `PATCH /:clientId` | `owner`, `admin`, `member` (30/min) | Body (min 1 field): `{ name?, email?, phone?, company?, status?, notes? }` | `200`: `{ success: true, message, data: { client } }` |
+| `DELETE /:clientId` | `owner`, `admin` (30/min) | Params: `{ organizationId, clientId }` | `200`: `{ success: true, message }` |
+
+`status` enum: `"active" | "inactive" | "prospect" | "customer" | "lead" | "vip"`.
+
+---
+
+### 7.9 Deals — `/api/v1/:organizationId/deals`
+
+All routes require `authenticate.user`.
+
+| Method & Path | Roles | Input | Response |
+|---|---|---|---|
+| `POST /` | `owner`, `admin`, `member` (30/min) | Body: `{ clientId, title (5–150), value (>= 0), currency (len 3, "USD"), stage ("lead" default), expectedCloseDate?, description? (max 1000) }` | `201`: `{ success: true, message, data: { deal } }` |
+| `GET /` | `owner`, `admin`, `member` | Query: `{ search?, createdBy?, stage?, page=1, limit=10 }` | `200`: `{ success: true, message, data: { result: { data, pagination } } }` |
+| `GET /:dealId` | `owner`, `admin`, `member` | Params: `{ organizationId, dealId }` | `200`: `{ success: true, message, data: { deal } }` (includes `client`) |
+| `PATCH /:dealId` | `owner`, `admin`, `member` (30/min) | Body (min 1 field): `{ title?, value?, currency?, stage?, expectedCloseDate?, description? }` | `200`: `{ success: true, message, data: { deal } }` |
+| `DELETE /:dealId` | `owner`, `admin` (30/min) | Params: `{ organizationId, dealId }` | `204` No Content |
+
+`stage` enum: `"lead" | "qualified" | "proposal" | "negotiation" | "won" | "lost"`.
+
+---
+
+### 7.10 Tasks — `/api/v1/:organizationId/tasks`
+
+All routes require `authenticate.user`.
+
+| Method & Path | Roles | Input | Response |
+|---|---|---|---|
+| `POST /` | `owner`, `admin` (30/min) | Body: `{ clientId?, dealId?, assignedTo (uuid), title (10–150), description? (max 1000), priority ("medium" default), status ("todo" default), dueDate? }` | `201`: `{ success: true, data: { task } }` |
+| `GET /` | All roles | Query: `{ search?, status?, priority?, limit=10, cursor? }` | `200`: `{ success: true, data: { result: { data, pagination } } }` |
+| `GET /:taskId` | All roles | Params: `{ organizationId, taskId }` | `200`: `{ success: true, data: { task } }` (includes `assignedTo`, `client`, `deal`) |
+| `PATCH /:taskId` | `owner`, `admin`, `member` (30/min) | Body: `{ assignedTo?, title? (10–150), description? (nullable), priority?, status?, dueDate? (nullable) }` | `200`: `{ success: true, data: task }` |
+| `DELETE /:taskId` | `owner`, `admin` (30/min) | Params: `{ organizationId, taskId }` | `204` No Content |
+
+`priority` enum: `"low" | "medium" | "high" | "urgent"`.  
+`status` enum: `"todo" | "in_progress" | "completed" | "cancelled"`.
+
+---
+
+### 7.11 Activities — `/api/v1/:organizationId/activities`
+
+All routes require `authenticate.user`.
+
+| Method & Path | Roles | Input | Response |
+|---|---|---|---|
+| `POST /` | All roles (30/min) | Body: `{ clientId?, dealId?, type ("call"\|"email"\|"meeting"\|"note"), title (3–150), description? (max 1000), occurredAt? }` | `201`: `{ success: true, message, data: { activity } }` |
+| `GET /` | All roles | Query: `{ search?, type?, cursor?, limit=10 }` | `200`: `{ success: true, message, data: { result: { data, pagination } } }` |
+| `GET /:activityId` | All roles | Params: `{ organizationId, activityId }` | `200`: `{ success: true, message, data: { activity } }` |
+| `GET /client/:clientId` | All roles | Params: `{ organizationId, clientId }` | `200`: `{ success: true, message, data: { activities } }` |
+| `GET /deal/:dealId` | All roles | Params: `{ organizationId, dealId }` | `200`: `{ success: true, message, data: { activities } }` |
+| `PATCH /:activityId` | `owner`, `admin`, `member` (30/min) | Body: `{ clientId? (nullable), dealId? (nullable), type?, title?, description? (nullable), occurredAt? (nullable) }` | `200`: `{ success: true, message, data: { activity } }` |
+| `DELETE /:activityId` | `owner`, `admin` (30/min) | Params: `{ organizationId, activityId }` | `200`: `{ success: true, message }` |
+
+---
+
+### 7.12 Audit Logs — `/api/v1/:organizationId/audit-log`
+
+All routes require `authenticate.user` and `authorize.role(["admin", "owner"])`.
+
+| Method & Path | Input | Response |
 |---|---|---|
-| `401` | `USER_NOT_FOUND` | Email not registered |
-| `403` | `EMAIL_VERIFICATION_PENDING` | Email not yet verified |
-| `401` | `INVALID_CREDENTIALS` | Wrong password |
+| `GET /` | Query: `{ action? ("create"\|"update"\|"delete"\|"invite"\|"join"), entityType? ("organization_member"\|"organization_invite"\|"deal"\|"client"\|"task"\|"activity"), cursor?, limit=10 }` | `200`: `{ success: true, message, data: { result: { data, pagination } } }` |
+| `GET /:auditLogId` | Params: `{ organizationId, auditLogId }` | `200`: `{ success: true, message, data: auditLog }` |
 
 ---
 
-#### `POST /api/v1/auth/forgot-password`
+### 7.13 Conversations — `/api/v1/conversations`
 
-Initiates password reset. Sends reset link via email.
+All routes require `authenticate.user`.
 
-**Request Body:**
-```json
-{ "email": "john@example.com" }
-```
-
-**Response `201`:**
-```json
-{ "success": true, "message": "Password reset email has been sent" }
-```
-
-**Errors:**
-
-| Status | Code | Trigger |
+| Method & Path | Input | Response |
 |---|---|---|
-| `404` | `USER_NOT_FOUND` | Email not registered |
-| `403` | `EMAIL_NOT_VERIFIED` | User email not verified |
-
-**Side Effect:** Enqueues `password-reset` job → sends reset email with JWT link.
+| `GET /` | Query: `{ search?, cursor?, limit=10 }` | `200`: `{ success: true, message, data: { conversations: { data, pagination } } }` (includes `lastMessage` + `sender`) |
+| `GET /:conversationId` | Params: `{ conversationId }`, Query: `{ members=10, messages=10 }` | `200`: `{ success: true, message, data: { conversation, latestMessages, latestMembers } }` |
 
 ---
 
-#### `PATCH /api/v1/auth/password-reset`
+### 7.14 Conversation Members *(Currently Disabled in Router)*
 
-🔒 **Protected** — requires `Authorization: Bearer <password-reset-jwt>`
+`Src/Modules/ConversationMember/conversationMember.router.ts` defines `GET /` (cursor-paginated members) and `PATCH /` (`{ action: "add" | "remove", participants: uuid[] }`) for group conversations, but line 40 of `Src/Router/router.ts` (`app.register(conversationMemberRouter, { prefix: "/:conversationId/conversation-members" })`) is currently commented out while group chat is in progress.
 
-Reset the user's password.
+---
 
-**Request Body:**
-```json
-{ "password": "newSecurePass456" }
-```
+### 7.15 Messages — `/api/v1/:conversationId/messages`
 
-**Response `200`:**
-```json
-{ "message": "Password reset successfully" }
-```
+All routes require `authenticate.user`.
 
-**Errors:**
-
-| Status | Code | Trigger |
+| Method & Path | Input | Response |
 |---|---|---|
-| `401` | `FST_JWT_AUTHORIZATION_TOKEN_EXPIRED` | Token expired |
-| `401` | `INVALID_ACCESS_TOKEN` | Wrong token type |
-| `400` | `Validation_ERROR` | Invalid body |
+| `GET /` | Params: `{ conversationId }`, Query: `{ cursor?, limit=100 }` | `200`: `{ success: true, message, data: { messages: { data, pagination } } }` (each message includes `sender: { id, name, profile, createdAt }`) |
 
 ---
 
-### Verification Routes — `/api/v1/verification`
+### 7.16 Notifications — `/api/v1/notifications`
+
+All routes require `authenticate.user`.
+
+| Method & Path | Rate Limit | Input | Response |
+|---|---|---|---|
+| `GET /` | — | Query: `{ cursor?, limit=10 }` *(pass `limit` explicitly)* | `200`: `{ success: true, message, data: { data, pagination } }` |
+| `GET /:notificationId` | — | Params: `{ notificationId }` | `200`: `{ success: true, message, data: notification }` |
+| `PATCH /read` | 30 / min | Body: `{ notificationIds: uuid[] (min 1) }` | `200`: `{ success: true, message: "notifications read successfully" }` |
+| `DELETE /delete` | 30 / min | Body: `{ notificationIds: uuid[] (min 1) }` | `200`: `{ success: true, message: "notification deleted successfully" }` |
 
 ---
 
-#### `GET /api/v1/verification/email/:token`
+## 8. Socket.IO Real-Time Protocol
 
-Verify email using the 64-char token from the email link.
+Initialized via `SocketServer(server)` on the same HTTP server (`http://localhost:8080`) with CORS `origin: ["*"]`.
 
-**URL Params:** `token` — 64-character hex string
-
-**Response `200`:**
-```json
-{ "success": true, "message": "Email verified successfully" }
+### Handshake Authentication (`Src/Socket/auth.socket.ts`)
+Client must pass a valid JWT access token (`type === "access"`):
+```ts
+const socket = io("http://localhost:8080", {
+  auth: { token: accessToken }
+});
 ```
+On connection, the server joins the socket to room `user.userId`.
 
-**Errors:**
-
-| Status | Code | Trigger |
+### Client -> Server Events (`Src/Socket/events.socket.ts`)
+| Event | Payload | Callback (`SocketResponse`) |
 |---|---|---|
-| `400` | `INVALID_TOKEN` | Token not found |
-| `400` | `TOKEN_ALREADY_USED` | Token already claimed |
-| `400` | `TOKEN_EXPIRED` | Token past expiry |
-| `500` | `COULD_NOT_VERIFY` | DB update failed |
+| `send_message` | `{ conversationId: string \| null, receiverId: string, content: any }` | `{ success, message, data: { user, message }, code, timestamp }` |
+| `leave` | `conversationId: string` | — |
 
-**Side Effects (all inside a transaction):**
-- Nullifies `token_hash` and `expires_at`
-- Sets `claimed_at = NOW()`
-- Sets `users.isEmailVerified = true`
-
----
-
-#### `POST /api/v1/verification/email/resend`
-
-Resend verification email to an unverified user.
-
-**Request Body:**
-```json
-{ "email": "john@example.com" }
-```
-
-**Response `201`:**
-```json
-{ "success": true, "message": "Verification email has been sent" }
-```
-
-**Errors:**
-
-| Status | Code | Trigger |
+### Server -> Client Events
+| Event | Payload | Trigger |
 |---|---|---|
-| `404` | `USER_NOT_FOUND` | Email not registered |
-| `409` | `ALREADY_VERIFIED` | User already verified |
-| `500` | `SOMETHING_WENT_WRONG` | No token record for user |
+| `room_joined` | `{ success: true, message, user }` | Socket connection |
+| `receive_message` | `message` record | Emitted to `conversationId` room (if receiver joined) or `receiverId` room |
+| `new-notification` | Notification or task object | Role updated/removed, org invitation sent, or task assigned |
 
 ---
 
-### User Routes — `/api/v1/user`
+## 9. Pagination Formats
 
-🔒 **All routes protected** — requires `Authorization: Bearer <access-jwt>`
+OrbitDrive uses two pagination strategies matching `IReply.queryReturn`:
 
----
-
-#### `PATCH /api/v1/user/update`
-
-Update the authenticated user's profile.
-
-**Request Body (all fields optional):**
-```json
-{
-  "fullName": "New Name",
-  "passwordHash": "optional_value"
-}
-```
-
-**Response `200`:**
-```json
-{
-  "message": "User updated successfully",
-  "user": {
-    "id": "uuid",
-    "fullName": "New Name",
-    "email": "john@example.com",
-    "updatedAt": "2026-01-01T12:00:00.000Z"
-  }
-}
-```
+1. **Offset Pagination** (`Organizations`, `OrganizationMembers`, `OrganizationInvitations`, `Clients`, `Deals`):
+   - Query params: `page` (default `1`), `limit` (default `10`).
+   - Response `pagination`: `{ limit, hasNextPage, totalCount }`.
+2. **Cursor Pagination** (`Users`, `Tasks`, `Activities`, `AuditLogs`, `Conversations`, `ConversationMembers`, `Messages`, `Notifications`):
+   - Query params: `cursor` (base64url-encoded `{ id, createdAt }`), `limit` (default `10`, `100` for Messages, `30` for ConversationMembers).
+   - Response `pagination`: `{ limit, hasNextPage, nextCursor }`.
 
 ---
 
-## 7. Architecture & Request Lifecycle
+## 10. Queues, Workers, Caching & Media
 
-```
-Client Request
-      │
-      ▼
-┌─────────────────────┐
-│    Fastify Server   │  logger, Zod validators, global error handler
-└────────┬────────────┘
-         │
-         ▼
-┌─────────────────────┐
-│   Plugins / Hooks   │  ResponseTimeHook → JWTPlugin → AuthenticationHook (preHandler)
-└────────┬────────────┘
-         │
-         ▼
-┌─────────────────────┐
-│       Router        │  /api/v1 → authRouter | userRouter | verificationRouter
-└────────┬────────────┘
-         │
-         ▼
-┌─────────────────────┐
-│     Controller      │  Extract validated body/params → call Service → send reply
-└────────┬────────────┘
-         │
-         ▼
-┌─────────────────────┐
-│      Service        │  Business logic, orchestrate Repos + Queue
-└────────┬────────────┘
-         │
-      ┌──┴──┐
-      │     │
-      ▼     ▼
-┌──────┐  ┌─────────┐
-│ Repo │  │  Queue  │
-│ (DB) │  │ (Redis) │
-└──────┘  └────┬────┘
-               │
-               ▼
-         ┌──────────┐
-         │  Worker  │  Processes email jobs asynchronously
-         └────┬─────┘
-              │
-              ▼
-         ┌──────────────┐
-         │ Email Service │  Nodemailer → Gmail SMTP
-         └──────────────┘
-```
+- **Email Queue & Worker (`email.queue.ts`, `email.worker.ts`):** BullMQ queue `"email"` with `5` attempts, `1000ms` exponential backoff, `removeOnComplete: true`, and configurable `EMAIL_JOB_CONCURRENCY`. Processes `"verify-email"`, `"password-reset"`, and `"organization-invitation"`.
+- **Redis Caching (`redis.caching.ts`):** Caches `GET /api/v1/users/me` under `userId` with a `300s` (5-minute) TTL; invalidated/updated on `PATCH /api/v1/users/update` and deleted on `GET /api/v1/users/logout`.
+- **Cloudinary (`cloudinary.utils.ts` + `uploader.utils.ts`):** Accepts URL or base64 data URI for user `profile.avatar` and uploads 500x500 face-cropped images to `OrbitDrive/users/{id}/profile`.
 
 ---
 
-## 8. Modules Deep Dive
-
-### 8.1 Server Bootstrap — `Src/server.ts`
-
-1. Creates `Fastify({ logger: true })` instance
-2. Registers `ResponseTimeHook` plugin
-3. Registers `JWTPlugin` (attaches `@fastify/jwt` + `jwtUtils` decorator)
-4. Sets Zod `validatorCompiler` and `serializerCompiler`
-5. Sets `GlobalErrorHandler`
-6. Registers `GET /ping` health-check route
-7. Registers main router under prefix `/api/v1`
-8. Sets up graceful shutdown on `SIGINT`/`SIGTERM` (closes `EmailWorker` + Fastify)
-9. Calls `StartServer(server)` — connects DB then listens on port 8080
-
----
-
-### 8.2 Router — `Src/Router/Router.ts`
-
-Mounts sub-routers with prefixes:
-
-| Sub-Router | Prefix |
-|---|---|
-| `authRouter` | `/auth` |
-| `userRouter` | `/user` |
-| `verificationRouter` | `/verification` |
-
----
-
-### 8.3 Controllers
-
-Thin layer — extract data, call service, send response.
-
-| File | Methods |
-|---|---|
-| `auth.Controller.ts` | `signup`, `login`, `forgotPassword`, `passwordReset` |
-| `user.Controller.ts` | `update` |
-| `verification.Controller.ts` | `verifyEmailVerification`, `resendEmailVerification` |
-
----
-
-### 8.4 Services
-
-#### `authService` — `auth.Service.ts`
-
-| Method | Description |
-|---|---|
-| `signup(data)` | Check email uniqueness → hash password (argon2) → generate & hash token → DB transaction (insert user + token) → enqueue email job |
-| `login(data)` | Find user → check verification → verify argon2 hash → return user without passwordHash |
-| `forgotPassword(email, tokenGenerator)` | Find verified user → generate JWT reset token → enqueue password-reset email job |
-| `passwordReset(userId, { password })` | Hash new password → update user record |
-
-#### `verificationService` — `verification.Service.ts`
-
-| Method | Description |
-|---|---|
-| `verifyEmailVerification({ token })` | Hash token → look up DB → validate claimedAt + expiresAt → mark token used + set isEmailVerified = true (transaction) |
-| `resendEmailVerification(email)` | Find unverified user → generate new token → update token record → enqueue email job |
-
-#### `userService` — `user.Service.ts`
-
-| Method | Description |
-|---|---|
-| `update(userId, data)` | Delegates to `UserRepo.update` |
-
-#### `sendEmailService` — `Email.Service.ts`
-
-Builds verification URL by type, selects email template from Constants, sends via nodemailer pooled transporter.
-
----
-
-### 8.5 Repositories
-
-Singletons exported via `new Repo()`. All DB access uses Drizzle ORM.
-
-#### `AuthRepo`
-
-| Method | Description |
-|---|---|
-| `signup(tx, data)` | Insert user, return id/fullName/email/isEmailVerified/createdAt |
-| `updateIsEmailVerified(tx, id)` | Set isEmailVerified = true where id matches and currently false |
-
-#### `UserRepo`
-
-| Method | Description |
-|---|---|
-| `findByEmail(email)` | Select first user matching email |
-| `findById(id)` | Select first user matching UUID |
-| `update(id, data)` | Update fullName/passwordHash, return id/fullName/email/updatedAt |
-
-#### `VerificationRepo`
-
-| Method | Description |
-|---|---|
-| `create(tx, data)` | Insert token record (userId, tokenHash, expiresAt) |
-| `findByTokenHash(tx, hash)` | Find token by hashed value |
-| `findByUserId(userId)` | Find token by owner user ID |
-| `update(tx, data)` | Selectively update tokenHash, expiresAt, claimedAt |
-
----
-
-### 8.6 Validators (Zod Schemas)
-
-#### `user.Validator.ts`
-
-| Schema | Fields | Rules |
-|---|---|---|
-| `signupValidator` | fullName, email, password | fullName 3–50; email valid; password 6–30 |
-| `loginValidator` | email, password | email valid; password 6–30 |
-| `updateValidator` | fullName?, passwordHash? | fullName 3–50 optional; passwordHash optional |
-| `passwordResetValidator` | password | password 6–30 |
-
-#### `email.Validator.ts` — `{ email }` — valid email format
-
-#### `token.Validator.ts` — `{ token }` — exactly 64 characters
-
----
-
-### 8.7 Plugins — `Plugin/JWTPlugin.ts`
-
-Wrapped with `fastify-plugin` for global scope.
-
-- Registers `@fastify/jwt` with `process.env.JWT_SECRET_KEY`
-- Decorates Fastify instance with `app.jwtUtils` (token generator functions)
-
----
-
-### 8.8 Hooks
-
-#### `AuthenticationHook` — `preHandler` guard on protected routes
-
-1. Calls `request.jwtVerify()` to validate Bearer token
-2. Checks `request.user.type` is `"access"` or `"password-reset"`
-3. Throws `CustomError(401, "Invalid access token")` on type mismatch
-
-#### `ResponseTimeHook` — Fastify plugin
-
-- `onRequest`: captures `performance.now()` → `request.startTime`
-- `onSend`: calculates elapsed time → sets `X-Response-Time` header
-
----
-
-### 8.9 Error Handling
-
-#### `CustomError` class
-
-```typescript
-class CustomError extends Error {
-  statusCode: number;  // HTTP status
-  message: string;     // Human-readable message
-  code: string;        // Machine-readable error code
-}
-```
-
-#### `GlobalErrorHandler` — priority order
-
-| Priority | Error Type | HTTP Response |
-|---|---|---|
-| 1 | `pg.DatabaseError` | `500 DATABASE_ERROR` |
-| 2 | `CustomError` | `error.statusCode + error.code` |
-| 3 | JWT errors (`FST_JWT_*`) | `401` or `error.statusCode` |
-| 4 | Zod validation errors | `400 Validation_ERROR` |
-| 5 | All others | `500 INTERNAL_SERVER_ERROR` |
-
-All errors are logged via `request.log.error` before responding.
-
----
-
-### 8.10 Queue & Worker System
-
-#### `EmailQueue` — `Queues/Email.Queue.ts`
-
-BullMQ Queue named `"email"`:
-- **5 retry attempts** on failure
-- **Exponential backoff** starting at 1000ms
-- `removeOnComplete: true` — auto-cleans completed jobs
-
-#### `EmailWorker` — `Workers/Email.Worker.ts`
-
-Processes jobs from the `"email"` queue:
-
-| Job Name | Action |
-|---|---|
-| `"email-verification"` | Calls `sendEmailService("email", ...)` |
-| `"password-reset"` | Calls `sendEmailService("password-reset", ...)` |
-
-**Worker config:**
-- Concurrency: `EMAIL_JOB_CONCURRENCY` (default 5)
-- Lock duration: 60 seconds
-- Max stalled: 2, stalled interval: 30 seconds
-
-**Events:** `completed`, `failed`, `error` — all logged with timing info.
-
-Gracefully closed in `SIGINT`/`SIGTERM` shutdown handler.
-
----
-
-### 8.11 JWT Utilities — `Utils/JWTUtils.ts`
-
-`CreateJWTUtils(app)` returns the `jwtUtils` object on the Fastify instance:
-
-| Method | Payload | Expiry |
-|---|---|---|
-| `generateAccessToken(id)` | `{ userId, type: "access" }` | 12 hours |
-| `generateRefreshToken(id)` | `{ userId, type: "refresh" }` | 30 days |
-| `generatePasswordResetToken(id)` | `{ userId, type: "password-reset" }` | TOKEN_EXPIRE_TIME minutes |
-| `verifyPasswordResetToken(token)` | — | — |
-
-**JWT Payload Type** (`Types/fastify.d.ts`):
-```typescript
-{
-  userId: string;
-  type: "access" | "refresh" | "password-reset";
-}
-```
-
----
-
-### 8.12 Token Utilities — `Utils/authTokenUtils.ts`
-
-Used for **email verification tokens** (not JWTs):
-
-| Method | Description |
-|---|---|
-| `generateToken(size = 32)` | Generates `size`-byte random hex string (32 bytes = 64 hex chars) |
-| `hashToken(token)` | SHA-256 hashes the token for DB storage |
-
-The **raw** token goes to the user. Only the **hash** is persisted in the database.
-
----
-
-### 8.13 Email Service — `Services/Email.Service.ts`
-
-`sendEmailService(type, email, verificationToken, expiresIn, fullName)`
-
-URL generation:
-- `email` type: `{VERIFICATION_URL}/verification/email/{token}`
-- `password-reset` type: `{VERIFICATION_URL}/auth/password-reset/{token}`
-
-Uses `Constants.emailVerification` or `Constants.passwordReset` templates for `text` and `html` body.
-
----
-
-### 8.14 Constants — `Constants/Constants.ts`
-
-| Key | Description |
-|---|---|
-| `tokenExpireTime` | Token TTL in minutes (env var or 15) |
-| `emailVerification.subject(fullName)` | Email subject function |
-| `emailVerification.text(url, minutes)` | Plain-text email body function |
-| `emailVerification.html(url, minutes)` | HTML email body with styled "Verify Email" button |
-| `passwordReset.subject(fullName)` | Email subject function |
-| `passwordReset.text(url, minutes)` | Plain-text email body function |
-| `passwordReset.html(url, minutes)` | HTML email body with styled "Reset Password" button |
-
----
-
-### 8.15 Interfaces & Types
-
-#### `Interfaces/IEmail.ts`
-
-```typescript
-namespace IEmail {
-  interface create {
-    userId: string;
-    tokenHash: string;
-    expiresAt: Date;
-  }
-  interface EmailVerificationJob {
-    email: string;
-    verificationToken: string;
-    expiresIn: number;
-    fullName: string;
-  }
-  interface update {
-    id: string;
-    tokenHash?: string | null;
-    expiresAt?: Date | null;
-    claimedAt?: Date | null;
-  }
-}
-```
-
-#### `Types/fastify.d.ts`
-
-Module augmentation:
-- `FastifyInstance.jwtUtils: JWTUtils`
-- `FastifyJWT.payload` and `FastifyJWT.user` typed with `userId` + `type`
-
----
-
-### 8.16 Config Files
-
-| File | Purpose |
-|---|---|
-| `Config/Redis.Config.ts` | BullMQ `ConnectionOptions` — reads REDIS_HOST/PORT, sets `maxRetriesPerRequest: null` |
-| `Config/StartServer.Config.ts` | Checks DB connection, starts Fastify on port 8080 |
-| `Config/Transporter.Config.ts` | Pooled Nodemailer Gmail transporter (max 3 connections) |
-
----
-
-## 9. Authentication & Security Flow
-
-```
-Signup:
-  Client → POST /auth/signup
-    → Check email uniqueness
-    → argon2.hash(password)
-    → crypto.randomBytes(32).toString("hex") → token
-    → sha256(token) → tokenHash
-    → DB Transaction:
-        INSERT INTO users
-        INSERT INTO email_verification_tokens
-    → Enqueue email-verification job
-    ← 201 Created
-
-Login:
-  Client → POST /auth/login
-    → Find user by email
-    → Check isEmailVerified = true
-    → argon2.verify(storedHash, inputPassword)
-    → Return user (without passwordHash)
-    ← 200 + user data
-```
-
-**Password security:** Argon2 — resistant to GPU and side-channel attacks.
-
-**Token security:** 32 random bytes (64 hex chars). Only SHA-256 hash stored in DB. Even if the DB is compromised, raw tokens cannot be recovered.
-
----
-
-## 10. Email Verification Flow
-
-```
-1. Signup → raw 64-char token generated → SHA-256 hash stored in DB
-2. Email sent: {VERIFICATION_URL}/verification/email/{raw_token}
-3. User clicks link → frontend calls:
-   GET /api/v1/verification/email/{raw_token}
-4. Server:
-   a. SHA-256 hashes the received token
-   b. Looks up token_hash in DB
-   c. Validates: record exists? claimedAt is null? not expired?
-   d. DB Transaction:
-      - Set claimedAt = NOW(), tokenHash = null, expiresAt = null
-      - Set users.isEmailVerified = true
-5. User is verified and can now log in
-
-Resend:
-  POST /api/v1/verification/email/resend { email }
-  → New token generated → token record updated → new email enqueued
-```
-
----
-
-## 11. Password Reset Flow
-
-```
-1. POST /auth/forgot-password { email }
-   → Find verified user
-   → app.jwtUtils.generatePasswordResetToken(userId)
-      Produces JWT: { userId, type: "password-reset" } exp: TOKEN_EXPIRE_TIME min
-   → Enqueue password-reset email job
-
-2. Email: {VERIFICATION_URL}/auth/password-reset/{jwt_token}
-   (Frontend shows "New Password" form, submits with JWT in Authorization header)
-
-3. PATCH /auth/password-reset { password: "newPass" }
-   Header: Authorization: Bearer {jwt_token}
-   → AuthenticationHook: jwtVerify() → validates type = "password-reset"
-   → argon2.hash(newPass)
-   → UserRepo.update(userId, { passwordHash })
-   ← 200 Password reset successfully
-
-Token is single-use by expiry (15 minutes default).
-```
-
----
-
-## 12. Scripts & Commands
+## 11. Scripts & Migrations
 
 ```bash
-# Development with hot-reload
+# Development server (hot reload)
 npm run dev
 
-# Build TypeScript → dist/
+# Build TypeScript -> ./dist
 npm run build
 
 # Start production server
 npm start
 
-# Generate migration from schema changes
+# Drizzle migrations (Src/Drizzle/0000_right_hulk.sql, 0001_slippery_wolfsbane.sql, 0002_sweet_human_robot.sql)
 npx drizzle-kit generate
-
-# Apply migrations to DB
 npx drizzle-kit migrate
-
-# Open Drizzle Studio (browser-based DB GUI)
 npx drizzle-kit studio
 ```
-
----
-
-## 13. Drizzle ORM & Migrations
-
-**Config:** `drizzle.config.ts`
-
-```typescript
-{
-  schema: "./Src/Database/Schemas/*.ts",  // Source of truth
-  out: "./Src/Drizzle",                   // SQL migration output
-  dialect: "postgresql",
-  dbCredentials: { url: process.env.DATABASE_URL }
-}
-```
-
-**Migrations in `Src/Drizzle/`:**
-
-| File | Content |
-|---|---|
-| `0000_dusty_devos.sql` | Creates `auth_provider` enum, `users` table, `email_verification_tokens` table with FK |
-| `0001_rare_big_bertha.sql` | Subsequent schema changes |
-
-The `db` instance (`Database/index.ts`) uses a node-postgres `Pool`. `checkDatabaseConnection()` runs `SELECT 1` on startup to verify DB is reachable before the server begins accepting traffic.
-
----
-
-*Documentation generated: September 2026*
