@@ -21,9 +21,20 @@ export const authenticate = {
       if (!googlePayload.sub || !googlePayload.email || !googlePayload.email_verified) {
         throw new CustomError(400, "Invalid Google Token", "INVALID_TOKEN");
       }
-
       let user = await UserRepo.findBypid(googlePayload.sub);
+      const refreshToken = await tokenUtils.generateToken();
+      const accessToken = await tokenUtils.hashToken(refreshToken);
       if (!user) {
+        if (googlePayload.email) {
+          const existingUser = await AuthRepo.findByEmail({ email: googlePayload.email })
+          const updatedUser = existingUser ? await AuthRepo.updateIsEmailVerified({ userId: existingUser?.id }) : null
+          await AuthRepo.updateRefreshToken({ userId: existingUser!.id, refreshToken });
+          return reply.status(200).send({
+            success: true,
+            message: "Signin successfull",
+            data: { token: { accessToken, refreshToken }, user: existingUser },
+          });
+        }
         user = await AuthRepo.create({
           fullName: googlePayload.name,
           email: googlePayload.email,
@@ -38,9 +49,6 @@ export const authenticate = {
       if (!user) {
         throw new CustomError(404, "User not found", "USER_NOT_FOUND");
       }
-
-      const refreshToken = await tokenUtils.generateToken();
-      const accessToken = await tokenUtils.hashToken(refreshToken);
       await AuthRepo.updateRefreshToken({ userId: user.id, refreshToken });
       return reply.status(200).send({
         success: true,

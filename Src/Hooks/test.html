@@ -72,8 +72,8 @@
 
             try {
                 // Apne Fastify route ka URL yahan dalen
-                const res = await fetch("http://localhost:8080/api/auth/login", {
-                    method: "POST", // Ya GET, jo bhi aapne route banaya hai
+                const res = await fetch("http://localhost:8080/api/v1/users/me", {
+                    method: "GET", // Ya GET, jo bhi aapne route banaya hai
                     headers: {
                         "Content-Type": "application/json",
                         "Authorization": `Bearer ${googleIdToken}` // Aapka middleware yahan se token uthayega

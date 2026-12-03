@@ -15,6 +15,13 @@
       "when": 1795017093830,
       "tag": "0001_slippery_wolfsbane",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796312040620,
+      "tag": "0002_sweet_human_robot",
+      "breakpoints": true
     }
   ]
 }
