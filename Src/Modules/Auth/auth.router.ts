@@ -6,6 +6,14 @@ export const authRouter = async (app: FastifyInstance) => {
   app.addHook("onRoute", (route) => {
     route.schema = { ...route.schema, tags: ["auth"] };
   });
+  app.post("/google", {
+    config: {
+      rateLimit: {
+        max: 3, timeWindow: '1 minute'
+      }
+    },
+    schema: { body: authValidator.googleAuth }
+  }, authController.googleAuth)
   app.post(
     "/signup",
     { config: { rateLimit: { max: 3, timeWindow: "1 minute" } }, schema: { body: authValidator.signup } },

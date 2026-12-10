@@ -1,7 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { userController } from "./user.controller";
 import { authenticate } from "../../Hooks/authentication.hook";
-import { authValidator } from "../Auth/auth.validator";
 import { userValidator } from "./user.validator";
 export const userRouter = async (app: FastifyInstance) => {
   app.addHook("onRoute", (route) => {

@@ -1,8 +1,20 @@
 import { FastifyReply, FastifyRequest } from "fastify";
-import { authService } from "./auth.service";
+import { googleAuthService } from "./googleAuth.service";
 import { VAuth } from "./auth.validator";
+import { authService } from "./auth.service";
 
 export const authController = {
+  googleAuth: async (request: FastifyRequest, reply: FastifyReply) => {
+    const { refreshToken, user } = await googleAuthService.googleAuth(request.body as VAuth.googleAuth);
+    const accessToken = request.server.jwtUtils.generateAccessToken({
+      userId: user.id,
+    } as VAuth.userId);
+    return reply.status(200).send({
+      success: true,
+      message: "User logged in successfully",
+      data: { tokens: { refreshToken, accessToken }, user }
+    });
+  },
   signup: async (request: FastifyRequest, reply: FastifyReply) => {
     await authService.signup(request.body as VAuth.create);
     return reply.status(201).send({

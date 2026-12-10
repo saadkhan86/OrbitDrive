@@ -5,6 +5,9 @@ export const authValidator = {
       .string({ message: "invalid userId" })
       .length(36, { message: "invalid length of userId" }),
   }),
+  googleAuth: z.object({
+    token: z.string({ message: "invalid token" }).nonempty({ message: "token is required for google auth" }),
+  }),
   signup: z.object({
     fullName: z
       .string({ message: "invalid fullName" })
@@ -83,6 +86,7 @@ export const authValidator = {
   }),
 };
 export declare namespace VAuth {
+  type googleAuth = z.infer<typeof authValidator.googleAuth>
   type create = z.infer<typeof authValidator.signup>;
   type login = z.infer<typeof authValidator.login>;
   type update = z.infer<typeof authValidator.update>;
