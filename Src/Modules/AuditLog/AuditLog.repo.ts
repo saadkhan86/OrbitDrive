@@ -37,8 +37,9 @@ class AuditLogRepo {
       _query.push(eq(audit_logs.entityType, data.entityType));
     }
     return await db
-      .select()
+      .select({ ...getTableColumns(audit_logs), user: userRefColumns })
       .from(audit_logs)
+      .innerJoin(users, eq(audit_logs.userId, users.id))
       .where(and(..._query))
       .orderBy(
         desc(
