@@ -22,11 +22,11 @@ export const verificationValidator = {
             }
         }
 
-        if (data.action === "verify-email" && !data.token) {
+        if (data.action === "verify-email" && (!data.token || data.token.length < 6)) {
             ctx.addIssue({
                 code: "custom",
                 path: ["token"],
-                message: "Token is required for verify-email",
+                message: "Valid token is required for verify-email",
             });
         }
     }),

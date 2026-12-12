@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import { Constants } from "../../Constants/constants";
 import { CustomError } from "../../ErrorHandler/CustomError";
 import { addEmailJob } from "../../Queues/email.queue";
@@ -43,17 +44,17 @@ export const verificationService = {
     if (hashedToken)
       throw new CustomError(
         409,
-        "email verification link already sent",
+        "Email verification link already sent",
         "ALREADY_SENT",
       );
-    const token = await tokenUtils.generateToken();
-    hashedToken = await tokenUtils.hashToken(token);
+    const otp = randomInt(100000, 1000000).toString()
+    hashedToken = await tokenUtils.hashToken(otp);
     await redisUtils.setRedis("verify-email", hashedToken, user.id);
     await redisUtils.setRedis("verify-email", user.id, hashedToken);
     await addEmailJob("verify-email", {
       email: user.email,
       fullName: user.fullName,
-      verificationToken: token,
+      token: otp,
       expiresIn: Constants.tokenExpireTime,
     });
     return true;

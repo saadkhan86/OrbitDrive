@@ -4,34 +4,27 @@ import { Constants } from "../Constants/constants";
 export const EmailService = {
   sendEmailVerificationEmail: async function sendEmailVerificationEmail(
     email: string,
-    verificationToken: string,
+    token: string,
     expiresIn: number,
     fullName: string,
   ) {
-    const verificationUrl = `${process.env.APP_URL}/verify?type=email&token=${verificationToken}`;
-
     const minutes = Math.round(expiresIn);
-
     const content = Constants.emailVerification;
-
     await transporter.sendMail({
       from: `"Orbit Drive" <${process.env.EMAIL_USER}>`,
       to: email,
-
       subject: content.subject(fullName),
-
-      text: content.text(verificationUrl, minutes),
-
-      html: content.html(verificationUrl, minutes),
+      text: content.text(token, minutes),
+      html: content.html(token, minutes),
     });
   },
   sendPasswordResetEmail: async function sendPasswordResetEmail(
     email: string,
-    verificationToken: string,
+    token: string,
     expiresIn: number,
     fullName: string,
   ) {
-    const verificationUrl = `${process.env.APP_URL}/verify?type=password-reset&token=${verificationToken}`;
+    const verificationUrl = `${process.env.APP_URL}/verify?type=password-reset&token=${token}`;
 
     const minutes = Math.round(expiresIn);
 

@@ -13,7 +13,7 @@ export const EmailWorker = new Worker(
       case "verify-email":
         await EmailService.sendEmailVerificationEmail(
           job.data.email,
-          job.data.verificationToken,
+          job.data.token,
           job.data.expiresIn,
           job.data.fullName,
         );

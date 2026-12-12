@@ -7,6 +7,7 @@ import { addEmailJob } from "../../Queues/email.queue";
 import { Constants } from "../../Constants/constants";
 import { redisUtils } from "../../Utils/redis.utils";
 import UserRepo from "../User/User.repo";
+import { randomInt } from "node:crypto";
 
 export const authService = {
   signup: async (body: VAuth.create) => {
@@ -14,7 +15,7 @@ export const authService = {
     if (isExist && !isExist.isEmailVerified)
       throw new CustomError(
         409,
-        "Email already exists email verification is pending",
+        "Email already exists but email verification is pending",
         "EMAIL_ALREADY_EXISTS",
       );
     if (isExist && isExist.isEmailVerified)
@@ -24,8 +25,8 @@ export const authService = {
         "EMAIL_ALREADY_EXISTS",
       );
     const passwordHash = await argon2.hash(body.password);
-    const token = await tokenUtils.generateToken();
-    const hashedToken = await tokenUtils.hashToken(token);
+    const otp = randomInt(100000, 1000000).toString();
+    const hashedToken = await tokenUtils.hashToken(otp);
     const user = await AuthRepo.create({
       ...body,
       passwordHash,
@@ -39,7 +40,7 @@ export const authService = {
     await addEmailJob("verify-email", {
       email: user.email,
       fullName: user.fullName,
-      verificationToken: token,
+      token: otp,
       expiresIn: Constants.tokenExpireTime,
     });
     await redisUtils.setRedis("verify-email", hashedToken, user.id);
@@ -92,7 +93,7 @@ export const authService = {
     await addEmailJob("password-reset", {
       email: user.email,
       fullName: user.fullName,
-      verificationToken: token,
+      token: token,
       expiresIn: Constants.tokenExpireTime,
     });
     await redisUtils.setRedis("password-reset", hashedToken, user.id);
