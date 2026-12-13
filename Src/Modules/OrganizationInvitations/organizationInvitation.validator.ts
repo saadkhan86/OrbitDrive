@@ -10,11 +10,11 @@ export const organizationInvitationValidator = {
   }),
   create: z.object({
     email: z.email({ message: "Invalid email address" }),
-
     role: z.enum(["admin", "member", "viewer"], { message: "invalid role" }),
   }),
   query: z.object({
     search: z.coerce.string({ message: "search must be type of string" }).optional(),
+    status: z.enum(["pending", "accepted", "revoked", "expired"], { message: "invalid status" }).optional(),
     role: z.enum(["admin", "member", "viewer"], { message: "invalid role" }).optional(),
     createdBy: z.uuid({ message: "createdBy must be type of uuid" }).optional(),
     page: z.coerce.number({ message: "page must be type of number" }).default(1),

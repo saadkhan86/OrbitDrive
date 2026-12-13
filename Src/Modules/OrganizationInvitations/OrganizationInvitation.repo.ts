@@ -67,24 +67,7 @@ class OrganizationInvitationRepo {
       count: totalCount[0]?.count || 0
     }
   }
-  public async getPendingByEmail(
-    data: VOrganizationInvitation.organizationId & VAuth.email,
-  ) {
-    return (
-      await db
-        .select()
-        .from(organization_invitations)
-        .where(
-          and(
-            eq(organization_invitations.organizationId, data.organizationId),
-            eq(organization_invitations.email, data.email),
-          ),
-        )
-        .limit(1)
-    )[0];
-  }
   public async getByTokenHash(data: VOrganizationInvitation.token) {
-    console.log(data.token)
     return (
       await db
         .select()
@@ -93,29 +76,24 @@ class OrganizationInvitationRepo {
         .limit(1)
     )[0];
   }
-  public async accept(
-    tx: NodePgDatabase,
-    data: VOrganizationInvitation.invitationId,
-  ) {
+  public async update(tx: NodePgDatabase, data: Partial<typeof organization_invitations.$inferInsert>) {
+    let newData: Record<string, any> = {}
+    if (data.createdBy) newData.createdBy = data.createdBy
+    if (data.role) newData.role = data.role
+    if (data.tokenHash) newData.tokenHash = data.tokenHash
+    if (data.status) newData.status = data.status
+    if (data.acceptedAt) newData.acceptedAt = data.acceptedAt || null
+    if (data.expiresAt) newData.expiresAt = data.expiresAt
     return (
-      await tx
-        .update(organization_invitations)
-        .set({
-          acceptedAt: new Date(),
-        })
-        .where(eq(organization_invitations.id, data.invitationId))
-        .returning()
-    )[0];
-  }
-  public async delete(tx: NodePgDatabase, data: VOrganizationInvitation.invitationId) {
-    return (
-      await tx
-        .delete(organization_invitations)
+      await tx.update(organization_invitations).set({
+        ...newData,
+        updatedAt: new Date(),
+      })
         .where(
           and(
-            eq(organization_invitations.id, data.invitationId),
-            eq(organization_invitations.organizationId, data.organizationId),
-          ),
+            eq(organization_invitations.id, data.id!),
+            eq(organization_invitations.organizationId, data.organizationId!)
+          )
         )
         .returning()
     )[0];

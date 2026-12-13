@@ -26,33 +26,54 @@ export const organizationInvitationService = {
         "CANNOT_CREATE_INVITATION_TO_SELF",
       );
     }
-    const existingInvitation =
-      await OrganizationInvitationRepo.getPendingByEmail({ organizationId: param.organizationId, email: body.email });
-
+    const { invitations, count } =
+      await OrganizationInvitationRepo
+        .query({
+          organizationId: param.organizationId,
+          search: body.email,
+          page: 1,
+          limit: 1
+        });
     if (
-      existingInvitation &&
-      existingInvitation.expiresAt &&
-      existingInvitation.expiresAt > new Date()
+      invitations.length == 1 &&
+      (
+        invitations[0]?.status == "pending"
+        ||
+        invitations[0]?.status == "accepted"
+      )
     ) {
       throw new CustomError(
         409,
-        "Invitation already sent",
+        "Invitation already exists",
         "INVITATION_ALREADY_EXISTS",
       );
     }
     const targetUser = await UserRepo.findByEmail({ email: body.email })
     const token = await tokenUtils.generateToken();
     const tokenHash = await tokenUtils.hashToken(token);
-    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
     const invitation = await db.transaction(async (tx) => {
-      const createdInvitation = await OrganizationInvitationRepo.create(tx, {
-        organizationId: param.organizationId,
-        email: body.email,
-        role: body.role,
-        tokenHash,
-        expiresAt,
-        createdBy: user.userId,
-      });
+      let createdInvitation;
+      if (invitations.length === 0) {
+        createdInvitation = await OrganizationInvitationRepo.create(tx, {
+          organizationId: param.organizationId,
+          email: body.email,
+          role: body.role,
+          tokenHash,
+          expiresAt,
+          createdBy: user.userId,
+        });
+      }
+      if (invitations[0]) {
+        createdInvitation = await OrganizationInvitationRepo.update(tx, {
+          id: invitations[0].id,
+          role: body.role,
+          status: "pending",
+          tokenHash,
+          expiresAt,
+          createdBy: user.userId,
+        })
+      }
       if (!createdInvitation) throw new CustomError(500, "something went wrong", "SOMETHING_WENT_WRONG")
       await AuditLogRepo.create(tx, {
         organizationId: param.organizationId,
@@ -92,7 +113,7 @@ export const organizationInvitationService = {
 
     await addEmailJob("organization-invitation", {
       email: invitation.email,
-      verificationToken: token,
+      token: token,
       expiresIn: 24,
       organizationName: organization.name,
       role: invitation.role,
@@ -122,7 +143,6 @@ export const organizationInvitationService = {
     param: VOrganizationInvitation.invitationId,
   ) => {
     const foundInvitation = await OrganizationInvitationRepo.getById(param);
-
     if (!foundInvitation) {
       throw new CustomError(
         404,
@@ -130,7 +150,6 @@ export const organizationInvitationService = {
         "INVITATION_NOT_FOUND",
       );
     }
-
     if (foundInvitation.acceptedAt) {
       throw new CustomError(
         409,
@@ -139,18 +158,27 @@ export const organizationInvitationService = {
       );
     }
     await db.transaction(async (tx) => {
-      await AuditLogRepo.create(tx, {
-        organizationId: foundInvitation.organizationId,
-        action: "delete",
-        entityType: "organization_invite",
-        entityId: foundInvitation.id,
-        userId: user.userId,
-        metadata: {
-          invitedEmail: foundInvitation.email,
-          assignedRole: foundInvitation.role,
-        },
-      });
-      OrganizationInvitationRepo.delete(tx, { invitationId: param.invitationId, organizationId: param.organizationId })
+      await
+        OrganizationInvitationRepo
+          .update(tx,
+            {
+              id: param.invitationId,
+              organizationId: param.organizationId,
+              status: "revoked"
+            }
+          )
+      await
+        AuditLogRepo.create(tx, {
+          organizationId: foundInvitation.organizationId,
+          action: "delete",
+          entityType: "organization_invite",
+          entityId: foundInvitation.id,
+          userId: user.userId,
+          metadata: {
+            invitedEmail: foundInvitation.email,
+            assignedRole: foundInvitation.role,
+          },
+        });
     })
     return true;
   },
@@ -161,11 +189,9 @@ export const organizationInvitationService = {
     const invitation = await OrganizationInvitationRepo.getByTokenHash({
       token: await tokenUtils.hashToken(param.token),
     });
-
     if (!invitation) {
       throw new CustomError(404, "Invalid invitation token", "INVALID_INVITATION_token");
     }
-
     if (invitation.acceptedAt) {
       throw new CustomError(
         409,
@@ -173,8 +199,7 @@ export const organizationInvitationService = {
         "INVITATION_ALREADY_ACCEPTED",
       );
     }
-
-    if (invitation.expiresAt !== null && invitation.expiresAt <= new Date()) {
+    if (invitation.expiresAt && invitation.expiresAt <= new Date()) {
       throw new CustomError(
         410,
         "Invitation has expired",
@@ -189,9 +214,12 @@ export const organizationInvitationService = {
       );
     }
     const member = await db.transaction(async (tx) => {
-      const accepted = await OrganizationInvitationRepo.accept(tx, {
-        invitationId: invitation.id,
+      const accepted = await OrganizationInvitationRepo.update(tx, {
+        id: invitation.id,
+        status: "accepted",
         organizationId: invitation.organizationId,
+        acceptedAt: new Date(),
+        expiresAt: null
       });
       if (!accepted) throw new CustomError(500, "something went wrong", "SOMETHING_WENT_WRONG")
       const createdMember =
