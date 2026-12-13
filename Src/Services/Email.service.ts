@@ -4,7 +4,7 @@ import { Constants } from "../Constants/constants";
 export const EmailService = {
   sendEmailVerificationEmail: async function sendEmailVerificationEmail(
     email: string,
-    token: string,
+    verificationToken: string,
     expiresIn: number,
     fullName: string,
   ) {
@@ -14,18 +14,16 @@ export const EmailService = {
       from: `"Orbit Drive" <${process.env.EMAIL_USER}>`,
       to: email,
       subject: content.subject(fullName),
-      text: content.text(token, minutes),
-      html: content.html(token, minutes),
+      text: content.text(verificationToken, minutes),
+      html: content.html(verificationToken, minutes),
     });
   },
   sendPasswordResetEmail: async function sendPasswordResetEmail(
     email: string,
-    token: string,
+    verificationToken: string,
     expiresIn: number,
     fullName: string,
   ) {
-    const verificationUrl = `${process.env.APP_URL}/verify?type=password-reset&token=${token}`;
-
     const minutes = Math.round(expiresIn);
 
     const content = Constants.passwordReset;
@@ -36,9 +34,9 @@ export const EmailService = {
 
       subject: content.subject(fullName),
 
-      text: content.text(verificationUrl, minutes),
+      text: content.text(verificationToken, minutes),
 
-      html: content.html(verificationUrl, minutes),
+      html: content.html(verificationToken, minutes),
     });
   },
   sendOrganizationInvitationEmail:

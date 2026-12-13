@@ -1,20 +1,12 @@
-import { redis } from "../Config/redis.config";
+import { redisCache } from "../Caching/redis.caching";
 import { Constants } from "../Constants/constants";
-import { EmailJobName } from "../Types/emailJob";
+import { RedisJobName } from "../Types/emailJob";
 
-export const redisUtils = {
-  setRedis: async (type: EmailJobName, key: string, userId: string) => {
-    return await redis.set(
-      `${type}:${key}`,
-      userId,
-      "EX",
-      Constants.tokenExpireTime * 60,
-    );
-  },
-  getRedis: async (type: EmailJobName, key: string): Promise<string | null> => {
-    return await redis.get(`${type}:${key}`);
-  },
-  deleteRedis: async (type: EmailJobName, key: string) => {
-    return await redis.del(`${type}:${key}`);
-  },
+export const redisTokenUtils = {
+  set: <T>(type: RedisJobName, key: string, payload: T, ttlSeconds = Constants.tokenExpireTime * 60) =>
+    redisCache.set<T>(`${type}:${key}`, payload, ttlSeconds),
+  get: <T>(type: RedisJobName, key: string) =>
+    redisCache.get<T>(`${type}:${key}`),
+  delete: (type: RedisJobName, key: string) =>
+    redisCache.delete(`${type}:${key}`),
 };

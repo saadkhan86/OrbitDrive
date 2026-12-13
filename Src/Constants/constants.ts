@@ -1,5 +1,5 @@
 export const Constants = {
-  tokenExpireTime: Number(process.env.TOKEN_EXPIRE_TIME) || 15,
+  tokenExpireTime: Number(process.env.TOKEN_EXPIRE_TIME) || 10,
   emailVerification: {
     subject: (fullName: string) => `${fullName} | OTP Verification`,
     text: (token: string, minutes: number) => `
@@ -32,20 +32,15 @@ export const Constants = {
   passwordReset: {
     subject: (fullName: string) =>
       `${fullName} | Reset your OrbitDrive password`,
-
-    text: (verificationUrl: string, minutes: number) => `
+    text: (token: string, minutes: number) => `
 We received a request to reset your OrbitDrive password.
-
-Reset your password by clicking this link:
-
-${verificationUrl}
-
-This password reset link will expire in ${minutes} minutes.
-
+Reset your password by OTP:
+${token}
+This password reset OTP will expire in ${minutes} minutes.
 If you did not request a password reset, you can safely ignore this email.
     `,
 
-    html: (verificationUrl: string, minutes: number) => `
+    html: (token: string, minutes: number) => `
       <div>
         <h2>Password Reset Request</h2>
 
@@ -54,29 +49,10 @@ If you did not request a password reset, you can safely ignore this email.
         </p>
 
         <p>
-          Click the button below to set a new password.
+          Your OTP is : <strong>${token}</strong>
         </p>
-
-        <div style="text-align: center; margin: 25px 25px 25px 0px;">
-          <a
-            href="${verificationUrl}"
-            style="
-              display: inline-block;
-              padding: 12px 24px;
-              background-color: #000000;
-              color: #ffffff;
-              text-decoration: none;
-              border-radius: 6px;
-              font-size: 16px;
-              font-weight: 600;
-            "
-          >
-            Reset Password
-          </a>
-        </div>
-
         <p>
-          This password reset link will expire in
+          This password reset OTP will expire in
           <strong>${minutes} minutes</strong>.
         </p>
 

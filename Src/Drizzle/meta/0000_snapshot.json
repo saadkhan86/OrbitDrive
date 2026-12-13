@@ -1,5 +1,5 @@
 {
-  "id": "8abfa9f7-597e-4a57-b7b8-a537bde09549",
+  "id": "42ad44ce-4875-477b-a77f-4383f957af05",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -463,10 +463,10 @@
         }
       },
       "foreignKeys": {
-        "conversation_members_conversation_id_chats_id_fk": {
-          "name": "conversation_members_conversation_id_chats_id_fk",
+        "conversation_members_conversation_id_conversations_id_fk": {
+          "name": "conversation_members_conversation_id_conversations_id_fk",
           "tableFrom": "conversation_members",
-          "tableTo": "chats",
+          "tableTo": "conversations",
           "columnsFrom": [
             "conversation_id"
           ],
@@ -496,8 +496,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.chats": {
-      "name": "chats",
+    "public.conversations": {
+      "name": "conversations",
       "schema": "",
       "columns": {
         "id": {
@@ -581,9 +581,9 @@
         }
       },
       "foreignKeys": {
-        "chats_created_by_users_id_fk": {
-          "name": "chats_created_by_users_id_fk",
-          "tableFrom": "chats",
+        "conversations_created_by_users_id_fk": {
+          "name": "conversations_created_by_users_id_fk",
+          "tableFrom": "conversations",
           "tableTo": "users",
           "columnsFrom": [
             "created_by"
@@ -811,10 +811,10 @@
         }
       },
       "foreignKeys": {
-        "messages_conversation_id_chats_id_fk": {
-          "name": "messages_conversation_id_chats_id_fk",
+        "messages_conversation_id_conversations_id_fk": {
+          "name": "messages_conversation_id_conversations_id_fk",
           "tableFrom": "messages",
-          "tableTo": "chats",
+          "tableTo": "conversations",
           "columnsFrom": [
             "conversation_id"
           ],
@@ -1008,6 +1008,14 @@
           "notNull": true,
           "default": "'member'"
         },
+        "status": {
+          "name": "status",
+          "type": "invitation_enum",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
         "token_hash": {
           "name": "token_hash",
           "type": "varchar(64)",
@@ -1019,7 +1027,7 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false,
-          "default": "now() + interval '24 hours'"
+          "default": "now() + interval '7 days'"
         },
         "accepted_at": {
           "name": "accepted_at",
@@ -1030,6 +1038,13 @@
         },
         "created_at": {
           "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false,
@@ -1474,7 +1489,8 @@
           "name": "full_name",
           "type": "varchar(50)",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "default": "'Orbit Drive User'"
         },
         "email": {
           "name": "email",
@@ -1493,7 +1509,7 @@
           "type": "jsonb",
           "primaryKey": false,
           "notNull": false,
-          "default": "'{\"avatar\":{\"url\":null,\"publicId\":null},\"bio\":null}'::jsonb"
+          "default": "'{\"avatar\":null,\"bio\":null}'::jsonb"
         },
         "is_email_verified": {
           "name": "is_email_verified",
@@ -1647,6 +1663,16 @@
         "role",
         "invitation",
         "system"
+      ]
+    },
+    "public.invitation_enum": {
+      "name": "invitation_enum",
+      "schema": "public",
+      "values": [
+        "pending",
+        "accepted",
+        "revoked",
+        "expired"
       ]
     },
     "public.organization_member_role": {

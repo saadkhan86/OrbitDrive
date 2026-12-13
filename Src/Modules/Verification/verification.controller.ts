@@ -15,5 +15,9 @@ export const verificationController = {
     } else {
       return reply.status(400).send({ success: false, message: "Check your query parameters" })
     }
-  }
+  },
+  passwordResetVerification: async (request: FastifyRequest, reply: FastifyReply) => {
+    const token = await verificationService.passwordResetVerification({ token: (request.body as VVerification.passwordReset).token });
+    return reply.status(200).send({ success: true, message: "Token verified successfully", token });
+  },
 };

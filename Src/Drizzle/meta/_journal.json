@@ -5,22 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1794997756261,
-      "tag": "0000_right_hulk",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1795017093830,
-      "tag": "0001_slippery_wolfsbane",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1796312040620,
-      "tag": "0002_sweet_human_robot",
+      "when": 1797185311088,
+      "tag": "0000_boring_prima",
       "breakpoints": true
     }
   ]

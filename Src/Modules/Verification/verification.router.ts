@@ -9,9 +9,10 @@ export const verificationRouter = async (app: FastifyInstance) => {
   app.post(
     "/email-verification",
     {
-      config: { rateLimit: { max: 5, timeWindow: "10 minutes" } },
+      config: { rateLimit: { max: 3, timeWindow: "1 minute" } },
       schema: { querystring: verificationValidator.query },
     },
     verificationController.emailVerification,
   );
+  app.post("/password-reset-vrification", { config: { rateLimit: { max: 3, timeWindow: "1 minute" } }, schema: { body: verificationValidator.passwordReset } }, verificationController.passwordResetVerification)
 };

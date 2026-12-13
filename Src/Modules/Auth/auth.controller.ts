@@ -43,7 +43,7 @@ export const authController = {
     await authService.forgotPassword(request.body as VAuth.email);
     return reply
       .status(201)
-      .send({ success: true, message: "Password reset email has been sent" });
+      .send({ success: true, message: "Email has been sent" });
   },
   resetPassword: async (request: FastifyRequest, reply: FastifyReply) => {
     await authService.resetPassword(request.body as VAuth.passwordReset);

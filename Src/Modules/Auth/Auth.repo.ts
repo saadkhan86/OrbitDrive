@@ -12,14 +12,14 @@ class AuthRepo {
           fullName: data.fullName,
           email: data.email,
           passwordHash: data.passwordHash,
-          pid: data.pid || "",
-          provider: data.provider || "password",
+          pid: data.pid,
+          provider: data.provider,
           profile: {
             avatar: data.profile?.avatar || null,
             bio: data.profile?.bio || null
           },
-          isEmailVerified: data.isEmailVerified || false,
-          refreshToken: data.refreshToken || ""
+          isEmailVerified: data.isEmailVerified,
+          refreshToken: data.refreshToken
         })
         .returning()
     )[0];

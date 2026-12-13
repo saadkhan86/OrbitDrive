@@ -5,6 +5,7 @@ CREATE TYPE "public"."client_status" AS ENUM('active', 'inactive', 'prospect', '
 CREATE TYPE "public"."conversation_type_enum" AS ENUM('direct', 'group');--> statement-breakpoint
 CREATE TYPE "public"."deal_stage" AS ENUM('lead', 'qualified', 'proposal', 'negotiation', 'won', 'lost');--> statement-breakpoint
 CREATE TYPE "public"."notification_type" AS ENUM('task_assigned', 'task_updated', 'deal_updated', 'role', 'invitation', 'system');--> statement-breakpoint
+CREATE TYPE "public"."invitation_enum" AS ENUM('pending', 'accepted', 'revoked', 'expired');--> statement-breakpoint
 CREATE TYPE "public"."organization_member_role" AS ENUM('owner', 'admin', 'member', 'viewer');--> statement-breakpoint
 CREATE TYPE "public"."task_priority" AS ENUM('high', 'medium', 'low', 'urgent');--> statement-breakpoint
 CREATE TYPE "public"."task_status" AS ENUM('todo', 'in_progress', 'completed', 'cancelled');--> statement-breakpoint
@@ -56,7 +57,7 @@ CREATE TABLE "conversation_members" (
 	"joined_at" timestamp with time zone DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "chats" (
+CREATE TABLE "conversations" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"type" "conversation_type_enum" DEFAULT 'direct' NOT NULL,
 	"name" varchar(100),
@@ -108,10 +109,12 @@ CREATE TABLE "organization_invitations" (
 	"created_by" uuid NOT NULL,
 	"email" varchar(255) NOT NULL,
 	"role" "organization_member_role" DEFAULT 'member' NOT NULL,
+	"status" "invitation_enum" DEFAULT 'pending' NOT NULL,
 	"token_hash" varchar(64) NOT NULL,
-	"expires_at" timestamp with time zone DEFAULT now() + interval '24 hours',
+	"expires_at" timestamp with time zone DEFAULT now() + interval '7 days',
 	"accepted_at" timestamp with time zone DEFAULT NULL,
 	"created_at" timestamp with time zone DEFAULT now(),
+	"updated_at" timestamp with time zone DEFAULT now(),
 	CONSTRAINT "organization_invitations_token_hash_unique" UNIQUE("token_hash")
 );
 --> statement-breakpoint
@@ -154,10 +157,10 @@ CREATE TABLE "users" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"provider" "auth_provider" DEFAULT 'password' NOT NULL,
 	"provider_user_id" varchar(255),
-	"full_name" varchar(50) NOT NULL,
+	"full_name" varchar(50) DEFAULT 'Orbit Drive User' NOT NULL,
 	"email" varchar(50) NOT NULL,
 	"password_hash" varchar(255) NOT NULL,
-	"profile" jsonb DEFAULT '{"avatar":{"url":null,"publicId":null},"bio":null}'::jsonb,
+	"profile" jsonb DEFAULT '{"avatar":null,"bio":null}'::jsonb,
 	"is_email_verified" boolean DEFAULT false NOT NULL,
 	"refresh_token" varchar DEFAULT '',
 	"created_at" timestamp DEFAULT now() NOT NULL,
@@ -173,13 +176,13 @@ ALTER TABLE "activities" ADD CONSTRAINT "activities_user_id_users_id_fk" FOREIGN
 ALTER TABLE "audit_logs" ADD CONSTRAINT "audit_logs_organization_id_organizations_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organizations"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "audit_logs" ADD CONSTRAINT "audit_logs_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "clients" ADD CONSTRAINT "clients_organization_id_organizations_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organizations"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "conversation_members" ADD CONSTRAINT "conversation_members_conversation_id_chats_id_fk" FOREIGN KEY ("conversation_id") REFERENCES "public"."chats"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "conversation_members" ADD CONSTRAINT "conversation_members_conversation_id_conversations_id_fk" FOREIGN KEY ("conversation_id") REFERENCES "public"."conversations"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "conversation_members" ADD CONSTRAINT "conversation_members_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "chats" ADD CONSTRAINT "chats_created_by_users_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "conversations" ADD CONSTRAINT "conversations_created_by_users_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "deals" ADD CONSTRAINT "deals_organization_id_organizations_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organizations"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "deals" ADD CONSTRAINT "deals_client_id_clients_id_fk" FOREIGN KEY ("client_id") REFERENCES "public"."clients"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "deals" ADD CONSTRAINT "deals_client_org_fk" FOREIGN KEY ("client_id","organization_id") REFERENCES "public"."clients"("id","organization_id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "messages" ADD CONSTRAINT "messages_conversation_id_chats_id_fk" FOREIGN KEY ("conversation_id") REFERENCES "public"."chats"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "messages" ADD CONSTRAINT "messages_conversation_id_conversations_id_fk" FOREIGN KEY ("conversation_id") REFERENCES "public"."conversations"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "messages" ADD CONSTRAINT "messages_sender_id_users_id_fk" FOREIGN KEY ("sender_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "notifications" ADD CONSTRAINT "notifications_organization_id_organizations_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organizations"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "notifications" ADD CONSTRAINT "notifications_userId_users_id_fk" FOREIGN KEY ("userId") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -198,8 +201,8 @@ CREATE INDEX "activities_created_at_table_id_idx" ON "activities" USING btree ("
 CREATE INDEX "audit_log_created_at_id_idx" ON "audit_logs" USING btree ("id","created_at");--> statement-breakpoint
 CREATE UNIQUE INDEX "conversation_member_unique_idx" ON "conversation_members" USING btree ("conversation_id","user_id");--> statement-breakpoint
 CREATE INDEX "conversation_member_joined_at_idx" ON "conversation_members" USING btree ("joined_at","id");--> statement-breakpoint
-CREATE INDEX "conversation_created_by_idx" ON "chats" USING btree ("created_by");--> statement-breakpoint
-CREATE INDEX "conversation_id_created_at_idx" ON "chats" USING btree ("id","created_at");--> statement-breakpoint
+CREATE INDEX "conversation_created_by_idx" ON "conversations" USING btree ("created_by");--> statement-breakpoint
+CREATE INDEX "conversation_id_created_at_idx" ON "conversations" USING btree ("id","created_at");--> statement-breakpoint
 CREATE INDEX "messages_conversation_created_idx" ON "messages" USING btree ("id","conversation_id","created_at");--> statement-breakpoint
 CREATE INDEX "notification_created_at_id_idx" ON "notifications" USING btree ("id","created_at");--> statement-breakpoint
 CREATE INDEX "tasks_org_createdAt_idx" ON "tasks" USING btree ("created_at","organization_id","id");--> statement-breakpoint

@@ -1,5 +1,5 @@
 import { Queue } from "bullmq";
-import type { EmailJobData, EmailJobName } from "../Types/emailJob.js";
+import type { EmailJobData, RedisJobName } from "../Types/emailJob.js";
 import { redisConnection } from "../Config/redis.config.js";
 export const EmailQueue = new Queue("email", {
   connection: redisConnection,
@@ -13,7 +13,7 @@ export const EmailQueue = new Queue("email", {
   },
 });
 
-export async function addEmailJob<K extends EmailJobName>(
+export async function addEmailJob<K extends RedisJobName>(
   name: K,
   data: EmailJobData[K],
 ) {

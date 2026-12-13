@@ -1,36 +1,36 @@
-import { randomInt } from "node:crypto";
+import { hash, randomInt } from "node:crypto";
 import { Constants } from "../../Constants/constants";
 import { CustomError } from "../../ErrorHandler/CustomError";
 import { addEmailJob } from "../../Queues/email.queue";
 import { tokenUtils } from "../../Utils/authToken.utils";
-import { redisUtils } from "../../Utils/redis.utils";
 import AuthRepo from "../Auth/Auth.repo";
 import UserRepo from "../User/User.repo";
 import { VVerification } from "./verification.validator";
+import { redisTokenUtils } from "../../Utils/redis.utils";
 
 export const verificationService = {
-  verifyEmailVerification: async (data: VVerification.query) => {
-    const hashedToken = await tokenUtils.hashToken(data.token!);
-    const userId = await redisUtils.getRedis("verify-email", hashedToken);
-    if (!userId)
+  verifyEmailVerification: async (query: VVerification.query) => {
+    const hashedToken = await tokenUtils.hashToken(query.token!);
+    const session = await redisTokenUtils.get<{ userId: string }>("verify-email", hashedToken);
+    if (!session)
       throw new CustomError(
         410,
-        "Email verification link has been expired",
-        "LINK_EXPIRED",
+        "Expired token",
+        "EXPIRED_TOKEN",
       );
-    const updatedUser = await AuthRepo.updateIsEmailVerified({ userId });
+    const updatedUser = await AuthRepo.updateIsEmailVerified({ userId: session.userId });
     if (!updatedUser)
       throw new CustomError(
         500,
         "something went wrong while verifying email",
         "COULD_NOT_VERIFY",
       );
-    await redisUtils.deleteRedis("verify-email", hashedToken);
-    await redisUtils.deleteRedis("verify-email", userId);
+    await redisTokenUtils.delete("verify-email", hashedToken);
+    await redisTokenUtils.delete("verify-email", session.userId);
     return true;
   },
-  resendEmailVerification: async (data: VVerification.query) => {
-    const user = await UserRepo.findByEmail({ email: data.email! });
+  resendEmailVerification: async (query: VVerification.query) => {
+    const user = await UserRepo.findByEmail({ email: query.email! });
     if (!user)
       throw new CustomError(
         404,
@@ -40,23 +40,35 @@ export const verificationService = {
 
     if (user.isEmailVerified)
       throw new CustomError(409, "Email already verified", "ALREADY_VERIFIED");
-    let hashedToken = await redisUtils.getRedis("verify-email", user.id);
-    if (hashedToken)
+    const session = await redisTokenUtils.get("verify-email", user.id);
+    if (session)
       throw new CustomError(
         409,
-        "Email verification link already sent",
+        "OTP already sent",
         "ALREADY_SENT",
       );
     const otp = randomInt(100000, 1000000).toString()
-    hashedToken = await tokenUtils.hashToken(otp);
-    await redisUtils.setRedis("verify-email", hashedToken, user.id);
-    await redisUtils.setRedis("verify-email", user.id, hashedToken);
+    const hashedToken = await tokenUtils.hashToken(otp);
+    await redisTokenUtils.set("verify-email", hashedToken, { userId: user.id });
+    await redisTokenUtils.set("verify-email", user.id, { hashedToken });
     await addEmailJob("verify-email", {
       email: user.email,
       fullName: user.fullName,
-      token: otp,
+      verificationToken: otp,
       expiresIn: Constants.tokenExpireTime,
     });
     return true;
   },
+  passwordResetVerification: async (body: VVerification.passwordReset) => {
+    const hashedToken = await tokenUtils.hashToken(body.token)
+    const session = await redisTokenUtils.get<{ userId: string }>("password-reset", hashedToken)
+    if (!session || !session.userId) {
+      throw new CustomError(400, "OTP has been expired", "EXPIRED_TOKEN")
+    }
+    await redisTokenUtils.delete("password-reset", hashedToken)
+    await redisTokenUtils.delete("password-reset", session.userId)
+    const hashedUserId = await tokenUtils.hashToken(session.userId)
+    await redisTokenUtils.set("password-reset", hashedUserId, { userId: session.userId })
+    return hashedUserId;
+  }
 };

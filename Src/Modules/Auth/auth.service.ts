@@ -5,9 +5,9 @@ import { CustomError } from "../../ErrorHandler/CustomError";
 import { tokenUtils } from "../../Utils/authToken.utils";
 import { addEmailJob } from "../../Queues/email.queue";
 import { Constants } from "../../Constants/constants";
-import { redisUtils } from "../../Utils/redis.utils";
 import UserRepo from "../User/User.repo";
-import { randomInt } from "node:crypto";
+import { hash, randomInt } from "node:crypto";
+import { redisTokenUtils } from "../../Utils/redis.utils";
 
 export const authService = {
   signup: async (body: VAuth.create) => {
@@ -40,11 +40,11 @@ export const authService = {
     await addEmailJob("verify-email", {
       email: user.email,
       fullName: user.fullName,
-      token: otp,
+      verificationToken: otp,
       expiresIn: Constants.tokenExpireTime,
     });
-    await redisUtils.setRedis("verify-email", hashedToken, user.id);
-    await redisUtils.setRedis("verify-email", user.id, hashedToken);
+    await redisTokenUtils.set("verify-email", hashedToken, { userId: user.id });
+    await redisTokenUtils.set("verify-email", user.id, { hashedToken });
     return user;
   },
   login: async (body: VAuth.login) => {
@@ -81,35 +81,39 @@ export const authService = {
         "User email is not verified",
         "EMAIL_NOT_VERIFIED",
       );
-    if (await redisUtils.getRedis("password-reset", user.id)) {
+    const session = await redisTokenUtils.get("password-reset", user.id)
+    if (
+      session
+    ) {
       throw new CustomError(
         400,
-        "password reset link has been already sent",
+        "password reset email has been already sent",
         "ALREADY_SENT",
       );
     }
-    const token = await tokenUtils.generateToken();
-    const hashedToken = await tokenUtils.hashToken(token);
+    const otp = randomInt(100000, 1000000).toString();
+    const hashedToken = await tokenUtils.hashToken(otp);
     await addEmailJob("password-reset", {
       email: user.email,
       fullName: user.fullName,
-      token: token,
+      verificationToken: otp,
       expiresIn: Constants.tokenExpireTime,
     });
-    await redisUtils.setRedis("password-reset", hashedToken, user.id);
-    await redisUtils.setRedis("password-reset", user.id, hashedToken);
+    await redisTokenUtils.set("password-reset", hashedToken, { userId: user.id });
+    await redisTokenUtils.set("password-reset", user.id, { hashedToken });
     return true;
   },
   resetPassword: async (body: VAuth.passwordReset) => {
-    const hashedToken = await tokenUtils.hashToken(body.token);
-    const userId = await redisUtils.getRedis("password-reset", hashedToken);
-    if (!userId)
-      throw new CustomError(400, "Invalid or expired token", "INVALID_TOKEN");
-    await redisUtils.deleteRedis("password-reset", hashedToken);
-    await redisUtils.deleteRedis("password-reset", userId);
+    const session = await redisTokenUtils.get<{ userId: string }>("password-reset", body.token)
+    console.log(session)
+    if (!session || !session.userId) {
+      throw new CustomError(500, "request a new OTP", "SERVER_ERROR")
+    }
+    await redisTokenUtils.delete("password-reset", body.token);
+    await redisTokenUtils.delete("password-reset", session.userId);
     const passwordHash = await argon2.hash(body.password);
     await UserRepo.update({
-      userId,
+      userId: session.userId,
       password: passwordHash,
     });
     return true;

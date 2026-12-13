@@ -113,7 +113,7 @@ export const organizationInvitationService = {
 
     await addEmailJob("organization-invitation", {
       email: invitation.email,
-      token: token,
+      verificationToken: token,
       expiresIn: 24,
       organizationName: organization.name,
       role: invitation.role,

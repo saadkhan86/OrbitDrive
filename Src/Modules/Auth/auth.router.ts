@@ -21,13 +21,13 @@ export const authRouter = async (app: FastifyInstance) => {
   );
   app.post(
     "/login",
-    { config: { rateLimit: { max: 5, timeWindow: "1 minute" } }, schema: { body: authValidator.login } },
+    { config: { rateLimit: { max: 3, timeWindow: "1 minute" } }, schema: { body: authValidator.login } },
     authController.login,
   );
   app.post(
     "/forgot-password",
     {
-      config: { rateLimit: { max: 2, timeWindow: "1 minute" } },
+      config: { rateLimit: { max: 3, timeWindow: "1 minute" } },
       schema: { body: authValidator.email },
     },
     authController.forgotPassword,
@@ -35,7 +35,7 @@ export const authRouter = async (app: FastifyInstance) => {
   app.patch(
     "/reset-password",
     {
-      config: { rateLimit: { max: 1, timeWindow: "5 minute", } },
+      config: { rateLimit: { max: 3, timeWindow: "1 minute" } },
       schema: { body: authValidator.passwordReset },
     },
     authController.resetPassword,
@@ -44,7 +44,7 @@ export const authRouter = async (app: FastifyInstance) => {
     "/refresh",
     {
       config: {
-        rateLimit: { max: 2, timeWindow: '1 minute' }
+        rateLimit: { max: 3, timeWindow: '1 minute' }
       },
       schema: {
         body: authValidator.refreshToken,
