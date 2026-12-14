@@ -1,137 +1,126 @@
-import z from "zod";
+import z from 'zod'
 
 export const taskValidator = {
   create: z.object({
-    clientId: z
-      .uuid({ message: "Invalid clientId" })
-      .optional(),
+    clientId: z.uuid({ message: 'Invalid clientId' }).optional(),
 
-    dealId: z
-      .uuid({ message: "Invalid dealId" })
-      .optional(),
+    dealId: z.uuid({ message: 'Invalid dealId' }).optional(),
 
-    assignedTo: z
-      .uuid({ message: "Invalid assignedTo" }),
+    assignedTo: z.uuid({ message: 'Invalid assignedTo' }),
 
     title: z
-      .string({ message: "Invalid title" })
+      .string({ message: 'Invalid title' })
       .min(10, {
-        message: "Title must be greater than 10 characters",
+        message: 'Title must be greater than 10 characters',
       })
       .max(150, {
-        message: "Title must be less than 150 characters",
+        message: 'Title must be less than 150 characters',
       }),
 
     description: z
-      .string({ message: "Invalid description" })
+      .string({ message: 'Invalid description' })
       .max(1000, {
-        message: "Description must be less than 1000 characters",
+        message: 'Description must be less than 1000 characters',
       })
       .optional(),
 
     priority: z
-      .enum(["low", "medium", "high", "urgent"], {
-        message: "Invalid priority",
+      .enum(['low', 'medium', 'high', 'urgent'], {
+        message: 'Invalid priority',
       })
-      .default("medium"),
+      .default('medium'),
 
     status: z
-      .enum(["todo", "in_progress", "completed", "cancelled"], {
-        message: "Invalid status",
+      .enum(['todo', 'in_progress', 'completed', 'cancelled'], {
+        message: 'Invalid status',
       })
-      .default("todo"),
+      .default('todo'),
 
     dueDate: z.coerce
       .date({
-        message: "Invalid date format",
+        message: 'Invalid date format',
       })
       .meta({ example: new Date().toISOString() })
       .optional(),
   }),
 
   update: z.object({
-    assignedTo: z
-      .uuid({ message: "Invalid assignedTo ID" })
-      .optional(),
+    assignedTo: z.uuid({ message: 'Invalid assignedTo ID' }).optional(),
 
     title: z
-      .string({ message: "Invalid title" })
+      .string({ message: 'Invalid title' })
       .min(10, {
-        message: "Title must be greater than 10 characters",
+        message: 'Title must be greater than 10 characters',
       })
       .max(150, {
-        message: "Title must be less than 150 characters",
+        message: 'Title must be less than 150 characters',
       })
       .optional(),
 
     description: z
-      .string({ message: "Invalid description" })
+      .string({ message: 'Invalid description' })
       .max(1000, {
-        message: "Description must be less than 1000 characters",
+        message: 'Description must be less than 1000 characters',
       })
       .nullable()
       .optional(),
 
     priority: z
-      .enum(["low", "medium", "high", "urgent"], {
-        message: "Invalid priority",
+      .enum(['low', 'medium', 'high', 'urgent'], {
+        message: 'Invalid priority',
       })
       .optional(),
 
     status: z
-      .enum(["todo", "in_progress", "completed", "cancelled"], {
-        message: "Invalid status",
+      .enum(['todo', 'in_progress', 'completed', 'cancelled'], {
+        message: 'Invalid status',
       })
       .optional(),
 
     dueDate: z.coerce
       .date({
-        message: "Invalid date format",
+        message: 'Invalid date format',
       })
-      .meta({ example: "2026-10-09T15:30:00+05:00" })
+      .meta({ example: '2026-10-09T15:30:00+05:00' })
       .nullable()
       .optional(),
   }),
 
   organizationId: z.object({
-    organizationId: z
-      .uuid({ message: "Invalid organizationId" }),
+    organizationId: z.uuid({ message: 'Invalid organizationId' }),
   }),
 
   taskId: z.object({
-    organizationId: z
-      .uuid({ message: "Invalid organizationId" }),
+    organizationId: z.uuid({ message: 'Invalid organizationId' }),
 
-    taskId: z
-      .uuid({ message: "Invalid taskId" }),
+    taskId: z.uuid({ message: 'Invalid taskId' }),
   }),
 
   query: z.object({
-
     search: z.string().optional(),
     status: z
-      .enum(["todo", "in_progress", "completed", "cancelled"], {
-        message: "Invalid status",
+      .enum(['todo', 'in_progress', 'completed', 'cancelled'], {
+        message: 'Invalid status',
       })
       .optional(),
     priority: z
-      .enum(["low", "medium", "high", "urgent"], {
-        message: "Invalid priority",
+      .enum(['low', 'medium', 'high', 'urgent'], {
+        message: 'Invalid priority',
       })
       .optional(),
     limit: z.coerce.number().int().default(10),
-    cursor: z.string().optional()
+    cursor: z.string().optional(),
   }),
-};
+}
 
 export declare namespace VTask {
-  type create = z.infer<typeof taskValidator.create>;
+  type create = z.infer<typeof taskValidator.create>
 
-  type update = z.infer<typeof taskValidator.update>;
+  type update = z.infer<typeof taskValidator.update>
 
-  type organizationId = z.infer<typeof taskValidator.organizationId>;
+  type organizationId = z.infer<typeof taskValidator.organizationId>
 
-  type taskId = z.infer<typeof taskValidator.taskId>;
+  type taskId = z.infer<typeof taskValidator.taskId>
 
   type query = z.infer<typeof taskValidator.query>
 }

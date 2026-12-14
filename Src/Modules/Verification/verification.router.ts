@@ -1,18 +1,25 @@
-import { FastifyInstance } from "fastify";
-import { verificationValidator } from "./verification.validator";
-import { verificationController } from "./verification.controller";
+import { FastifyInstance } from 'fastify'
+import { verificationValidator } from './verification.validator'
+import { verificationController } from './verification.controller'
 
 export const verificationRouter = async (app: FastifyInstance) => {
-  app.addHook("onRoute", (route) => {
-    route.schema = { ...route.schema, tags: ["verification"] };
-  });
+  app.addHook('onRoute', (route) => {
+    route.schema = { ...route.schema, tags: ['verification'] }
+  })
   app.post(
-    "/email-verification",
+    '/email-verification',
     {
-      config: { rateLimit: { max: 3, timeWindow: "1 minute" } },
+      config: { rateLimit: { max: 3, timeWindow: '1 minute' } },
       schema: { querystring: verificationValidator.query },
     },
     verificationController.emailVerification,
-  );
-  app.post("/password-reset-vrification", { config: { rateLimit: { max: 3, timeWindow: "1 minute" } }, schema: { body: verificationValidator.passwordReset } }, verificationController.passwordResetVerification)
-};
+  )
+  app.post(
+    '/password-reset-vrification',
+    {
+      config: { rateLimit: { max: 3, timeWindow: '1 minute' } },
+      schema: { body: verificationValidator.passwordReset },
+    },
+    verificationController.passwordResetVerification,
+  )
+}

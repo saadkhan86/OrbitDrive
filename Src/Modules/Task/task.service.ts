@@ -1,14 +1,14 @@
-import { db } from "../../Database";
-import { CustomError } from "../../ErrorHandler/CustomError";
-import { getIo } from "../../Socket/server.socket";
-import { cusrorUtils } from "../../Utils/cursot.utils";
-import AuditLogRepo from "../AuditLog/AuditLog.repo";
-import { VAuth } from "../Auth/auth.validator";
-import ClientRepo from "../Client/Client.repo";
-import DealRepo from "../Deal/Deal.repo";
-import NotificationRepo from "../Notification/Notification.repo";
-import TaskRepo from "./Task.repo";
-import { VTask } from "./task.validator";
+import { db } from '../../Database'
+import { CustomError } from '../../ErrorHandler/CustomError'
+import { getIo } from '../../Socket/server.socket'
+import { cusrorUtils } from '../../Utils/cursot.utils'
+import AuditLogRepo from '../AuditLog/AuditLog.repo'
+import { VAuth } from '../Auth/auth.validator'
+import ClientRepo from '../Client/Client.repo'
+import DealRepo from '../Deal/Deal.repo'
+import NotificationRepo from '../Notification/Notification.repo'
+import TaskRepo from './Task.repo'
+import { VTask } from './task.validator'
 
 export const taskService = {
   create: async (
@@ -20,13 +20,14 @@ export const taskService = {
       const task = await TaskRepo.create(tx, {
         ...body,
         organizationId: param.organizationId,
-      });
-      if (!task) throw new CustomError(500, "task not created", "SOMETHING_WENT_WRONG")
+      })
+      if (!task)
+        throw new CustomError(500, 'task not created', 'SOMETHING_WENT_WRONG')
       await AuditLogRepo.create(tx, {
         organizationId: param.organizationId,
         userId: user.userId,
-        action: "create",
-        entityType: "task",
+        action: 'create',
+        entityType: 'task',
         entityId: task.id,
         metadata: {
           title: task.title,
@@ -36,42 +37,46 @@ export const taskService = {
           priority: task.priority,
           status: task.status,
         },
-      });
+      })
       NotificationRepo.create(tx, {
-        type: "task_assigned",
+        type: 'task_assigned',
         userId: task!.assignedTo,
         organizationId: param.organizationId,
-        title: "New Task Assigned",
+        title: 'New Task Assigned',
       })
       return task
     })
-    getIo().to(createdTask.assignedTo).emit("new-notification", createdTask)
-    return createdTask;
+    getIo().to(createdTask.assignedTo).emit('new-notification', createdTask)
+    return createdTask
   },
 
   findById: async (taskId: VTask.taskId) => {
-    const task = await TaskRepo.findById({ ...taskId });
+    const task = await TaskRepo.findById({ ...taskId })
 
     if (!task) {
-      throw new CustomError(404, "Task not found", "TASK_NOT_FOUND");
+      throw new CustomError(404, 'Task not found', 'TASK_NOT_FOUND')
     }
 
-    return task;
+    return task
   },
 
   query: async (param: VTask.organizationId, query: VTask.query) => {
     const decodedCursor = cusrorUtils.decode(query.cursor)
-    const cursor = decodedCursor ? { createdAt: new Date(decodedCursor.createdAt), id: decodedCursor.id } : null
-    const tasks = await TaskRepo.query({ ...param, ...query, cursor });
+    const cursor = decodedCursor
+      ? { createdAt: new Date(decodedCursor.createdAt), id: decodedCursor.id }
+      : null
+    const tasks = await TaskRepo.query({ ...param, ...query, cursor })
     const hasNextPage = tasks.length > query.limit
     const data = tasks.slice(0, query.limit)
     const lastTask = data[data.length - 1]
-    const nextCursor = hasNextPage && lastTask ?
-      cusrorUtils.encode({
-        createdAt: lastTask.createdAt!.toISOString(),
-        id: lastTask.id
-      }) : null
-    return { data, pagination: { limit: query.limit, hasNextPage, nextCursor } };
+    const nextCursor =
+      hasNextPage && lastTask
+        ? cusrorUtils.encode({
+            createdAt: lastTask.createdAt!.toISOString(),
+            id: lastTask.id,
+          })
+        : null
+    return { data, pagination: { limit: query.limit, hasNextPage, nextCursor } }
   },
 
   update: async (
@@ -79,20 +84,21 @@ export const taskService = {
     param: VTask.taskId,
     body: VTask.update,
   ) => {
-    const existingTask = await TaskRepo.findById({ ...param });
+    const existingTask = await TaskRepo.findById({ ...param })
 
     if (!existingTask) {
-      throw new CustomError(404, "Task not found", "TASK_NOT_FOUND");
+      throw new CustomError(404, 'Task not found', 'TASK_NOT_FOUND')
     }
 
     const updatedTask = await db.transaction(async (tx) => {
-      const updated = await TaskRepo.update(tx, { ...param, ...body });
-      if (!updated) throw new CustomError(500, "task not updated", "SERVER_ERROR")
+      const updated = await TaskRepo.update(tx, { ...param, ...body })
+      if (!updated)
+        throw new CustomError(500, 'task not updated', 'SERVER_ERROR')
       await AuditLogRepo.create(tx, {
         organizationId: updated!.organizationId,
         userId: user.userId,
-        action: "update",
-        entityType: "task",
+        action: 'update',
+        entityType: 'task',
         entityId: updated.id,
         metadata: {
           previous: {
@@ -108,21 +114,20 @@ export const taskService = {
             priority: updated.priority,
           },
         },
-      });
-
+      })
     })
-    return updatedTask;
+    return updatedTask
   },
 
   delete: async (user: VAuth.userId, param: VTask.taskId) => {
     await db.transaction(async (tx) => {
-      const deleted = await TaskRepo.delete(tx, { ...param });
-      if (!deleted) throw new CustomError(404, "task not found", "NOT_FOUND")
+      const deleted = await TaskRepo.delete(tx, { ...param })
+      if (!deleted) throw new CustomError(404, 'task not found', 'NOT_FOUND')
       await AuditLogRepo.create(tx, {
         organizationId: deleted.organizationId,
         userId: user.userId,
-        action: "delete",
-        entityType: "task",
+        action: 'delete',
+        entityType: 'task',
         entityId: deleted.id,
         metadata: {
           title: deleted.title,
@@ -131,9 +136,9 @@ export const taskService = {
           dealId: deleted.dealId,
           status: deleted.status,
         },
-      });
+      })
     })
 
-    return true;
+    return true
   },
-};
+}

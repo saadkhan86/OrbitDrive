@@ -1,4 +1,4 @@
 export interface profile {
-    public_id: string
-    url: string
+  public_id: string
+  url: string
 }

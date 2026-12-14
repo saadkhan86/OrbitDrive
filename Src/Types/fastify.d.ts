@@ -1,21 +1,21 @@
-import type { JWTUtils } from "../Utils/JWT.utils";
+import type { JWTUtils } from '../Utils/JWT.utils'
 
-declare module "fastify" {
+declare module 'fastify' {
   interface FastifyInstance {
-    jwtUtils: JWTUtils;
+    jwtUtils: JWTUtils
   }
 }
-declare module "@fastify/jwt" {
+declare module '@fastify/jwt' {
   interface FastifyJWT {
     payload: {
-      userId: string;
-      type: "access" | "refresh";
-    };
+      userId: string
+      type: 'access' | 'refresh'
+    }
 
     user: {
-      userId: string;
-      email: string;
-      type: "access" | "refresh";
-    };
+      userId: string
+      email: string
+      type: 'access' | 'refresh'
+    }
   }
 }

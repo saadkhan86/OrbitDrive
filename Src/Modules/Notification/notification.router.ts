@@ -1,44 +1,45 @@
-import type { FastifyInstance } from "fastify";
-import { authenticate } from "../../Hooks/authentication.hook";
-import { notificationController } from "./notification.controller";
-import { notificationValidator } from "./notification.validator";
+import type { FastifyInstance } from 'fastify'
+import { authenticate } from '../../Hooks/authentication.hook'
+import { notificationController } from './notification.controller'
+import { notificationValidator } from './notification.validator'
 
 export const notificationRouter = async (app: FastifyInstance) => {
-  app.addHook("onRoute", (route) => {
+  app.addHook('onRoute', (route) => {
     route.schema = {
       ...route.schema,
-      tags: ["Notifications"],
-    };
-  });
+      tags: ['Notifications'],
+    }
+  })
 
   app.get(
-    "/",
+    '/',
     { preHandler: [authenticate.user] },
     notificationController.query,
-  );
+  )
   app.get(
-    "/:notificationId",
+    '/:notificationId',
     { preHandler: [authenticate.user] },
     notificationController.findById,
-  );
+  )
   app.patch(
-    "/read",
+    '/read',
     {
-
-      config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
+      config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
       preHandler: [authenticate.user],
       schema: {
         body: notificationValidator.notificationArray,
       },
     },
     notificationController.markAsRead,
-  );
+  )
 
   app.delete(
-    "/delete",
+    '/delete',
     {
-      config: { rateLimit: { max: 30, timeWindow: "1 minute" } }, preHandler: [authenticate.user], schema: { body: notificationValidator.notificationArray }
+      config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
+      preHandler: [authenticate.user],
+      schema: { body: notificationValidator.notificationArray },
     },
     notificationController.delete,
-  );
-};
+  )
+}

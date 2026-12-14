@@ -1,25 +1,25 @@
 export type EmailJobData = {
-  "verify-email": {
-    email: string;
-    verificationToken: string;
-    expiresIn: number;
-    fullName: string;
-  };
+  'verify-email': {
+    email: string
+    verificationToken: string
+    expiresIn: number
+    fullName: string
+  }
 
-  "password-reset": {
-    email: string;
-    verificationToken: string;
-    expiresIn: number;
-    fullName: string;
-  };
+  'password-reset': {
+    email: string
+    verificationToken: string
+    expiresIn: number
+    fullName: string
+  }
 
-  "organization-invitation": {
-    email: string;
-    verificationToken: string;
-    expiresIn: number;
-    organizationName: string;
-    role: any;
-  };
-};
+  'organization-invitation': {
+    email: string
+    verificationToken: string
+    expiresIn: number
+    organizationName: string
+    role: any
+  }
+}
 
-export type RedisJobName = keyof EmailJobData;
+export type RedisJobName = keyof EmailJobData

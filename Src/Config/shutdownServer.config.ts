@@ -1,17 +1,23 @@
-import { FastifyInstance } from "fastify";
-import { EmailWorker } from "../Workers/email.worker";
+import { FastifyInstance } from 'fastify'
+import { emailWorker } from '../Workers/email.worker'
+import { inviteWorker } from '../Workers/invite.worker'
+import { redis } from './redis.config'
 
 export const shutdownServer = async (
   server: FastifyInstance,
   signal: string,
 ) => {
-  server.log.info(`Received ${signal}. Shutting down gracefully...`);
+  server.log.info(`Received ${signal}. Shutting down gracefully...`)
   try {
-    await EmailWorker.close();
-    await server.close();
+    await Promise.all([
+      emailWorker.close(),
+      inviteWorker.close(),
+      server.close(),
+    ])
+    await redis.quit()
   } catch (err) {
-    server.log.error(err);
+    server.log.error(err)
   } finally {
-    process.exit(0);
+    process.exit(0)
   }
-};
+}

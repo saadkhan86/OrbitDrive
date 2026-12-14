@@ -1,26 +1,26 @@
-import { FastifyPluginAsync } from "fastify";
-import fp from "fastify-plugin";
+import { FastifyPluginAsync } from 'fastify'
+import fp from 'fastify-plugin'
 
-declare module "fastify" {
+declare module 'fastify' {
   interface FastifyRequest {
-    startTime: number;
+    startTime: number
   }
 }
 
 const ResponseTimeHookPlugin: FastifyPluginAsync = async (app) => {
-  app.decorateRequest("startTime", 0);
+  app.decorateRequest('startTime', 0)
 
-  app.addHook("onRequest", async (request) => {
-    request.startTime = performance.now();
-  });
+  app.addHook('onRequest', async (request) => {
+    request.startTime = performance.now()
+  })
 
-  app.addHook("onSend", async (request, reply, payload) => {
-    const duration = performance.now() - request.startTime;
+  app.addHook('onSend', async (request, reply, payload) => {
+    const duration = performance.now() - request.startTime
 
-    reply.raw.setHeader("X-Response-Time", `${duration.toFixed(2)}ms`);
+    reply.raw.setHeader('X-Response-Time', `${duration.toFixed(2)}ms`)
 
-    return payload;
-  });
-};
+    return payload
+  })
+}
 
-export const ResponseTimeHook = fp(ResponseTimeHookPlugin);
+export const ResponseTimeHook = fp(ResponseTimeHookPlugin)

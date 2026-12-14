@@ -1,6 +1,6 @@
-import { loadEnv } from "../Config/env.config";
-import transporter from "../Config/transporter.config";
-import { Constants } from "../Constants/constants";
+import { loadEnv } from '../Config/env.config'
+import transporter from '../Config/transporter.config'
+import { Constants } from '../Constants/constants'
 
 export const EmailService = {
   sendEmailVerificationEmail: async function sendEmailVerificationEmail(
@@ -9,15 +9,15 @@ export const EmailService = {
     expiresIn: number,
     fullName: string,
   ) {
-    const minutes = Math.round(expiresIn);
-    const content = Constants.emailVerification;
+    const minutes = Math.round(expiresIn)
+    const content = Constants.emailVerification
     await transporter.sendMail({
       from: `"Orbit Drive" <${loadEnv.EMAIL_USER}>`,
       to: email,
       subject: content.subject(fullName),
       text: content.text(verificationToken, minutes),
       html: content.html(verificationToken, minutes),
-    });
+    })
   },
   sendPasswordResetEmail: async function sendPasswordResetEmail(
     email: string,
@@ -25,9 +25,9 @@ export const EmailService = {
     expiresIn: number,
     fullName: string,
   ) {
-    const minutes = Math.round(expiresIn);
+    const minutes = Math.round(expiresIn)
 
-    const content = Constants.passwordReset;
+    const content = Constants.passwordReset
 
     await transporter.sendMail({
       from: `"Orbit Drive" <${loadEnv.EMAIL_USER}>`,
@@ -38,7 +38,7 @@ export const EmailService = {
       text: content.text(verificationToken, minutes),
 
       html: content.html(verificationToken, minutes),
-    });
+    })
   },
   sendOrganizationInvitationEmail:
     async function sendOrganizationInvitationEmail(
@@ -46,13 +46,13 @@ export const EmailService = {
       verificationToken: string,
       expiresIn: number,
       organizationName: string,
-      role: "ADMIN" | "MEMBER" | "VIEWER",
+      role: 'ADMIN' | 'MEMBER' | 'VIEWER',
     ) {
-      const invitationUrl = `${loadEnv.APP_URL}/verify?type=invitation&token=${verificationToken}`;
+      const invitationUrl = `${loadEnv.APP_URL}/verify?type=invitation&token=${verificationToken}`
 
-      const hours = Math.round(expiresIn);
+      const hours = Math.round(expiresIn)
 
-      const content = Constants.organizationInvitation;
+      const content = Constants.organizationInvitation
 
       await transporter.sendMail({
         from: `"Orbit Drive" <${loadEnv.EMAIL_USER}>`,
@@ -63,6 +63,6 @@ export const EmailService = {
         text: content.text(organizationName, invitationUrl, role, hours),
 
         html: content.html(organizationName, invitationUrl, role, hours),
-      });
+      })
     },
-};
+}

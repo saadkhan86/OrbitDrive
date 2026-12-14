@@ -1,14 +1,17 @@
-import { eq, and, ilike, or, count, desc, SQL } from "drizzle-orm";
-import { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { VDeal } from "./deal.validator";
-import { deals } from "../../Database/schemas/deals.Schema";
-import { db } from "../../Database";
-import { clients } from "../../Database/schemas/clients.Schema";
-import clientRefColumns from "../Client/client.refrence";
-import dealRefColumns from "./deal.refrence";
+import { eq, and, ilike, or, count, desc, SQL } from 'drizzle-orm'
+import { NodePgDatabase } from 'drizzle-orm/node-postgres'
+import { VDeal } from './deal.validator'
+import { deals } from '../../Database/schemas/deals.Schema'
+import { db } from '../../Database'
+import { clients } from '../../Database/schemas/clients.Schema'
+import clientRefColumns from '../Client/client.refrence'
+import dealRefColumns from './deal.refrence'
 
 class DealRepo {
-  public async create(tx: NodePgDatabase, data: VDeal.create & VDeal.organizationId) {
+  public async create(
+    tx: NodePgDatabase,
+    data: VDeal.create & VDeal.organizationId,
+  ) {
     return (
       await tx
         .insert(deals)
@@ -23,14 +26,14 @@ class DealRepo {
           description: data.description,
         })
         .returning()
-    )[0];
+    )[0]
   }
   public async findById(data: VDeal.dealId) {
     return (
       await db
         .select({
           ...dealRefColumns,
-          client: { ...clientRefColumns }
+          client: { ...clientRefColumns },
         })
         .from(deals)
         .innerJoin(clients, eq(clients.id, deals.clientId))
@@ -39,21 +42,22 @@ class DealRepo {
             eq(deals.id, data.dealId),
             eq(deals.organizationId, data.organizationId),
           ),
-        ).limit(1)
-    )[0];
+        )
+        .limit(1)
+    )[0]
   }
   public async query(data: VDeal.organizationId & VDeal.query) {
     const { page, limit } = data
     const _query: SQL[] = [eq(deals.organizationId, data.organizationId)]
-    if (data.stage) _query.push(eq(deals.stage, data.stage));
+    if (data.stage) _query.push(eq(deals.stage, data.stage))
     if (data.search) {
       const searchPattern = `%${data.search}%`
       _query.push(
         or(
           ilike(deals.title, searchPattern),
           ilike(deals.value, searchPattern),
-          ilike(deals.currency, searchPattern)
-        ) as SQL
+          ilike(deals.currency, searchPattern),
+        ) as SQL,
       )
     }
     const [foundDeals, total] = await Promise.all([
@@ -67,7 +71,7 @@ class DealRepo {
       db
         .select({ count: count() })
         .from(deals)
-        .where(and(..._query))
+        .where(and(..._query)),
     ])
     return { deals: foundDeals, count: total[0]?.count ?? 0 }
   }
@@ -75,14 +79,14 @@ class DealRepo {
     tx: NodePgDatabase,
     data: VDeal.update & VDeal.dealId & VDeal.organizationId,
   ) {
-    let newData: Partial<typeof deals.$inferInsert> = {};
-    if (data.currency) newData.currency = data.currency;
-    if (data.description) newData.description = data.description;
+    let newData: Partial<typeof deals.$inferInsert> = {}
+    if (data.currency) newData.currency = data.currency
+    if (data.description) newData.description = data.description
     if (data.expectedCloseDate)
-      newData.expectedCloseDate = data.expectedCloseDate;
-    if (data.stage) newData.stage = data.stage;
-    if (data.title) newData.title = data.title;
-    if (data.value) newData.value = data.value.toString();
+      newData.expectedCloseDate = data.expectedCloseDate
+    if (data.stage) newData.stage = data.stage
+    if (data.title) newData.title = data.title
+    if (data.value) newData.value = data.value.toString()
     return (
       await tx
         .update(deals)
@@ -94,9 +98,12 @@ class DealRepo {
           ),
         )
         .returning()
-    )[0];
+    )[0]
   }
-  public async delete(tx: NodePgDatabase, data: VDeal.dealId & VDeal.organizationId) {
+  public async delete(
+    tx: NodePgDatabase,
+    data: VDeal.dealId & VDeal.organizationId,
+  ) {
     return (
       await tx
         .delete(deals)
@@ -107,8 +114,8 @@ class DealRepo {
           ),
         )
         .returning()
-    )[0];
+    )[0]
   }
 }
 
-export default new DealRepo();
+export default new DealRepo()

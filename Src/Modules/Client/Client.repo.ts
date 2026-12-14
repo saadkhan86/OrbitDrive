@@ -1,40 +1,45 @@
-import { and, count, desc, eq, ilike, or, SQL } from "drizzle-orm";
+import { and, count, desc, eq, ilike, or, SQL } from 'drizzle-orm'
 
-import { NodePgDatabase } from "drizzle-orm/node-postgres";
-import { clients } from "../../Database/schemas/clients.Schema";
-import { VClient } from "./client.validator";
-import { db } from "../../Database";
-import clientRefColumns from "./client.refrence";
+import { NodePgDatabase } from 'drizzle-orm/node-postgres'
+import { clients } from '../../Database/schemas/clients.Schema'
+import { VClient } from './client.validator'
+import { db } from '../../Database'
+import clientRefColumns from './client.refrence'
 
 class ClientRepo {
   public async create(tx: NodePgDatabase, data: typeof clients.$inferInsert) {
-    return (await tx.insert(clients).values({
-      organizationId: data.organizationId,
-      name: data.name,
-      email: data.email,
-      phone: data.phone,
-      company: data.company,
-      status: data.status,
-      notes: data.notes,
-      createdAt: new Date(),
-      updatedAt: new Date()
-    }).returning())[0];
+    return (
+      await tx
+        .insert(clients)
+        .values({
+          organizationId: data.organizationId,
+          name: data.name,
+          email: data.email,
+          phone: data.phone,
+          company: data.company,
+          status: data.status,
+          notes: data.notes,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        })
+        .returning()
+    )[0]
   }
   public async query(data: VClient.organizationId & VClient.query) {
-    const { page, limit } = data;
-    const _query: SQL[] = [eq(clients.organizationId, data.organizationId)];
+    const { page, limit } = data
+    const _query: SQL[] = [eq(clients.organizationId, data.organizationId)]
     if (data.status) {
       _query.push(eq(clients.status, data.status))
     }
     if (data.search) {
-      const searchPattern = `%${data.search}%`;
+      const searchPattern = `%${data.search}%`
       _query.push(
         or(
           ilike(clients.name, searchPattern),
           ilike(clients.email, searchPattern),
           ilike(clients.phone, searchPattern),
-          ilike(clients.company, searchPattern)
-        ) as SQL
+          ilike(clients.company, searchPattern),
+        ) as SQL,
       )
     }
     const [foundClients, total] = await Promise.all([
@@ -48,7 +53,7 @@ class ClientRepo {
       db
         .select({ count: count() })
         .from(clients)
-        .where(and(..._query))
+        .where(and(..._query)),
     ])
     return { clients: foundClients, count: total[0]?.count ?? 0 }
   }
@@ -65,7 +70,7 @@ class ClientRepo {
             eq(clients.organizationId, data.organizationId),
           ),
         )
-    )[0];
+    )[0]
   }
   public async update(
     tx: NodePgDatabase,
@@ -85,7 +90,7 @@ class ClientRepo {
           ),
         )
         .returning()
-    )[0];
+    )[0]
   }
   public async delete(tx: NodePgDatabase, data: VClient.clientId) {
     return (
@@ -98,8 +103,8 @@ class ClientRepo {
           ),
         )
         .returning()
-    )[0];
+    )[0]
   }
 }
 
-export default new ClientRepo();
+export default new ClientRepo()

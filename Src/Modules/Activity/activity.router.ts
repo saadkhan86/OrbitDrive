@@ -1,22 +1,21 @@
-import type { FastifyInstance } from "fastify";
-import { authorize } from "../../Hooks/authorization.hook";
-import { authenticate } from "../../Hooks/authentication.hook";
-import { activityValidator } from "./activity.validator";
-import { activityController } from "./activity.controller";
+import type { FastifyInstance } from 'fastify'
+import { authorize } from '../../Hooks/authorization.hook'
+import { authenticate } from '../../Hooks/authentication.hook'
+import { activityValidator } from './activity.validator'
+import { activityController } from './activity.controller'
 
 export const activityRouter = async (app: FastifyInstance) => {
-  app.addHook("onRoute", (route) => {
+  app.addHook('onRoute', (route) => {
     route.schema = {
       ...route.schema,
-      tags: ["Activities"],
-    };
-  });
+      tags: ['Activities'],
+    }
+  })
 
   app.post(
-    "/",
+    '/',
     {
-
-      config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
+      config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
       preHandler: [authenticate.user, authorize.role()],
       schema: {
         params: activityValidator.organizationId,
@@ -24,24 +23,24 @@ export const activityRouter = async (app: FastifyInstance) => {
       },
     },
     activityController.create,
-  );
+  )
 
   // Get all activities
   app.get(
-    "/",
+    '/',
     {
       preHandler: [authenticate.user, authorize.role()],
       schema: {
         params: activityValidator.organizationId,
-        querystring: activityValidator.query
+        querystring: activityValidator.query,
       },
     },
     activityController.query,
-  );
+  )
 
   // Get activity by ID
   app.get(
-    "/:activityId",
+    '/:activityId',
     {
       preHandler: [authenticate.user, authorize.role()],
       schema: {
@@ -49,11 +48,11 @@ export const activityRouter = async (app: FastifyInstance) => {
       },
     },
     activityController.findById,
-  );
+  )
 
   // Get activities by client
   app.get(
-    "/client/:clientId",
+    '/client/:clientId',
     {
       preHandler: [authenticate.user, authorize.role()],
       schema: {
@@ -61,11 +60,11 @@ export const activityRouter = async (app: FastifyInstance) => {
       },
     },
     activityController.findByClient,
-  );
+  )
 
   // Get activities by deal
   app.get(
-    "/deal/:dealId",
+    '/deal/:dealId',
     {
       preHandler: [authenticate.user, authorize.role()],
       schema: {
@@ -73,34 +72,35 @@ export const activityRouter = async (app: FastifyInstance) => {
       },
     },
     activityController.findByDeal,
-  );
+  )
 
   // Update activity
   app.patch(
-    "/:activityId",
+    '/:activityId',
     {
-
-      config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
-      preHandler: [authenticate.user, authorize.role(["admin", "member", "owner"])],
+      config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
+      preHandler: [
+        authenticate.user,
+        authorize.role(['admin', 'member', 'owner']),
+      ],
       schema: {
         params: activityValidator.activityId,
         body: activityValidator.update,
       },
     },
     activityController.update,
-  );
+  )
 
   // Delete activity
   app.delete(
-    "/:activityId",
+    '/:activityId',
     {
-
-      config: { rateLimit: { max: 30, timeWindow: "1 minute" } },
-      preHandler: [authenticate.user, authorize.role(["owner", "admin"])],
+      config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
+      preHandler: [authenticate.user, authorize.role(['owner', 'admin'])],
       schema: {
         params: activityValidator.activityId,
       },
     },
     activityController.delete,
-  );
-};
+  )
+}

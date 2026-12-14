@@ -1,8 +1,8 @@
-import type { FastifyReply, FastifyRequest } from "fastify";
-import { activityService } from "./activity.service";
-import { VAuth } from "../Auth/auth.validator";
-import { VActivity } from "./activity.validator";
-import { IReply } from "../../Interfaces/IReply";
+import type { FastifyReply, FastifyRequest } from 'fastify'
+import { activityService } from './activity.service'
+import { VAuth } from '../Auth/auth.validator'
+import { VActivity } from './activity.validator'
+import { IReply } from '../../Interfaces/IReply'
 
 export const activityController = {
   create: async (request: FastifyRequest, reply: FastifyReply) => {
@@ -10,60 +10,62 @@ export const activityController = {
       request.user as VAuth.userId,
       request.params as VActivity.organizationId,
       request.body as VActivity.create,
-    );
+    )
 
     return reply.code(201).send({
       success: true,
-      message: "Activity created successfully",
+      message: 'Activity created successfully',
       data: { activity },
-    });
+    })
   },
   query: async (request: FastifyRequest, reply: FastifyReply) => {
     const activities: IReply.queryReturn = await activityService.query(
       request.params as VActivity.organizationId,
-      request.query as VActivity.query
-    );
+      request.query as VActivity.query,
+    )
 
     return reply.code(200).send({
       success: true,
-      message: "Activity fetched successfully",
+      message: 'Activity fetched successfully',
       data: { result: activities },
-    });
+    })
   },
 
   findById: async (request: FastifyRequest, reply: FastifyReply) => {
     const activity = await activityService.findById(
       request.params as VActivity.activityId,
-    );
+    )
 
     return reply.code(200).send({
       success: true,
-      message: "Activity fetched successfully",
+      message: 'Activity fetched successfully',
       data: { activity },
-    });
+    })
   },
 
   findByClient: async (request: FastifyRequest, reply: FastifyReply) => {
     const activities = await activityService.findByClient(
-      request.params as { clientId: string, organizationId: string }
-    );
+      request.params as { clientId: string; organizationId: string },
+    )
     return reply.code(200).send({
       success: true,
-      message: "Activity fetched successfully",
+      message: 'Activity fetched successfully',
       data: { activities },
-    });
+    })
   },
 
   findByDeal: async (request: FastifyRequest, reply: FastifyReply) => {
-    const activities = await activityService.findByDeal(request.params as {
-      organizationId: string;
-      dealId: string;
-    });
+    const activities = await activityService.findByDeal(
+      request.params as {
+        organizationId: string
+        dealId: string
+      },
+    )
     return reply.code(200).send({
       success: true,
-      message: "Activity fetched successfully",
+      message: 'Activity fetched successfully',
       data: { activities },
-    });
+    })
   },
 
   update: async (request: FastifyRequest, reply: FastifyReply) => {
@@ -71,22 +73,22 @@ export const activityController = {
       request.user as VAuth.userId,
       request.params as VActivity.activityId,
       request.body as VActivity.update,
-    );
+    )
     return reply.code(200).send({
       success: true,
-      message: "Activity updated successfully",
+      message: 'Activity updated successfully',
       data: { activity },
-    });
+    })
   },
   delete: async (request: FastifyRequest, reply: FastifyReply) => {
     await activityService.delete(
       request.user as VAuth.userId,
       request.params as VActivity.activityId,
-    );
+    )
 
     return reply.code(200).send({
       success: true,
-      message: "Activity deleted successfully",
-    });
+      message: 'Activity deleted successfully',
+    })
   },
-};
+}

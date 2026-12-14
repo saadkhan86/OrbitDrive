@@ -1,8 +1,8 @@
-import { FastifyReply, FastifyRequest } from "fastify";
-import { organizationService } from "./organization.service";
-import { VAuth } from "../Auth/auth.validator";
-import { VOrganization } from "./organization.validator";
-import { IReply } from "../../Interfaces/IReply";
+import { FastifyReply, FastifyRequest } from 'fastify'
+import { organizationService } from './organization.service'
+import { VAuth } from '../Auth/auth.validator'
+import { VOrganization } from './organization.validator'
+import { IReply } from '../../Interfaces/IReply'
 
 export const organizationController = {
   create: async (request: FastifyRequest, reply: FastifyReply) => {
@@ -12,11 +12,11 @@ export const organizationController = {
     )
     return reply.code(201).send({
       success: true,
-      message: "organization created successfully",
+      message: 'organization created successfully',
       data: {
-        organization
+        organization,
       },
-    });
+    })
   },
   update: async (request: FastifyRequest, reply: FastifyReply) => {
     const organization = await organizationService.update(
@@ -26,11 +26,11 @@ export const organizationController = {
     )
     return reply.status(200).send({
       success: true,
-      message: "Organization updated successfully",
+      message: 'Organization updated successfully',
       data: {
         organization,
       },
-    });
+    })
   },
   getById: async (request: FastifyRequest, reply: FastifyReply) => {
     const organization = await organizationService.getById(
@@ -38,24 +38,31 @@ export const organizationController = {
     )
     return reply.status(200).send({
       success: true,
-      message: "Organization fetched successfully",
+      message: 'Organization fetched successfully',
       data: {
-        organization
+        organization,
       },
-    });
+    })
   },
   query: async (request: FastifyRequest, reply: FastifyReply) => {
-    const organizations: IReply.queryReturn = await organizationService.query(request.user, request.query as VOrganization.query);
-    reply.status(200).send({ success: true, message: "Ogranizations fetched successfully", data: { result: organizations } })
+    const organizations: IReply.queryReturn = await organizationService.query(
+      request.user,
+      request.query as VOrganization.query,
+    )
+    reply.status(200).send({
+      success: true,
+      message: 'Ogranizations fetched successfully',
+      data: { result: organizations },
+    })
   },
   delete: async (request: FastifyRequest, reply: FastifyReply) => {
     await organizationService.delete(
       request.user as VAuth.userId,
       request.params as VOrganization.organizationId,
-    );
+    )
     return reply.status(200).send({
       success: true,
-      message: "Organization deleted successfully",
-    });
+      message: 'Organization deleted successfully',
+    })
   },
-};
+}

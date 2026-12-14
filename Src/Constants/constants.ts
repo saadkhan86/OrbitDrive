@@ -1,4 +1,4 @@
-import { loadEnv } from "../Config/env.config";
+import { loadEnv } from '../Config/env.config'
 
 export const Constants = {
   tokenExpireTime: Number(loadEnv.TOKEN_EXPIRE_TIME),
@@ -121,4 +121,4 @@ export const Constants = {
       </p>
     </div>`,
   },
-};
+}

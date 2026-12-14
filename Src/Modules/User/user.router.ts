@@ -1,28 +1,32 @@
-import type { FastifyInstance } from "fastify";
-import { userController } from "./user.controller";
-import { authenticate } from "../../Hooks/authentication.hook";
-import { userValidator } from "./user.validator";
+import type { FastifyInstance } from 'fastify'
+import { userController } from './user.controller'
+import { authenticate } from '../../Hooks/authentication.hook'
+import { userValidator } from './user.validator'
 export const userRouter = async (app: FastifyInstance) => {
-  app.addHook("onRoute", (route) => {
-    route.schema = { ...route.schema, tags: ["user"] };
+  app.addHook('onRoute', (route) => {
+    route.schema = { ...route.schema, tags: ['user'] }
     route.preHandler = authenticate.user
-  });
+  })
 
-  app.get("/me", userController.me);
+  app.get('/me', userController.me)
 
   app.patch(
-    "/update",
+    '/update',
     {
       schema: { body: userValidator.update },
     },
     userController.update,
-  );
+  )
 
-  app.get("/logout", userController.logout);
+  app.get('/logout', userController.logout)
 
-  app.get("/query", {
-    schema: {
-      querystring: userValidator.query
-    }
-  }, userController.query)
-};
+  app.get(
+    '/query',
+    {
+      schema: {
+        querystring: userValidator.query,
+      },
+    },
+    userController.query,
+  )
+}

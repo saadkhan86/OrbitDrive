@@ -1,20 +1,19 @@
-import z from "zod";
+import z from 'zod'
 
 export const messageValidator = {
-    Messagecontent: z.object({
-        content: z.coerce.string().min(1, { message: "message can not be empty" })
-    }),
-    messageId: z.object({
-        messageId: z.uuid({ message: "invalid message id" })
-    }),
-    query: z.object({
-        cursor: z.coerce.string().optional(),
-        limit: z.coerce.number().optional().default(100)
-    })
-
+  Messagecontent: z.object({
+    content: z.coerce.string().min(1, { message: 'message can not be empty' }),
+  }),
+  messageId: z.object({
+    messageId: z.uuid({ message: 'invalid message id' }),
+  }),
+  query: z.object({
+    cursor: z.coerce.string().optional(),
+    limit: z.coerce.number().optional().default(100),
+  }),
 }
 export declare namespace VMessageValidator {
-    type messageContent = z.infer<typeof messageValidator.Messagecontent>
-    type messageId = z.infer<typeof messageValidator.messageId>
-    type query = z.infer<typeof messageValidator.query>
+  type messageContent = z.infer<typeof messageValidator.Messagecontent>
+  type messageId = z.infer<typeof messageValidator.messageId>
+  type query = z.infer<typeof messageValidator.query>
 }
