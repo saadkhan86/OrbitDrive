@@ -10,16 +10,13 @@ import { dealRouter } from "../Modules/Deal/deal.router";
 import { taskRouter } from "../Modules/Task/task.router";
 import { activityRouter } from "../Modules/Activity/activity.router";
 import { conversationRouter } from "../Modules/Conversation/conversation.router";
-import { conversationMemberRouter } from "../Modules/ConversationMember/conversationMember.router";
 import { messageRouter } from "../Modules/Message/message.router";
 import { auditLogRouter } from "../Modules/AuditLog/auditLog.router";
 import { notificationRouter } from "../Modules/Notification/notification.router";
 
 export const router = async (app: FastifyInstance) => {
   app.get("/ping", async function (request, reply) {
-    return {
-      message: "pong",
-    };
+    return { message: "pong" }
   });
   app.register(authRouter, { prefix: "/auth" });
   app.register(verificationRouter, { prefix: "/verification" });

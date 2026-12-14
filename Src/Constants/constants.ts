@@ -1,5 +1,7 @@
+import { loadEnv } from "../Config/env.config";
+
 export const Constants = {
-  tokenExpireTime: Number(process.env.TOKEN_EXPIRE_TIME) || 10,
+  tokenExpireTime: Number(loadEnv.TOKEN_EXPIRE_TIME),
   emailVerification: {
     subject: (fullName: string) => `${fullName} | OTP Verification`,
     text: (token: string, minutes: number) => `
@@ -33,13 +35,11 @@ export const Constants = {
     subject: (fullName: string) =>
       `${fullName} | Reset your OrbitDrive password`,
     text: (token: string, minutes: number) => `
-We received a request to reset your OrbitDrive password.
-Reset your password by OTP:
-${token}
-This password reset OTP will expire in ${minutes} minutes.
-If you did not request a password reset, you can safely ignore this email.
-    `,
-
+        We received a request to reset your OrbitDrive password.
+        Reset your password by OTP:
+        ${token}
+        This password reset OTP will expire in ${minutes} minutes.
+        If you did not request a password reset, you can safely ignore this email.`,
     html: (token: string, minutes: number) => `
       <div>
         <h2>Password Reset Request</h2>
@@ -65,26 +65,18 @@ If you did not request a password reset, you can safely ignore this email.
   organizationInvitation: {
     subject: (organizationName: string) =>
       `You're invited to join ${organizationName} on OrbitDrive`,
-
     text: (
       organizationName: string,
       invitationUrl: string,
       role: string,
       hours: number,
     ) => `
-You have been invited to join ${organizationName} on OrbitDrive.
-
-Your assigned role will be: ${role}
-
-Accept the invitation by clicking this link:
-
-${invitationUrl}
-
-This invitation will expire in ${hours} hours.
-
-If you were not expecting this invitation, you can safely ignore this email.
-  `,
-
+    You have been invited to join ${organizationName} on OrbitDrive.
+    Your assigned role will be: ${role}
+    Accept the invitation by clicking this link:
+    ${invitationUrl}
+    This invitation will expire in ${hours} hours.
+    If you were not expecting this invitation, you can safely ignore this email.`,
     html: (
       organizationName: string,
       invitationUrl: string,
@@ -93,18 +85,15 @@ If you were not expecting this invitation, you can safely ignore this email.
     ) => `
     <div>
       <h2>You're Invited to Join ${organizationName}</h2>
-
       <p>
         You have been invited to join
         <strong>${organizationName}</strong>
         on OrbitDrive.
       </p>
-
       <p>
         Your assigned role will be:
         <strong>${role}</strong>
       </p>
-
       <div style="text-align: center; margin: 25px 25px 25px 0px;">
         <a
           href="${invitationUrl}"
@@ -122,17 +111,14 @@ If you were not expecting this invitation, you can safely ignore this email.
           Accept Invitation
         </a>
       </div>
-
       <p>
         This invitation will expire in
         <strong>${hours} hours</strong>.
       </p>
-
       <p>
         If you were not expecting this invitation,
         you can safely ignore this email.
       </p>
-    </div>
-  `,
+    </div>`,
   },
 };

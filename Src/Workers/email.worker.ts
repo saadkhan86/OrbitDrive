@@ -2,6 +2,7 @@ import { Worker } from "bullmq";
 import { redisConnection } from "../Config/redis.config";
 import { EmailQueue } from "../Queues/email.queue";
 import { EmailService } from "../Services/Email.service";
+import { loadEnv } from "../Config/env.config";
 
 export const EmailWorker = new Worker(
   "email",
@@ -44,7 +45,7 @@ export const EmailWorker = new Worker(
   },
   {
     connection: redisConnection,
-    concurrency: Number(process.env.EMAIL_JOB_CONCURRENCY) || 5,
+    concurrency: Number(loadEnv.EMAIL_JOB_CONCURRENCY),
     lockDuration: 60000,
     maxStalledCount: 2,
     stalledInterval: 30000,
