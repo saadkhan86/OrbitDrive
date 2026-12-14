@@ -1,21 +1,11 @@
-import { Queue } from "bullmq";
 import type { EmailJobData, RedisJobName } from "../Types/emailJob.js";
-import { redisConnection } from "../Config/redis.config.js";
-export const EmailQueue = new Queue("email", {
-  connection: redisConnection,
-  defaultJobOptions: {
-    attempts: 5,
-    removeOnComplete: true,
-    backoff: {
-      type: "exponential",
-      delay: 1000,
-    },
-  },
-});
+import { createQueue } from "./create.queue.js";
 
-export async function addEmailJob<K extends RedisJobName>(
+export const emailQueue = createQueue("email");
+
+export function addEmailJob<K extends RedisJobName>(
   name: K,
   data: EmailJobData[K],
 ) {
-  return EmailQueue.add(name, data);
+  return emailQueue.add(name, data);
 }

@@ -21,6 +21,10 @@ export const organizationInvitationValidator = {
     limit: z.coerce.number({ message: "limit must be type of number" }).default(10),
 
   }),
+  update: z.object({
+    role: z.enum(["admin", "member", "viewer"], { message: "invalid role" }).optional(),
+    status: z.enum(["pending", "revoked"], { message: "invalid status" }).optional(),
+  }),
   accept: z.object({
     token: z.coerce.string({ message: "invalid token" }).length(64, { message: "invalid token passed" }),
   }),
@@ -37,4 +41,5 @@ export declare namespace VOrganizationInvitation {
   >;
   type token = z.infer<typeof organizationInvitationValidator.accept>;
   type query = z.infer<typeof organizationInvitationValidator.query>;
+  type update = z.infer<typeof organizationInvitationValidator.update>
 }

@@ -1,10 +1,11 @@
 import { Worker } from "bullmq";
 import { redisConnection } from "../Config/redis.config";
-import { EmailQueue } from "../Queues/email.queue";
 import { EmailService } from "../Services/Email.service";
 import { loadEnv } from "../Config/env.config";
+import { emailQueue } from "../Queues/email.queue";
+import { attachWorkerEvents } from "./events.worker";
 
-export const EmailWorker = new Worker(
+export const emailWorker = new Worker(
   "email",
   async (job) => {
     console.log(
@@ -19,7 +20,6 @@ export const EmailWorker = new Worker(
           job.data.fullName,
         );
         break;
-
       case "password-reset":
         await EmailService.sendPasswordResetEmail(
           job.data.email,
@@ -28,7 +28,6 @@ export const EmailWorker = new Worker(
           job.data.fullName,
         );
         break;
-
       case "organization-invitation":
         await EmailService.sendOrganizationInvitationEmail(
           job.data.email,
@@ -38,7 +37,6 @@ export const EmailWorker = new Worker(
           job.data.role,
         );
         break;
-
       default:
         throw new Error(`Unknown email job: ${job.name}`);
     }
@@ -47,53 +45,10 @@ export const EmailWorker = new Worker(
     connection: redisConnection,
     concurrency: Number(loadEnv.EMAIL_JOB_CONCURRENCY),
     lockDuration: 60000,
-    maxStalledCount: 2,
-    stalledInterval: 30000,
+    limiter: {
+      max: 14,
+      duration: 1000
+    }
   },
 );
-
-EmailWorker.on("completed", async (job) => {
-  const durationMs =
-    (job.finishedOn || Date.now()) - (job.processedOn || job.timestamp);
-  const durationStr =
-    durationMs < 1000
-      ? `${durationMs}ms`
-      : `${(durationMs / 1000).toFixed(2)}s`;
-
-  console.log(
-    `✅ [COMPLETED] Job ID: ${job.id} | Name: ${job.name} | Completed in: ${durationStr}`,
-  );
-
-  try {
-    await job.remove();
-  } catch {
-    // Ignore if already removed by removeOnComplete
-  }
-
-  const counts = await EmailQueue.getJobCounts("active", "waiting", "delayed");
-  if (counts.active === 0 && counts.waiting === 0 && counts.delayed === 0) {
-    console.log("🎉 All jobs completed and Redis queue is clear!");
-  }
-});
-
-EmailWorker.on("failed", async (job, err) => {
-  const durationMs =
-    Date.now() - (job?.processedOn || job?.timestamp || Date.now());
-  const durationStr =
-    durationMs < 1000
-      ? `${durationMs}ms`
-      : `${(durationMs / 1000).toFixed(2)}s`;
-
-  console.log(
-    `❌ [FAILED] Job ID: ${job?.id} | Name: ${job?.name} | Failed after: ${durationStr} | Error: ${err.message}`,
-  );
-
-  const counts = await EmailQueue.getJobCounts("active", "waiting", "delayed");
-  if (counts.active === 0 && counts.waiting === 0 && counts.delayed === 0) {
-    console.log("🎉 All jobs processed and Redis queue is clear!");
-  }
-});
-
-EmailWorker.on("error", (err) => {
-  console.log(`Redis Queue Error: ${err.message}`);
-});
+attachWorkerEvents(emailWorker, emailQueue, "email")

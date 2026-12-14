@@ -77,7 +77,7 @@ class OrganizationInvitationRepo {
     )[0];
   }
   public async update(tx: NodePgDatabase, data: Partial<typeof organization_invitations.$inferInsert>) {
-    let newData: Record<string, any> = {}
+    let newData: Partial<typeof organization_invitations.$inferInsert> = {}
     if (data.createdBy) newData.createdBy = data.createdBy
     if (data.role) newData.role = data.role
     if (data.tokenHash) newData.tokenHash = data.tokenHash

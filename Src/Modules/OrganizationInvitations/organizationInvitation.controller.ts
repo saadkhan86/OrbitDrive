@@ -11,7 +11,6 @@ export const organizationInvitationController = {
       request.params as VOrganizationInvitation.organizationId,
       request.body as VOrganizationInvitation.create,
     );
-
     return reply.status(201).send({
       success: true,
       message: "Invitation created successfully",
@@ -24,7 +23,6 @@ export const organizationInvitationController = {
         request.params as VOrganizationInvitation.organizationId,
         request.query as VOrganizationInvitation.query,
       );
-
     return reply.status(200).send({
       success: true,
       data: { result: invitations },
@@ -45,7 +43,6 @@ export const organizationInvitationController = {
       request.user as VAuth.userId,
       request.params as VOrganizationInvitation.invitationId,
     );
-
     return reply.status(200).send({
       success: true,
       message: "Invitation cancelled successfully",

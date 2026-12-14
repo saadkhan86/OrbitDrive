@@ -2,6 +2,7 @@ import { db } from "../../Database";
 import { CustomError } from "../../ErrorHandler/CustomError";
 import { IReply } from "../../Interfaces/IReply";
 import { addEmailJob } from "../../Queues/email.queue";
+import { scheduleInviteExpiry } from "../../Queues/invite.queue";
 import { getIo } from "../../Socket/server.socket";
 import { tokenUtils } from "../../Utils/authToken.utils";
 import AuditLogRepo from "../AuditLog/AuditLog.repo";
@@ -110,14 +111,16 @@ export const organizationInvitationService = {
         "ORGANIZATION_NOT_FOUND",
       );
     }
-
-    await addEmailJob("organization-invitation", {
-      email: invitation.email,
-      verificationToken: token,
-      expiresIn: 24,
-      organizationName: organization.name,
-      role: invitation.role,
-    });
+    await Promise.all([
+      await addEmailJob("organization-invitation", {
+        email: invitation.email,
+        verificationToken: token,
+        expiresIn: 24,
+        organizationName: organization.name,
+        role: invitation.role,
+      }),
+      await scheduleInviteExpiry(invitation.id)
+    ])
     return {
       invitation,
     };
@@ -182,6 +185,12 @@ export const organizationInvitationService = {
     })
     return true;
   },
+  update: async (user: VAuth.userId & VAuth.email, param: VOrganizationInvitation.invitationId, body: VOrganizationInvitation.update) => {
+    const invitation = await OrganizationInvitationRepo.getById({ ...param })
+    if (!invitation) {
+      throw new CustomError(404, "invitation not found", "NOT_FOUND")
+    }
+  },
   accept: async (
     user: VAuth.userId & VAuth.email,
     param: VOrganizationInvitation.token,
@@ -199,7 +208,10 @@ export const organizationInvitationService = {
         "INVITATION_ALREADY_ACCEPTED",
       );
     }
-    if (invitation.expiresAt && invitation.expiresAt <= new Date()) {
+    if (invitation.expiresAt && invitation.expiresAt < new Date()) {
+      await db.transaction(async (tx) => {
+        await OrganizationInvitationRepo.update(tx, { id: invitation.id, status: "expired" })
+      })
       throw new CustomError(
         410,
         "Invitation has expired",
