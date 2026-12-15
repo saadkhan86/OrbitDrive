@@ -142,41 +142,6 @@ export const organizationInvitationService = {
     }
     return foundInvitation
   },
-  delete: async (
-    user: VAuth.userId,
-    param: VOrganizationInvitation.invitationId,
-  ) => {
-    const foundInvitation = await OrganizationInvitationRepo.getById(param)
-    if (!foundInvitation) {
-      throw new CustomError(404, 'Invitation not found', 'INVITATION_NOT_FOUND')
-    }
-    if (foundInvitation.acceptedAt) {
-      throw new CustomError(
-        409,
-        'Accepted invitation cannot be cancelled',
-        'INVITATION_ALREADY_ACCEPTED',
-      )
-    }
-    await db.transaction(async (tx) => {
-      await OrganizationInvitationRepo.update(tx, {
-        id: param.invitationId,
-        organizationId: param.organizationId,
-        status: 'revoked',
-      })
-      await AuditLogRepo.create(tx, {
-        organizationId: foundInvitation.organizationId,
-        action: 'delete',
-        entityType: 'organization_invite',
-        entityId: foundInvitation.id,
-        userId: user.userId,
-        metadata: {
-          invitedEmail: foundInvitation.email,
-          assignedRole: foundInvitation.role,
-        },
-      })
-    })
-    return true
-  },
   update: async (
     user: VAuth.userId,
     param: VOrganizationInvitation.invitationId,
