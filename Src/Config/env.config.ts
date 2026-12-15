@@ -1,4 +1,6 @@
+import { configDotenv } from 'dotenv'
 import { z } from 'zod'
+configDotenv()
 const envSchema = z.object({
   PHASE: z.enum(['DEVELOPMENT', 'PRODUCTION', 'TEST']).default('DEVELOPMENT'),
   PORT: z.coerce.number().default(3000),

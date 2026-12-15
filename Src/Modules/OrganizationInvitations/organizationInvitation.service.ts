@@ -36,15 +36,18 @@ export const organizationInvitationService = {
       page: 1,
       limit: 1,
     })
-    if (
-      invitations.length == 1 &&
-      (invitations[0]?.status == 'pending' ||
-        invitations[0]?.status == 'accepted')
-    ) {
+    if (invitations.length == 1 && invitations[0]?.status == 'pending') {
       throw new CustomError(
         409,
         'Invitation already exists',
         'INVITATION_ALREADY_EXISTS',
+      )
+    }
+    if (invitations[0]?.status == 'accepted') {
+      throw new CustomError(
+        409,
+        'Invitation already accepted',
+        'INVITATION_ALREADY_ACCEPTED',
       )
     }
     const targetUser = await UserRepo.findByEmail({ email: body.email })
