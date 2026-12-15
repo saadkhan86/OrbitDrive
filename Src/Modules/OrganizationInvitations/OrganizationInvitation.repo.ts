@@ -4,7 +4,6 @@ import { organization_invitations } from '../../Database/schemas/organization_in
 import { VOrganizationInvitation } from './organizationInvitation.validator'
 import { users } from '../../Database/schemas/users.Schema'
 import { db } from '../../Database'
-import { VAuth } from '../Auth/auth.validator'
 import organizationInvitationRefColumns from './organizationInvitation.refrence'
 import userRefColumns from '../User/user.reference'
 class OrganizationInvitationRepo {
