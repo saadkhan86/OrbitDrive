@@ -12,7 +12,6 @@ import {
 } from 'drizzle-orm/pg-core'
 import { organizations } from './organization.Schema'
 import { clients } from './clients.Schema'
-import { users } from './users.Schema'
 
 export const dealStageEnum = pgEnum('deal_stage', [
   'lead',
@@ -47,23 +46,17 @@ export const deals = pgTable(
     })
       .notNull()
       .default('USD'),
-
     stage: dealStageEnum('stage').notNull().default('lead'),
-
     expectedCloseDate: timestamp('expected_close_date', {
       withTimezone: true,
     }),
     description: text('description'),
     createdAt: timestamp('created_at', {
       withTimezone: true,
-    })
-      .defaultNow()
-      .notNull(),
+    }).defaultNow(),
     updatedAt: timestamp('updated_at', {
       withTimezone: true,
-    })
-      .defaultNow()
-      .notNull(),
+    }).defaultNow(),
   },
   (table) => [
     unique('deals_id_org_unique').on(table.id, table.organizationId),

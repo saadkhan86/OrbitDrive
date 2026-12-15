@@ -23,50 +23,34 @@ export const activities = pgTable(
   'activities',
   {
     id: uuid('id').defaultRandom().primaryKey(),
-
     organizationId: uuid('organization_id')
       .notNull()
       .references(() => organizations.id, {
         onDelete: 'cascade',
       }),
-
     clientId: uuid('client_id').references(() => clients.id, {
       onDelete: 'set null',
     }),
-
     dealId: uuid('deal_id').references(() => deals.id, {
       onDelete: 'set null',
     }),
-
     userId: uuid('user_id')
       .notNull()
       .references(() => users.id, {
         onDelete: 'cascade',
       }),
-
     type: activityTypeEnum('type').notNull(),
-
     title: varchar('title', { length: 150 }).notNull(),
-
     description: text('description'),
-
     occurredAt: timestamp('occurred_at', {
       withTimezone: true,
-    })
-      .defaultNow()
-      .notNull(),
-
+    }).defaultNow(),
     createdAt: timestamp('created_at', {
       withTimezone: true,
-    })
-      .defaultNow()
-      .notNull(),
-
+    }).defaultNow(),
     updatedAt: timestamp('updated_at', {
       withTimezone: true,
-    })
-      .defaultNow()
-      .notNull(),
+    }).defaultNow(),
   },
   (table) => [
     index('activities_created_at_table_id_idx').on(table.createdAt, table.id),
