@@ -4,7 +4,7 @@ import { verificationService } from './verification.service'
 
 export const verificationController = {
   emailVerification: async (request: FastifyRequest, reply: FastifyReply) => {
-    const query = request.query as VVerification.query
+    const query = request.body as VVerification.emailVerification
     if (query.action === 'resend-email') {
       await verificationService.resendEmailVerification({ ...query })
       return reply

@@ -9,8 +9,8 @@ import { VVerification } from './verification.validator'
 import { redisTokenUtils } from '../../Utils/redis.utils'
 
 export const verificationService = {
-  verifyEmailVerification: async (query: VVerification.query) => {
-    const hashedToken = await tokenUtils.hashToken(query.token!)
+  verifyEmailVerification: async (body: VVerification.emailVerification) => {
+    const hashedToken = await tokenUtils.hashToken(body.token!)
     const session = await redisTokenUtils.get<{ userId: string }>(
       'verify-email',
       hashedToken,
@@ -29,8 +29,8 @@ export const verificationService = {
     await redisTokenUtils.delete('verify-email', session.userId)
     return true
   },
-  resendEmailVerification: async (query: VVerification.query) => {
-    const user = await UserRepo.findByEmail({ email: query.email! })
+  resendEmailVerification: async (body: VVerification.emailVerification) => {
+    const user = await UserRepo.findByEmail({ email: body.email! })
     if (!user)
       throw new CustomError(
         404,

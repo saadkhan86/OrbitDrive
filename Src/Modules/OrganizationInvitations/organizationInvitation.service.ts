@@ -149,12 +149,12 @@ export const organizationInvitationService = {
   ) => {
     const invitation = await OrganizationInvitationRepo.getById({ ...param })
     if (!invitation) {
-      throw new CustomError(404, 'invitation not found', 'NOT_FOUND')
+      throw new CustomError(404, 'Invitation not found', 'NOT_FOUND')
     }
     if (invitation.status == 'accepted') {
       throw new CustomError(
         400,
-        'accepted invitation can not be edited',
+        'Accepted invitation can not be edited',
         'CANNOT_EDIT_INVITATION',
       )
     }
@@ -207,8 +207,9 @@ export const organizationInvitationService = {
     user: VAuth.userId & VAuth.email,
     param: VOrganizationInvitation.token,
   ) => {
+    const hashToken = await tokenUtils.hashToken(param.token)
     const invitation = await OrganizationInvitationRepo.getByTokenHash({
-      token: await tokenUtils.hashToken(param.token),
+      token: hashToken,
     })
     if (!invitation) {
       throw new CustomError(
@@ -224,6 +225,9 @@ export const organizationInvitationService = {
         'INVITATION_ALREADY_ACCEPTED',
       )
     }
+    if (invitation.status == 'revoked') {
+      throw new CustomError(400, 'Invitation revoked', 'INVITATION_REVOKED')
+    }
     if (invitation.status == 'expired') {
       await db.transaction(async (tx) => {
         await OrganizationInvitationRepo.update(tx, {
@@ -232,9 +236,6 @@ export const organizationInvitationService = {
         })
       })
       throw new CustomError(410, 'Invitation expired', 'INVITATION_EXPIRED')
-    }
-    if (invitation.status == 'revoked') {
-      throw new CustomError(400, 'Invitation revoked', 'INVITATION_REVOKED')
     }
     if (invitation.email.toLowerCase() !== user.email.toLowerCase()) {
       throw new CustomError(
@@ -273,6 +274,7 @@ export const organizationInvitationService = {
           assignedRole: invitation!.role,
         },
       })
+      await cancelInviteExpiry(invitation.id)
       return createdMember
     })
     return true

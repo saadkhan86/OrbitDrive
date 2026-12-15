@@ -77,7 +77,7 @@ export const authService = {
     if (session) {
       throw new CustomError(
         400,
-        'password reset email has been already sent',
+        'OTP already sent! check your inbox',
         'ALREADY_SENT',
       )
     }

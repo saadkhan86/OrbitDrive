@@ -14,7 +14,7 @@ export const EmailService = {
     await transporter.sendMail({
       from: `"Orbit Drive" <${loadEnv.EMAIL_USER}>`,
       to: email,
-      subject: content.subject(fullName),
+      subject: content.subject(),
       text: content.text(verificationToken, minutes),
       html: content.html(verificationToken, minutes),
     })
@@ -26,17 +26,12 @@ export const EmailService = {
     fullName: string,
   ) {
     const minutes = Math.round(expiresIn)
-
     const content = Constants.passwordReset
-
     await transporter.sendMail({
       from: `"Orbit Drive" <${loadEnv.EMAIL_USER}>`,
       to: email,
-
-      subject: content.subject(fullName),
-
+      subject: content.subject(),
       text: content.text(verificationToken, minutes),
-
       html: content.html(verificationToken, minutes),
     })
   },
@@ -49,9 +44,7 @@ export const EmailService = {
       role: 'ADMIN' | 'MEMBER' | 'VIEWER',
     ) {
       const invitationUrl = `${loadEnv.APP_URL}/verify?type=invitation&token=${verificationToken}`
-
       const hours = Math.round(expiresIn)
-
       const content = Constants.organizationInvitation
 
       await transporter.sendMail({

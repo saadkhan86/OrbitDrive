@@ -22,7 +22,7 @@ export const organizationMemberController = {
     )
     reply.status(200).send({
       success: true,
-      message: 'organizations fetched successfully',
+      message: 'Organization Members fetched successfully',
       data: {
         result: members,
       },

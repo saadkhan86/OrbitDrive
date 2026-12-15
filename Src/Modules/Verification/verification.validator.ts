@@ -1,7 +1,7 @@
 import z from 'zod'
 
 export const verificationValidator = {
-  query: z
+  emailVerification: z
     .object({
       action: z.enum(['verify-email', 'resend-email']),
       email: z.email().optional(),
@@ -43,6 +43,8 @@ export const verificationValidator = {
 }
 
 export declare namespace VVerification {
-  type query = z.infer<typeof verificationValidator.query>
+  type emailVerification = z.infer<
+    typeof verificationValidator.emailVerification
+  >
   type passwordReset = z.infer<typeof verificationValidator.passwordReset>
 }

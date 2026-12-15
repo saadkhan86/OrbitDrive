@@ -10,7 +10,7 @@ export const verificationRouter = async (app: FastifyInstance) => {
     '/email-verification',
     {
       config: { rateLimit: { max: 3, timeWindow: '1 minute' } },
-      schema: { querystring: verificationValidator.query },
+      schema: { body: verificationValidator.emailVerification },
     },
     verificationController.emailVerification,
   )

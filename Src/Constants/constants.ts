@@ -3,7 +3,7 @@ import { loadEnv } from '../Config/env.config'
 export const Constants = {
   tokenExpireTime: Number(loadEnv.TOKEN_EXPIRE_TIME),
   emailVerification: {
-    subject: (fullName: string) => `${fullName} | OTP Verification`,
+    subject: () => `OrbitDrive | OTP Verification`,
     text: (token: string, minutes: number) => `
     Your OTP is as follows:
     ${token}
@@ -32,8 +32,7 @@ export const Constants = {
   },
 
   passwordReset: {
-    subject: (fullName: string) =>
-      `${fullName} | Reset your OrbitDrive password`,
+    subject: () => `OrbitDrive | Password reset OTP`,
     text: (token: string, minutes: number) => `
         We received a request to reset your OrbitDrive password.
         Reset your password by OTP:
