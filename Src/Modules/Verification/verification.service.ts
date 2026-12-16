@@ -69,6 +69,6 @@ export const verificationService = {
     await redisTokenUtils.set('password-reset', hashedUserId, {
       userId: session.userId,
     })
-    return hashedUserId
+    return session.userId
   },
 }

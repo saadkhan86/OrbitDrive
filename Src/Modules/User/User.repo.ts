@@ -22,18 +22,21 @@ class UserRepo {
 
   public async update(data: VUser.update & VAuth.userId) {
     let newData: any = {}
+
     if (data.fullName) {
       newData.fullName = data.fullName
     }
-    if (data.profile?.avatar) {
-      newData.profile.avatar = data.profile.avatar
+
+    if (data.profile?.avatar || data.profile?.bio) {
+      newData.profile = {}
+      if (data.profile.avatar) newData.profile.avatar = data.profile.avatar
+      if (data.profile.bio) newData.profile.bio = data.profile.bio
     }
-    if (data.profile?.bio) {
-      newData.profile.bio = data.profile.bio
-    }
+
     if (data.password) {
       newData.passwordHash = data.password
     }
+
     return (
       await db
         .update(users)

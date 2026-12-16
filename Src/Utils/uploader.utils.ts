@@ -1,36 +1,45 @@
-import { ICloudinary } from '../Interfaces/ICloudinary'
 import { cloudinaryService } from '../Services/cloudinary.utils'
 
 export const uploaderUtils = {
-  isValidUrl: (url: string) => {
+  isValidUrl: (url: string): boolean => {
     if (!url || url.trim() === '') return false
-    if (!url.startsWith('http')) return false
+    if (!url.startsWith('http://') && !url.startsWith('https://')) return false
     try {
       new URL(url)
       return true
-    } catch (error) {
+    } catch {
       return false
     }
   },
-  isValidBase64: (base64: string) => {
-    if (!base64 || base64.trim() === '') return false
-    try {
-      const check = Buffer.from(base64, 'base64').toString('utf-8')
-      return check
-    } catch (error) {
-      return false
-    }
+  isValidBase64: (str: string): boolean => {
+    if (!str || str.trim() === '') return false
+    const base64Part = (str.includes(',') ? str.split(',')[1] : str) ?? ''
+    const base64Regex =
+      /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/
+
+    return base64Part.length > 0 && base64Regex.test(base64Part.trim())
   },
-  convertToUrl: async (id: string, image: string): Promise<string | null> => {
-    if (!image || image.trim() == '') {
+  convertToUrl: async (data: {
+    userId: string
+    image: string
+  }): Promise<string | null> => {
+    const trimmed = data.image?.trim()
+    if (!trimmed) {
       return null
     }
-    if (uploaderUtils.isValidUrl(image)) {
-      return image
+    if (uploaderUtils.isValidUrl(trimmed)) {
+      return trimmed
     }
-    if (uploaderUtils.isValidBase64(image)) {
-      return await cloudinaryService.upload(image, id)
+    if (uploaderUtils.isValidBase64(trimmed)) {
+      const formattedImage = trimmed.startsWith('data:image/')
+        ? trimmed
+        : `data:image/png;base64,${trimmed}`
+      return await cloudinaryService.upload({
+        userId: data.userId,
+        image: formattedImage,
+      })
     }
+
     return null
   },
 }

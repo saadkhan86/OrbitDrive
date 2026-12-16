@@ -96,11 +96,11 @@ export const authService = {
     return true
   },
   resetPassword: async (body: VAuth.passwordReset) => {
+    const hashedToken = await tokenUtils.hashToken(body.token)
     const session = await redisTokenUtils.get<{ userId: string }>(
       'password-reset',
-      body.token,
+      hashedToken,
     )
-    console.log(session)
     if (!session || !session.userId) {
       throw new CustomError(500, 'request a new OTP', 'SERVER_ERROR')
     }

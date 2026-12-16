@@ -16,9 +16,7 @@ const ResponseTimeHookPlugin: FastifyPluginAsync = async (app) => {
 
   app.addHook('onSend', async (request, reply, payload) => {
     const duration = performance.now() - request.startTime
-
     reply.raw.setHeader('X-Response-Time', `${duration.toFixed(2)}ms`)
-
     return payload
   })
 }

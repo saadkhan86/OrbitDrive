@@ -23,11 +23,11 @@ export const userService = {
       body.password = await argon2.hash(body.password)
     }
     if (body.profile?.avatar) {
-      const url = await uploaderUtils.convertToUrl(
-        user.userId,
-        body.profile.avatar,
-      )
-      url ? (body.profile.avatar = url) : (body.profile.avatar = undefined)
+      const url = await uploaderUtils.convertToUrl({
+        userId: user.userId,
+        image: body.profile.avatar,
+      })
+      body.profile.avatar = url || undefined
     }
     const updatedUser = await UserRepo.update({ ...body, userId: user.userId })
     await redisCache.delete(user.userId)
