@@ -7,9 +7,9 @@ let io: Server
 export const SocketServer = (server: FastifyInstance) => {
   io = new Server(server.server as HttpServer, {
     cors: {
-      origin: ['*'],
+      origin: [process.env.FRONTEND_URL!],
       methods: ['POST', 'GET'],
-      credentials: false,
+      credentials: true,
     },
   })
   io.use(SocketAuth(server))

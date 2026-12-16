@@ -17,11 +17,17 @@ export const RegisterSocketEvents = (io: Server) => {
       'send_message',
       async (data: CreateMessage, callback: SocketCallback) => {
         const message = await SocketRepo.create(userSocket.user, data)
-        const conversationId = message?.conversationId!
+        if (!message) {
+          callback(
+            response({ success: false, message: 'failed to create message' }),
+          )
+          return
+        }
+        const conversationId = message.conversationId
         const receiverId = data.receiverId
         const receiverSockets = await io.in(receiverId).fetchSockets()
         const isReceiverInConversation = receiverSockets.some(
-          (receiverSocket) => receiverSocket.rooms.has(conversationId!),
+          (receiverSocket) => receiverSocket.rooms.has(conversationId),
         )
         if (isReceiverInConversation) {
           socket.to(conversationId).emit('receive_message', message)
