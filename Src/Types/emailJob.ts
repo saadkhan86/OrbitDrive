@@ -12,7 +12,10 @@ export type EmailJobData = {
     expiresIn: number
     fullName: string
   }
-
+  welcome: {
+    email: string
+    name: string
+  }
   'organization-invitation': {
     email: string
     verificationToken: string

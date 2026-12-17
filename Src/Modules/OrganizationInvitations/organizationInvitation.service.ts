@@ -1,11 +1,11 @@
 import { db } from '../../Database'
 import { CustomError } from '../../ErrorHandler/CustomError'
 import { IReply } from '../../Interfaces/IReply'
-import { addEmailJob } from '../../Queues/email.queue'
+import { addEmailJob } from '../../Queue/Queues/email.queue'
 import {
   cancelInviteExpiry,
   scheduleInviteExpiry,
-} from '../../Queues/invite.queue'
+} from '../../Queue/Queues/invite.queue'
 import { getIo } from '../../Socket/server.socket'
 import { tokenUtils } from '../../Utils/authToken.utils'
 import AuditLogRepo from '../AuditLog/AuditLog.repo'

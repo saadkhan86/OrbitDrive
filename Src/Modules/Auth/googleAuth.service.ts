@@ -1,6 +1,7 @@
 import { googleClient } from '../../Config/google.config'
 import { users } from '../../Database/schemas/users.Schema'
 import { CustomError } from '../../ErrorHandler/CustomError'
+import { emailQueue } from '../../Queue/Queues/email.queue'
 import { tokenUtils } from '../../Utils/authToken.utils'
 import UserRepo from '../User/User.repo'
 import AuthRepo from './Auth.repo'
@@ -50,6 +51,7 @@ export const googleAuthService = {
       throw new CustomError(404, 'User not found', 'USER_NOT_FOUND')
     }
     await AuthRepo.updateRefreshToken({ userId: user.id, refreshToken })
+    await 
     return { refreshToken, user }
   },
 }

@@ -1,7 +1,7 @@
 import { hash, randomInt } from 'node:crypto'
 import { Constants } from '../../Constants/constants'
 import { CustomError } from '../../ErrorHandler/CustomError'
-import { addEmailJob } from '../../Queues/email.queue'
+import { addEmailJob } from '../../Queue/Queues/email.queue'
 import { tokenUtils } from '../../Utils/authToken.utils'
 import AuthRepo from '../Auth/Auth.repo'
 import UserRepo from '../User/User.repo'

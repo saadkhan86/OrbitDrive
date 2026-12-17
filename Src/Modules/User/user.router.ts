@@ -7,9 +7,7 @@ export const userRouter = async (app: FastifyInstance) => {
     route.schema = { ...route.schema, tags: ['user'] }
     route.preHandler = authenticate.user
   })
-
   app.get('/me', userController.me)
-
   app.patch(
     '/update',
     {
@@ -17,9 +15,7 @@ export const userRouter = async (app: FastifyInstance) => {
     },
     userController.update,
   )
-
   app.get('/logout', userController.logout)
-
   app.get(
     '/query',
     {
