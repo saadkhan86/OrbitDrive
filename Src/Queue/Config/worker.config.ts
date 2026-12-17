@@ -1,14 +1,10 @@
 import type { Queue, Worker } from 'bullmq'
-
-export default class WorkerConfig {
-  constructor(
-    private readonly worker: Worker,
-    private readonly queue: Queue,
-    private readonly label: string,
-  ) {
+import { QueueType } from '../Types/queue.types'
+class WorkerConfig {
+  public async setup(worker: Worker, queue: Queue, label: QueueType) {
     worker.on('ready', () => {
       console.log(
-        `🟢 [${this.label}] Worker connected to Redis and listening for jobs...`,
+        `🟢 [${label}] Worker connected to Redis and listening for jobs...`,
       )
     })
     worker.on('completed', async (job) => {
@@ -22,7 +18,6 @@ export default class WorkerConfig {
       console.log(
         `✅ [${label}] Job ID: ${job.id} | Name: ${job.name} | Done in: ${durationStr}`,
       )
-
       const counts = await queue.getJobCounts('active', 'waiting', 'delayed')
       if (counts.active === 0 && counts.waiting === 0 && counts.delayed === 0) {
         console.log(`🎉 [${label}] Queue is clear!`)
@@ -40,3 +35,4 @@ export default class WorkerConfig {
     })
   }
 }
+export default new WorkerConfig()

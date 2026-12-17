@@ -1,7 +1,7 @@
-import { IEmail } from '../../IEmail'
+import { EmailJobData } from '../../../../Queue/Types/jobs.types'
 
 export const emailVerificationTemplate = (
-  data: IEmail.EmailVerificationData,
+  data: EmailJobData['email-verification-job'],
 ) => ({
   subject: 'Verify Your Email Address | OrbitDrive',
   html: `
@@ -13,10 +13,10 @@ export const emailVerificationTemplate = (
         Please verify your email address using the
         verification code below.
       </p>
-      <h1>${data.otp}</h1>
+      <h1>${data.token}</h1>
       <p>
         This verification code expires in
-        ${data.expiresInMinutes} minutes.
+        ${data.expiresIn} minutes.
       </p>
       <p>
         If you did not create an OrbitDrive account,
@@ -33,9 +33,9 @@ export const emailVerificationTemplate = (
 
     Thank you for creating an OrbitDrive account.
 
-    Your email verification OTP is: ${data.otp}
+    Your email verification OTP is: ${data.token}
 
-    This code expires in ${data.expiresInMinutes} minutes.
+    This code expires in ${data.expiresIn} minutes.
 
     If you did not create an account, please ignore this email.
 

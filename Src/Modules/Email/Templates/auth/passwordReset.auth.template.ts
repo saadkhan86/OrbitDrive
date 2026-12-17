@@ -1,6 +1,8 @@
-import { IEmail } from '../../IEmail'
+import { EmailJobData } from '../../../../Queue/Types/jobs.types'
 
-export const resetPasswordTemplate = (data: IEmail.ResetPasswordData) => ({
+export const resetPasswordTemplate = (
+  data: EmailJobData['password-reset-job'],
+) => ({
   subject: 'Password Reset OTP | OrbitDrive',
   html: `
     <div>
@@ -15,10 +17,10 @@ export const resetPasswordTemplate = (data: IEmail.ResetPasswordData) => ({
 
       <p>Your verification code is:</p>
 
-      <h1>${data.otp}</h1>
+      <h1>${data.token}</h1>
 
       <p>
-        This OTP expires in ${data.expiresInMinutes} minutes.
+        This OTP expires in ${data.expiresIn} minutes.
       </p>
 
       <p>
@@ -30,9 +32,9 @@ export const resetPasswordTemplate = (data: IEmail.ResetPasswordData) => ({
     </div>`,
   text: `Hello ${data.name},
 
-  Your OrbitDrive password reset OTP is: ${data.otp}
+  Your OrbitDrive password reset OTP is: ${data.token}
 
-    This OTP expires in ${data.expiresInMinutes} minutes.
+    This OTP expires in ${data.expiresIn} minutes.
 
     If you did not request this, please ignore this email.
 

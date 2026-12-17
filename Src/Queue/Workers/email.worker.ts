@@ -1,27 +1,45 @@
 import { Worker } from 'bullmq'
-import { emailService } from '../../Modules/Email/email.service'
 import { loadEnv } from '../../Config/env.config'
 import { redisConnection } from '../../Config/redis.config'
-import { attachWorkerEvents } from './events.worker'
+import emailQueue from '../Queues/email.queue'
+import { queueTypes } from '../Types/queue.types'
+import workerConfig from '../Config/worker.config'
+import type { EmailJobData, EmailJobName } from '../Types/jobs.types'
 
-export const emailWorker = new Worker(
-  'email',
+type EmailJobPayload = EmailJobData[EmailJobName]
+
+export const emailWorker = new Worker<EmailJobPayload, void, EmailJobName>(
+  queueTypes.EMAIL,
   async (job) => {
     console.log(
       `⏳ [RUNNING] Job ID: ${job.id} | Name: ${job.name} started processing`,
     )
+
     switch (job.name) {
-      case 'verify-email':
-        await emailService.sendEmailVerificationEmail(job.data)
+      case 'email-verification-job':
+        // await emailService.sendEmailVerificationEmail(
+        // job.data as EmailJobData['email-verification-job'],
+        // )
         break
-      case 'password-reset':
-        await emailService.sendPasswordResetEmail(job.data)
+      case 'password-reset-job':
+        // await emailService.sendPasswordResetEmail(
+        //   job.data as EmailJobData['password-reset-job'],
+        // )
         break
-      case 'organization-invitation':
-        await emailService.sendOrganizationInvitationEmail(job.data)
+      case 'organization-invitation-job':
+        // await emailService.sendOrganizationInvitationEmail(
+        //   job.data as EmailJobData['organization-invitation-job'],
+        // )
         break
-      default:
-        throw new Error(`Unknown email job: ${job.name}`)
+      case 'user-welcome-job':
+        // await emailService.sendWelcomeEmail(
+        //   job.data as EmailJobData['user-welcome-job'],
+        // )
+        break
+      default: {
+        const exhaustiveCheck: never = job.name
+        throw new Error(`Unknown email job: ${exhaustiveCheck}`)
+      }
     }
   },
   {
@@ -34,4 +52,7 @@ export const emailWorker = new Worker(
     },
   },
 )
-attachWorkerEvents(emailWorker, emailQueue, 'email')
+
+emailQueue.getQueue().then((queue) => {
+  workerConfig.setup(emailWorker, queue, queueTypes.EMAIL)
+})

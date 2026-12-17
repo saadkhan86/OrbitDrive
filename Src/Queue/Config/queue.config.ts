@@ -1,6 +1,6 @@
 import { Queue, type JobsOptions } from 'bullmq'
 import { redisConnection } from '../../Config/redis.config.js'
-import { QueueName } from '../Types/queue.types.js'
+import { QueueType } from '../Types/queue.types.js'
 
 class QueueConfig {
   private readonly BASE_JOB_OPTIONS: JobsOptions = {
@@ -12,7 +12,7 @@ class QueueConfig {
       delay: 1000,
     },
   }
-  public create(name: QueueName, defaultOptions?: JobsOptions) {
+  public async create(name: QueueType, defaultOptions?: JobsOptions) {
     return new Queue(name, {
       connection: redisConnection,
       defaultJobOptions: {

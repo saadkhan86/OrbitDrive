@@ -1,19 +1,20 @@
 import { Worker } from 'bullmq'
-import { db } from '../Database'
-import { organization_invitations } from '../Database/schemas/organization_invitation.Schema'
 import { and, eq } from 'drizzle-orm'
-import { redisConnection } from '../Config/redis.config'
-import { attachWorkerEvents } from './events.worker'
-import { inviteQueue } from '../Queues/invite.queue'
-import { loadEnv } from '../Config/env.config'
+import { organization_invitations } from '../../Database/schemas/organization_invitation.Schema.js'
+import { db } from '../../Database/index.js'
+import { redisConnection } from '../../Config/redis.config.js'
+import { loadEnv } from '../../Config/env.config.js'
+import WorkerConfig from '../Config/worker.config.js'
+import { queueTypes } from '../Types/queue.types.js'
+import inviteQueue from '../Queues/invite.queue.js'
 
 export const inviteWorker = new Worker(
-  'invite-queue',
+  queueTypes.INVITE,
   async (job) => {
     console.log(
       `⏳ [RUNNING] Job ID: ${job.id} | Name: ${job.name} started processing`,
     )
-    if (job.name == 'expire-invite') {
+    if (job.name === queueTypes.INVITE) {
       const { inviteId } = job.data
       await db
         .update(organization_invitations)
@@ -33,4 +34,6 @@ export const inviteWorker = new Worker(
     concurrency: Number(loadEnv.INVITE_EXPIRE_CONCURRENCY),
   },
 )
-attachWorkerEvents(inviteWorker, inviteQueue, 'invite')
+inviteQueue.getQueue().then((queue) => {
+  WorkerConfig.setup(inviteWorker, queue, queueTypes.INVITE)
+})

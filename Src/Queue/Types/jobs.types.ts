@@ -1,21 +1,32 @@
-export type QueueJobData = {
-  'email-verification': {
+export type EmailJobData = {
+  'email-verification-job': {
     email: string
     name: string
     token: string
+    expiresIn: number
   }
-  'password-reset': {
+  'password-reset-job': {
     email: string
     name: string
     token: string
+    expiresIn: number
   }
-  'user-welcome': {
+  'user-welcome-job': {
     email: string
     name: string
   }
-  'organization-invite': {
+  'organization-invitation-job': {
+    email: string
+    name: string
+    token: string
+    expiresIn: number
+  }
+}
+export type InviteExpiryJobData = {
+  'expire-invite-job': {
     inviteId: string
   }
 }
 
-export type QueueJobName = keyof QueueJobData
+export type EmailJobName = keyof EmailJobData
+export type InviteExpiryJobName = keyof InviteExpiryJobData

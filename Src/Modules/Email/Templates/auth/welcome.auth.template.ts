@@ -1,6 +1,6 @@
-import { IEmail } from '../../IEmail'
+import { EmailJobData } from '../../../../Queue/Types/jobs.types'
 
-export const welcomeTemplate = (data: IEmail.WelcomeEmailData) => ({
+export const welcomeTemplate = (data: EmailJobData['user-welcome-job']) => ({
   subject: "Welcome to OrbitDrive — Let's Get Started!",
   html: `
     <div>
@@ -15,9 +15,7 @@ export const welcomeTemplate = (data: IEmail.WelcomeEmailData) => ({
         OrbitDrive helps you manage your organizations,
         teams, clients, deals, tasks, and collaboration
         in one place.
-      </p>
-      ${data.loginUrl && `<a href="${data.loginUrl}">Get Started</a>`}
-      <p>
+
         We're glad to have you with us.
         Let's build something great together!
       </p>
@@ -41,8 +39,7 @@ account is ready to use.
 Manage your organizations, teams, clients, deals,
 tasks, and collaboration in one place.
 
-${data.loginUrl ? `Get started: ${data.loginUrl}` : ''}
-
+We're glad to have you with us.
 Let's build something great together!
 
 OrbitDrive Team
