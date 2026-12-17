@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify'
-import { authenticate } from '../../Hooks/authentication.hook'
+import { authenticate } from '../../Infrastructure/Plugins/hooks/authentication.hook'
 import { notificationController } from './notification.controller'
 import { notificationValidator } from './notification.validator'
 

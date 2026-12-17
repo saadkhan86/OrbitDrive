@@ -1,16 +1,16 @@
-import { and, count, desc, eq, ilike, lt, or, SQL } from 'drizzle-orm'
+import { and, desc, eq, ilike, lt, or, SQL } from 'drizzle-orm'
 import { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import { VActivity } from './activity.validator'
-import { activities } from '../../Database/schemas/activity.Schema'
-import { db } from '../../Database'
-import { users } from '../../Database/schemas/users.Schema'
-import { clients } from '../../Database/schemas/clients.Schema'
-import { deals } from '../../Database/schemas/deals.Schema'
-import { ICursor } from '../../Interfaces/ICursor'
 import activityRefColumns from './activity.refrence'
 import userRefColumns from '../User/user.reference'
 import clientRefColumns from '../Client/client.refrence'
 import dealRefColumns from '../Deal/deal.refrence'
+import { activities } from '../../Infrastructure/Database/schemas/activity.Schema'
+import { db } from '../../Infrastructure/Database'
+import { users } from '../../Infrastructure/Database/schemas/users.Schema'
+import { clients } from '../../Infrastructure/Database/schemas/clients.Schema'
+import { deals } from '../../Infrastructure/Database/schemas/deals.Schema'
+import { CursorTypes } from '../../Utils/Cursor/cursor.types'
 
 class ActivityRepo {
   public async create(
@@ -39,7 +39,7 @@ class ActivityRepo {
   public async query(
     data: VActivity.organizationId &
       Omit<VActivity.query, 'cursor'> &
-      ICursor.query,
+      CursorTypes['CursorQuery'],
   ) {
     const _query: SQL[] = [eq(activities.organizationId, data.organizationId)]
     if (data.type) {

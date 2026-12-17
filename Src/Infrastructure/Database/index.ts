@@ -1,7 +1,7 @@
 import 'dotenv/config'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
-import { loadEnv } from '../Config/env.config'
+import { loadEnv } from '../../Config/env.config'
 
 const pool = new Pool({
   connectionString: loadEnv.DATABASE_URI,

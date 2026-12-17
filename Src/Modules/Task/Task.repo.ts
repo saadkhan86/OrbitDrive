@@ -1,16 +1,16 @@
 import { and, count, desc, eq, ilike, lt, or, SQL } from 'drizzle-orm'
 import { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import { VTask } from './task.validator'
-import { tasks } from '../../Database/schemas/tasks.Schema'
-import { db } from '../../Database'
-import { clients } from '../../Database/schemas/clients.Schema'
-import { deals } from '../../Database/schemas/deals.Schema'
-import { users } from '../../Database/schemas/users.Schema'
-import { ICursor } from '../../Interfaces/ICursor'
 import userRefColumns from '../User/user.reference'
 import clientRefColumns from '../Client/client.refrence'
 import dealRefColumns from '../Deal/deal.refrence'
 import taskRefColumns from './task.refrence'
+import { tasks } from '../../Infrastructure/Database/schemas/tasks.Schema'
+import { db } from '../../Infrastructure/Database'
+import { clients } from '../../Infrastructure/Database/schemas/clients.Schema'
+import { deals } from '../../Infrastructure/Database/schemas/deals.Schema'
+import { users } from '../../Infrastructure/Database/schemas/users.Schema'
+import { CursorTypes } from '../../Utils/Cursor/cursor.types'
 
 class TaskRepo {
   public async create(
@@ -59,7 +59,9 @@ class TaskRepo {
     )[0]
   }
   public async query(
-    data: VTask.organizationId & Omit<VTask.query, 'cursor'> & ICursor.query,
+    data: VTask.organizationId &
+      Omit<VTask.query, 'cursor'> &
+      CursorTypes['CursorQuery'],
   ) {
     const { cursor, limit = 10 } = data
     const _query: SQL[] = [eq(tasks.organizationId, data.organizationId)]

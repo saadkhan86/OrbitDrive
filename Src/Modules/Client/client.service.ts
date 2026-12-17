@@ -1,6 +1,5 @@
-import { db } from '../../Database'
 import { CustomError } from '../../ErrorHandler/CustomError'
-import { IReply } from '../../Interfaces/IReply'
+import { db } from '../../Infrastructure/Database'
 import AuditLogRepo from '../AuditLog/AuditLog.repo'
 import { VAuth } from '../Auth/auth.validator'
 import ClientRepo from './Client.repo'
@@ -40,10 +39,7 @@ export const clientService = {
     })
     return client
   },
-  query: async (
-    param: VClient.organizationId,
-    query: VClient.query,
-  ): Promise<IReply.queryReturn> => {
+  query: async (param: VClient.organizationId, query: VClient.query) => {
     const { clients, count } = await ClientRepo.query({ ...param, ...query })
     const hasNextPage = count > query.limit
     return {

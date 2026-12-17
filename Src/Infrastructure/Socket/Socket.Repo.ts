@@ -1,8 +1,8 @@
+import { VAuth } from '../../Modules/Auth/auth.validator'
+import ConversationRepo from '../../Modules/Conversation/Conversation.repo'
+import ConversationMemberRepo from '../../Modules/ConversationMember/ConversationMember.repo'
+import MessageRepo from '../../Modules/Message/Message.repo'
 import { CreateMessage } from './types.socket'
-import { VAuth } from '../Modules/Auth/auth.validator'
-import MessageRepo from '../Modules/Message/Message.repo'
-import ConversationMemberRepo from '../Modules/ConversationMember/ConversationMember.repo'
-import ConversationRepo from '../Modules/Conversation/Conversation.repo'
 
 class SocketRepo {
   private async createConversation(data: { userId: string }) {

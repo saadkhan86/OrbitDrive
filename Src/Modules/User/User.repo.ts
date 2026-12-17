@@ -1,10 +1,10 @@
 import { and, desc, eq, ilike, lt, or, SQL } from 'drizzle-orm'
 import { VAuth } from '../Auth/auth.validator'
-import { users } from '../../Database/schemas/users.Schema'
-import { db } from '../../Database'
+import { users } from '../../Infrastructure/Database/schemas/users.Schema'
+import { db } from '../../Infrastructure/Database'
 import { VUser } from './user.validator'
-import { ICursor } from '../../Interfaces/ICursor'
 import userRefColumns from './user.reference'
+import { CursorTypes } from '../../Utils/Cursor/cursor.types'
 
 class UserRepo {
   public async findByEmail(data: VAuth.email) {
@@ -57,7 +57,9 @@ class UserRepo {
     return true
   }
 
-  public async query(data: Omit<VUser.query, 'cursor'> & ICursor.query) {
+  public async query(
+    data: Omit<VUser.query, 'cursor'> & CursorTypes['CursorQuery'],
+  ) {
     const _query: SQL[] = []
     if (data.userId) _query.push(eq(users.id, data.userId))
     if (data.search)

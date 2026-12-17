@@ -2,7 +2,6 @@ import type { FastifyReply, FastifyRequest } from 'fastify'
 import { organizationInvitationService } from './organizationInvitation.service'
 import { VAuth } from '../Auth/auth.validator'
 import { VOrganizationInvitation } from './organizationInvitation.validator'
-import { IReply } from '../../Interfaces/IReply'
 
 export const organizationInvitationController = {
   create: async (request: FastifyRequest, reply: FastifyReply) => {
@@ -18,11 +17,10 @@ export const organizationInvitationController = {
     })
   },
   query: async (request: FastifyRequest, reply: FastifyReply) => {
-    const invitations: IReply.queryReturn =
-      await organizationInvitationService.query(
-        request.params as VOrganizationInvitation.organizationId,
-        request.query as VOrganizationInvitation.query,
-      )
+    const invitations = await organizationInvitationService.query(
+      request.params as VOrganizationInvitation.organizationId,
+      request.query as VOrganizationInvitation.query,
+    )
     return reply.status(200).send({
       success: true,
       data: { result: invitations },

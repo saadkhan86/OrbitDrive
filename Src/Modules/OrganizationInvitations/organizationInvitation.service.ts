@@ -1,8 +1,6 @@
-import { db } from '../../Database'
 import { CustomError } from '../../ErrorHandler/CustomError'
 import EmailQueue from '../../Infrastructure/Queue/Queues/Email.queue'
 import InviteQueue from '../../Infrastructure/Queue/Queues/Invite.queue'
-import { IReply } from '../../Interfaces/IReply'
 import { getIo } from '../../Socket/server.socket'
 import { tokenUtils } from '../../Utils/Token/authToken.utils'
 import AuditLogRepo from '../AuditLog/AuditLog.repo'
@@ -13,6 +11,7 @@ import OrganizationMembersRepo from '../OrganizationMember/OrganizationMembers.r
 import UserRepo from '../User/User.repo'
 import OrganizationInvitationRepo from './OrganizationInvitation.repo'
 import { VOrganizationInvitation } from './organizationInvitation.validator'
+import { db } from '../../Infrastructure/Database'
 
 export const organizationInvitationService = {
   create: async (
@@ -121,7 +120,7 @@ export const organizationInvitationService = {
   query: async (
     param: VOrganizationInvitation.organizationId,
     query: VOrganizationInvitation.query,
-  ): Promise<IReply.queryReturn> => {
+  ) => {
     const { invitations, count } = await OrganizationInvitationRepo.query({
       ...param,
       ...query,

@@ -1,6 +1,5 @@
 import { CustomError } from '../../ErrorHandler/CustomError'
-import { IReply } from '../../Interfaces/IReply'
-import { cusrorUtils } from '../../Utils/cursot.utils'
+import { cursorUtils } from '../../Utils/Cursor/cursor.utils'
 import { VAuth } from '../Auth/auth.validator'
 import ConversationMemberRepo from '../ConversationMember/ConversationMember.repo'
 import MessageRepo from '../Message/Message.repo'
@@ -8,11 +7,8 @@ import ConversationRepo from './Conversation.repo'
 import { VConversation } from './conversation.validator'
 
 export const conversationService = {
-  query: async (
-    user: VAuth.userId,
-    query: VConversation.query,
-  ): Promise<IReply.queryReturn> => {
-    const decodedCursor = cusrorUtils.decode(query.cursor)
+  query: async (user: VAuth.userId, query: VConversation.query) => {
+    const decodedCursor = cursorUtils.decode(query.cursor)
     const cursor = decodedCursor
       ? { id: decodedCursor.id, createdAt: new Date(decodedCursor.createdAt) }
       : null
@@ -26,7 +22,7 @@ export const conversationService = {
     const lastConversation = data[data.length - 1]
     const nextCursor =
       hasNextPage && lastConversation
-        ? cusrorUtils.encode({
+        ? cursorUtils.encode({
             id: lastConversation.id,
             createdAt: new Date(lastConversation.createdAt).toISOString(),
           })

@@ -2,7 +2,6 @@ import type { FastifyReply, FastifyRequest } from 'fastify'
 import { VAuth } from '../Auth/auth.validator'
 import { VDeal } from './deal.validator'
 import { dealService } from './deal.service'
-import { IReply } from '../../Interfaces/IReply'
 
 export const dealController = {
   create: async (request: FastifyRequest, reply: FastifyReply) => {
@@ -18,7 +17,7 @@ export const dealController = {
     })
   },
   query: async (request: FastifyRequest, reply: FastifyReply) => {
-    const deals: IReply.queryReturn = await dealService.query(
+    const deals = await dealService.query(
       request.params as VDeal.organizationId,
       request.query as VDeal.query,
     )

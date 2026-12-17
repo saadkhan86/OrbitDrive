@@ -1,8 +1,8 @@
 import { FastifyInstance } from 'fastify'
-import { authenticate } from '../../Hooks/authentication.hook'
-import { authorize } from '../../Hooks/authorization.hook'
 import { clientValidator } from './client.validator'
 import { clientController } from './client.controller'
+import { authenticate } from '../../Infrastructure/Plugins/hooks/authentication.hook'
+import { authorize } from '../../Infrastructure/Plugins/hooks/authorization.hook'
 
 export const clientRouter = async (app: FastifyInstance) => {
   app.addHook('onRoute', (route) => {

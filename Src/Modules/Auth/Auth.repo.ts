@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm'
-import { db } from '../../Database'
-import { users } from '../../Database/schemas/users.Schema'
 import { VAuth } from './auth.validator'
+import { users } from '../../Infrastructure/Database/schemas/users.Schema'
+import { db } from '../../Infrastructure/Database'
 
 class AuthRepo {
   public async create(data: typeof users.$inferInsert) {

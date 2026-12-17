@@ -1,11 +1,10 @@
 import { FastifyReply, FastifyRequest } from 'fastify'
 import { conversationMemberService } from './conversationMember.service'
 import { VConversationMember } from './conversationMember.validator'
-import { IReply } from '../../Interfaces/IReply'
 
 export const conversationMemberController = {
   query: async (request: FastifyRequest, reply: FastifyReply) => {
-    const members: IReply.queryReturn = await conversationMemberService.query(
+    const members = await conversationMemberService.query(
       request.params as VConversationMember.conversationId,
       request.query as VConversationMember.query,
     )

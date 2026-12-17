@@ -1,12 +1,12 @@
 import { and, desc, eq, getTableColumns, lt, or, SQL } from 'drizzle-orm'
 import { VMessageValidator } from './message.validator'
-import { messages } from '../../Database/schemas/messages.Schema'
-import { db } from '../../Database'
 import { VConversation } from '../Conversation/conversation.validator'
 import { VAuth } from '../Auth/auth.validator'
-import { cusrorUtils } from '../../Utils/cursot.utils'
-import { users } from '../../Database/schemas/users.Schema'
-import { ICursor } from '../../Interfaces/ICursor'
+import { db } from '../../Infrastructure/Database'
+import { messages } from '../../Infrastructure/Database/schemas/messages.Schema'
+import { CursorTypes } from '../../Utils/Cursor/cursor.types'
+import { users } from '../../Infrastructure/Database/schemas/users.Schema'
+import userRefColumns from '../User/user.reference'
 class MessageRepo {
   public async create(
     data: VMessageValidator.messageContent &
@@ -49,7 +49,7 @@ class MessageRepo {
   public async query(
     data: VConversation.conversationId &
       Omit<VMessageValidator.query, 'cursor'> &
-      ICursor.query,
+      CursorTypes['CursorQuery'],
   ) {
     const { senderId, ...messagesColumns } = getTableColumns(messages)
     const _query: SQL[] = [eq(messages.conversationId, data.conversationId)]
@@ -68,10 +68,7 @@ class MessageRepo {
       .select({
         ...messagesColumns,
         sender: {
-          id: users.id,
-          name: users.fullName,
-          profile: users.profile,
-          createdAt: users.createdAt,
+          ...userRefColumns,
         },
       })
       .from(messages)

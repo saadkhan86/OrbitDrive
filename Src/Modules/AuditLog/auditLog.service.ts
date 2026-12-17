@@ -1,16 +1,11 @@
-import { decode } from 'punycode'
 import { CustomError } from '../../ErrorHandler/CustomError'
-import { cusrorUtils } from '../../Utils/cursot.utils'
+import { cursorUtils } from '../../Utils/Cursor/cursor.utils'
 import AuditLogRepo from './AuditLog.repo'
 import { VAuditLog } from './auditLog.validator'
-import { IReply } from '../../Interfaces/IReply'
 
 export const auditLogService = {
-  query: async (
-    param: VAuditLog.organizationId,
-    query: VAuditLog.query,
-  ): Promise<IReply.queryReturn> => {
-    const decodedCursor = cusrorUtils.decode(query.cursor)
+  query: async (param: VAuditLog.organizationId, query: VAuditLog.query) => {
+    const decodedCursor = cursorUtils.decode(query.cursor)
     const cursor = decodedCursor
       ? { id: decodedCursor.id, createdAt: new Date(decodedCursor.createdAt) }
       : null
@@ -20,7 +15,7 @@ export const auditLogService = {
     const lastLog = data[data.length - 1]
     const nextCursor =
       hasNextPage && lastLog
-        ? cusrorUtils.encode({
+        ? cursorUtils.encode({
             id: lastLog.id,
             createdAt: new Date(lastLog.createdAt).toISOString(),
           })

@@ -1,8 +1,8 @@
 import type { FastifyInstance } from 'fastify'
-import { authenticate } from '../../Hooks/authentication.hook'
-import { authorize } from '../../Hooks/authorization.hook'
 import { taskValidator } from './task.validator'
 import { taskController } from './task.controller'
+import { authenticate } from '../../Infrastructure/Plugins/hooks/authentication.hook'
+import { authorize } from '../../Infrastructure/Plugins/hooks/authorization.hook'
 
 export const taskRouter = async (app: FastifyInstance) => {
   app.addHook('onRoute', (route) => {

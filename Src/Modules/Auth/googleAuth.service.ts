@@ -1,6 +1,6 @@
-import { googleClient } from '../../Config/google.config'
-import { users } from '../../Database/schemas/users.Schema'
 import { CustomError } from '../../ErrorHandler/CustomError'
+import { users } from '../../Infrastructure/Database/schemas/users.Schema'
+import { googleClient } from '../../Infrastructure/Plugins/google/google.config'
 import { tokenUtils } from '../../Utils/Token/authToken.utils'
 import UserRepo from '../User/User.repo'
 import AuthRepo from './Auth.repo'

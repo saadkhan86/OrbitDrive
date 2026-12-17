@@ -1,7 +1,6 @@
 import { FastifyReply, FastifyRequest } from 'fastify'
 import { VAuth } from '../Auth/auth.validator'
 import { VClient } from './client.validator'
-import { IReply } from '../../Interfaces/IReply'
 import { clientService } from './client.service'
 
 export const clientController = {
@@ -21,7 +20,7 @@ export const clientController = {
   },
 
   query: async (request: FastifyRequest, reply: FastifyReply) => {
-    const clients: IReply.queryReturn = await clientService.query(
+    const clients = await clientService.query(
       request.params as VClient.organizationId,
       request.query as VClient.query,
     )

@@ -1,8 +1,8 @@
 import { FastifyInstance } from 'fastify'
-import { authenticate } from '../../Hooks/authentication.hook'
 import { conversationValidator } from '../Conversation/conversation.validator'
 import { messageValidator } from './message.validator'
 import { messageController } from './message.controller'
+import { authenticate } from '../../Infrastructure/Plugins/hooks/authentication.hook'
 export const messageRouter = (app: FastifyInstance) => {
   app.addHook('onRoute', (route) => {
     route.schema = { ...route.schema, tags: ['Messages'] }

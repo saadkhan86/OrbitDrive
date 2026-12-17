@@ -1,5 +1,4 @@
-import { IReply } from '../../Interfaces/IReply'
-import { cusrorUtils } from '../../Utils/cursot.utils'
+import { cursorUtils } from '../../Utils/Cursor/cursor.utils'
 import { VConversation } from '../Conversation/conversation.validator'
 import MessageRepo from './Message.repo'
 import { VMessageValidator } from './message.validator'
@@ -8,8 +7,8 @@ export const messageService = {
   query: async (
     param: VConversation.conversationId,
     query: VMessageValidator.query,
-  ): Promise<IReply.queryReturn> => {
-    const decodedCursor = cusrorUtils.decode(query.cursor)
+  ) => {
+    const decodedCursor = cursorUtils.decode(query.cursor)
     console.log(decodedCursor)
     const cursor = decodedCursor
       ? { createdAt: new Date(decodedCursor.createdAt), id: decodedCursor.id }
@@ -20,7 +19,7 @@ export const messageService = {
     const lastMessage = data[data.length - 1]
     const nextCursor =
       hasNextPage && lastMessage
-        ? cusrorUtils.encode({
+        ? cursorUtils.encode({
             id: lastMessage.id,
             createdAt: lastMessage.createdAt.toISOString(),
           })

@@ -10,11 +10,11 @@ import {
   sql,
   SQL,
 } from 'drizzle-orm'
-import { conversation_members } from '../../Database/schemas/conversation_members.Schema'
 import { VConversationMember } from './conversationMember.validator'
-import { db } from '../../Database'
-import { users } from '../../Database/schemas/users.Schema'
-import { ICursor } from '../../Interfaces/ICursor'
+import { db } from '../../Infrastructure/Database'
+import { conversation_members } from '../../Infrastructure/Database/schemas/conversation_members.Schema'
+import { CursorTypes } from '../../Utils/Cursor/cursor.types'
+import { users } from '../../Infrastructure/Database/schemas/users.Schema'
 
 class ConversationMember {
   public async create(data: { conversationId: string; userId: string }[]) {
@@ -23,7 +23,7 @@ class ConversationMember {
   public async query(
     data: VConversationMember.conversationId &
       Omit<VConversationMember.query, 'cursor'> &
-      ICursor.query,
+      CursorTypes['CursorQuery'],
   ) {
     const _query: SQL[] = [
       eq(conversation_members.conversationId, data.conversationId),

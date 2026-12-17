@@ -1,8 +1,8 @@
 import { FastifyInstance } from 'fastify'
-import { authenticate } from '../../Hooks/authentication.hook'
-import { organizationInvitationValidator } from './organizationInvitation.validator'
+import { authenticate } from '../../Infrastructure/Plugins/hooks/authentication.hook'
+import { authorize } from '../../Infrastructure/Plugins/hooks/authorization.hook'
 import { organizationInvitationController } from './organizationInvitation.controller'
-import { authorize } from '../../Hooks/authorization.hook'
+import { organizationInvitationValidator } from './organizationInvitation.validator'
 
 export const organizationInvitationRouter = (app: FastifyInstance) => {
   app.addHook('onRoute', (route) => {

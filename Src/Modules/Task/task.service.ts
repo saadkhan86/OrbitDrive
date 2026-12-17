@@ -1,11 +1,9 @@
-import { db } from '../../Database'
 import { CustomError } from '../../ErrorHandler/CustomError'
+import { db } from '../../Infrastructure/Database'
 import { getIo } from '../../Socket/server.socket'
-import { cusrorUtils } from '../../Utils/cursot.utils'
+import { cursorUtils } from '../../Utils/Cursor/cursor.utils'
 import AuditLogRepo from '../AuditLog/AuditLog.repo'
 import { VAuth } from '../Auth/auth.validator'
-import ClientRepo from '../Client/Client.repo'
-import DealRepo from '../Deal/Deal.repo'
 import NotificationRepo from '../Notification/Notification.repo'
 import TaskRepo from './Task.repo'
 import { VTask } from './task.validator'
@@ -61,7 +59,7 @@ export const taskService = {
   },
 
   query: async (param: VTask.organizationId, query: VTask.query) => {
-    const decodedCursor = cusrorUtils.decode(query.cursor)
+    const decodedCursor = cursorUtils.decode(query.cursor)
     const cursor = decodedCursor
       ? { createdAt: new Date(decodedCursor.createdAt), id: decodedCursor.id }
       : null
@@ -71,7 +69,7 @@ export const taskService = {
     const lastTask = data[data.length - 1]
     const nextCursor =
       hasNextPage && lastTask
-        ? cusrorUtils.encode({
+        ? cursorUtils.encode({
             createdAt: lastTask.createdAt!.toISOString(),
             id: lastTask.id,
           })

@@ -1,8 +1,8 @@
 import type { FastifyInstance } from 'fastify'
-import { authenticate } from '../../Hooks/authentication.hook'
 import { dealValidator } from './deal.validator'
-import { authorize } from '../../Hooks/authorization.hook'
 import { dealController } from './deal.controller'
+import { authorize } from '../../Infrastructure/Plugins/hooks/authorization.hook'
+import { authenticate } from '../../Infrastructure/Plugins/hooks/authentication.hook'
 
 export const dealRouter = async (app: FastifyInstance) => {
   app.addHook('onRoute', (route) => {

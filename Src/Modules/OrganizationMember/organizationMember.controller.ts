@@ -2,7 +2,6 @@ import { FastifyRequest, FastifyReply } from 'fastify'
 import { organizationMemberService } from './organizationMember.service'
 import { VOrganizationMember } from './organizationMember.validator'
 import { VAuth } from '../Auth/auth.validator'
-import { IReply } from '../../Interfaces/IReply'
 
 export const organizationMemberController = {
   getForCurrentUser: async (request: FastifyRequest, reply: FastifyReply) => {
@@ -16,7 +15,7 @@ export const organizationMemberController = {
     })
   },
   query: async (request: FastifyRequest, reply: FastifyReply) => {
-    const members: IReply.queryReturn = await organizationMemberService.query(
+    const members = await organizationMemberService.query(
       request.params as VOrganizationMember.organizationId,
       request.query as VOrganizationMember.query,
     )

@@ -1,9 +1,9 @@
 import { and, count, desc, eq, getTableColumns, ilike } from 'drizzle-orm'
 import { NodePgDatabase } from 'drizzle-orm/node-postgres'
-import { organization_invitations } from '../../Database/schemas/organization_invitation.Schema'
+import { organization_invitations } from '../../Infrastructure/Database/schemas/organization_invitation.Schema'
 import { VOrganizationInvitation } from './organizationInvitation.validator'
-import { users } from '../../Database/schemas/users.Schema'
-import { db } from '../../Database'
+import { users } from '../../Infrastructure/Database/schemas/users.Schema'
+import { db } from '../../Infrastructure/Database'
 import organizationInvitationRefColumns from './organizationInvitation.refrence'
 import userRefColumns from '../User/user.reference'
 class OrganizationInvitationRepo {

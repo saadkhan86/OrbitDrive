@@ -1,7 +1,7 @@
 import { Socket } from 'socket.io'
 import { AuthenticatedSocket, IJWTPayload } from './types.socket'
 import { FastifyInstance } from 'fastify'
-import UserRepo from '../Modules/User/User.repo'
+import UserRepo from '../../Modules/User/User.repo'
 
 export const SocketAuth = (server: FastifyInstance) => {
   return async (socket: Socket, next: (err?: Error) => void) => {

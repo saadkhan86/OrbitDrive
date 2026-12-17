@@ -10,16 +10,16 @@ import {
   sql,
 } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
-import { conversations } from '../../Database/schemas/conversations.Schema'
 import { VConversation } from './conversation.validator'
 import { VAuth } from '../Auth/auth.validator'
-import { conversation_members } from '../../Database/schemas/conversation_members.Schema'
-import { users } from '../../Database/schemas/users.Schema'
-import { db } from '../../Database'
-import { messages } from '../../Database/schemas/messages.Schema'
-import { ICursor } from '../../Interfaces/ICursor'
 import conversationRefColumns from './conversation.refrence'
 import userRefColumns from '../User/user.reference'
+import { conversations } from '../../Infrastructure/Database/schemas/conversations.Schema'
+import { db } from '../../Infrastructure/Database'
+import { CursorTypes } from '../../Utils/Cursor/cursor.types'
+import { messages } from '../../Infrastructure/Database/schemas/messages.Schema'
+import { users } from '../../Infrastructure/Database/schemas/users.Schema'
+import { conversation_members } from '../../Infrastructure/Database/schemas/conversation_members.Schema'
 class ConversationRepo {
   public async create(data: VAuth.userId) {
     return (
@@ -35,7 +35,9 @@ class ConversationRepo {
     )[0]
   }
   public async query(
-    data: VAuth.userId & Omit<VConversation.query, 'cursor'> & ICursor.query,
+    data: VAuth.userId &
+      Omit<VConversation.query, 'cursor'> &
+      CursorTypes['CursorQuery'],
   ) {
     const _query: SQL[] = [eq(conversation_members.userId, data.userId)]
     if (data.search) _query.push(ilike(conversations.name, `%${data.search}%`))

@@ -1,11 +1,11 @@
 import { eq, and, ilike, or, count, desc, SQL } from 'drizzle-orm'
 import { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import { VDeal } from './deal.validator'
-import { deals } from '../../Database/schemas/deals.Schema'
-import { db } from '../../Database'
-import { clients } from '../../Database/schemas/clients.Schema'
 import clientRefColumns from '../Client/client.refrence'
 import dealRefColumns from './deal.refrence'
+import { deals } from '../../Infrastructure/Database/schemas/deals.Schema'
+import { clients } from '../../Infrastructure/Database/schemas/clients.Schema'
+import { db } from '../../Infrastructure/Database'
 
 class DealRepo {
   public async create(

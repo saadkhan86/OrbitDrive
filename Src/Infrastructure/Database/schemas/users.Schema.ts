@@ -9,7 +9,7 @@ import {
   index,
   jsonb,
 } from 'drizzle-orm/pg-core'
-import { UserTypes } from '../../Modules/User/user.types'
+import { UserTypes } from '../../../Modules/User/user.types'
 export const authProviderEnum = pgEnum('auth_provider', ['password', 'google'])
 export const users = pgTable(
   'users',

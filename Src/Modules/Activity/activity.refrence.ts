@@ -1,5 +1,5 @@
 import { getTableColumns } from 'drizzle-orm'
-import { activities } from '../../Database/schemas/activity.Schema'
+import { activities } from '../../Infrastructure/Database/schemas/activity.Schema'
 
 const { clientId, userId, dealId, ...activityRefColumns } =
   getTableColumns(activities)

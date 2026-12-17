@@ -2,7 +2,6 @@ import { FastifyReply, FastifyRequest } from 'fastify'
 import { organizationService } from './organization.service'
 import { VAuth } from '../Auth/auth.validator'
 import { VOrganization } from './organization.validator'
-import { IReply } from '../../Interfaces/IReply'
 
 export const organizationController = {
   create: async (request: FastifyRequest, reply: FastifyReply) => {
@@ -45,7 +44,7 @@ export const organizationController = {
     })
   },
   query: async (request: FastifyRequest, reply: FastifyReply) => {
-    const organizations: IReply.queryReturn = await organizationService.query(
+    const organizations = await organizationService.query(
       request.user,
       request.query as VOrganization.query,
     )

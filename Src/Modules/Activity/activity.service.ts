@@ -1,6 +1,6 @@
-import { db } from '../../Database'
 import { CustomError } from '../../ErrorHandler/CustomError'
-import { cusrorUtils } from '../../Utils/cursot.utils'
+import { db } from '../../Infrastructure/Database'
+import { cursorUtils } from '../../Utils/Cursor/cursor.utils'
 import AuditLogRepo from '../AuditLog/AuditLog.repo'
 import { VAuth } from '../Auth/auth.validator'
 import ClientRepo from '../Client/Client.repo'
@@ -43,7 +43,7 @@ export const activityService = {
     organization: VActivity.organizationId,
     query: VActivity.query,
   ) => {
-    const decodedCursor = cusrorUtils.decode(query.cursor)
+    const decodedCursor = cursorUtils.decode(query.cursor)
     const cursor = decodedCursor
       ? { id: decodedCursor.id, createdAt: new Date(decodedCursor.createdAt) }
       : null
@@ -57,7 +57,7 @@ export const activityService = {
     const lastActivity = data[data.length - 1]
     const nextCursor =
       hasNextPage && lastActivity
-        ? cusrorUtils.encode({
+        ? cursorUtils.encode({
             id: lastActivity.id,
             createdAt: new Date(lastActivity.createdAt).toISOString(),
           })

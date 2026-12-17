@@ -1,7 +1,7 @@
 import { FastifyInstance } from 'fastify'
 import { JWTTypes } from './jwt.types'
 
-const jwtUtils = (app: FastifyInstance) => {
+export const jwtUtils = (app: FastifyInstance) => {
   return {
     generateAccessToken: (data: JWTTypes['AuthPayload']): string => {
       return app.jwt.sign(

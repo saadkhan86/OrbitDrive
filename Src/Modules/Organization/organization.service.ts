@@ -1,12 +1,10 @@
-import { db } from '../../Database'
+import { db } from '../../Infrastructure/Database'
 import { CustomError } from '../../ErrorHandler/CustomError'
-import { IReply } from '../../Interfaces/IReply'
-import { generateSlug } from '../../Utils/slug.utils'
-import { uploaderUtils } from '../../Utils/uploader.utils'
 import { VAuth } from '../Auth/auth.validator'
 import OrganizationMembersRepo from '../OrganizationMember/OrganizationMembers.repo'
 import OrganizationRepo from './Organization.repo'
 import { VOrganization } from './organization.validator'
+import { generateSlug } from './organizationSlug.utils'
 
 export const organizationService = {
   create: async (user: VAuth.userId, body: VOrganization.create) => {
@@ -28,10 +26,7 @@ export const organizationService = {
     })
     return organization
   },
-  query: async (
-    user: VAuth.userId,
-    query: VOrganization.query,
-  ): Promise<IReply.queryReturn> => {
+  query: async (user: VAuth.userId, query: VOrganization.query) => {
     const { organizations, count } = await OrganizationRepo.query({
       ...query,
       ...user,

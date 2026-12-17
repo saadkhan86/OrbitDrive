@@ -1,4 +1,4 @@
-import cloudinary from '../Config/coudinary.config'
+import cloudinary from './cloudinary.config'
 
 export const cloudinaryService = {
   upload: async (data: { userId: string; image: string }): Promise<string> => {

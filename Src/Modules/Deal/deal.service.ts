@@ -1,6 +1,5 @@
-import { db } from '../../Database'
 import { CustomError } from '../../ErrorHandler/CustomError'
-import { IReply } from '../../Interfaces/IReply'
+import { db } from '../../Infrastructure/Database'
 import AuditLogRepo from '../AuditLog/AuditLog.repo'
 import { VAuth } from '../Auth/auth.validator'
 import ClientRepo from '../Client/Client.repo'
@@ -58,10 +57,7 @@ export const dealService = {
 
     return foundDeal
   },
-  query: async (
-    param: VDeal.organizationId,
-    query: VDeal.query,
-  ): Promise<IReply.queryReturn> => {
+  query: async (param: VDeal.organizationId, query: VDeal.query) => {
     const { deals, count } = await DealRepo.query({
       ...param,
       ...query,

@@ -1,7 +1,6 @@
 import { FastifyReply, FastifyRequest } from 'fastify'
-import { CustomError } from '../ErrorHandler/CustomError'
-import UserRepo from '../Modules/User/User.repo'
-
+import UserRepo from '../../../Modules/User/User.repo'
+import { CustomError } from '../../../ErrorHandler/CustomError'
 export const authenticate = {
   user: async (request: FastifyRequest, reply: FastifyReply) => {
     const payload = await request.jwtVerify<{ userId: string }>()

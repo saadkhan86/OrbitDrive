@@ -1,5 +1,5 @@
 import { loadEnv } from '../../Config/env.config.js'
-import transporter from '../../Config/transporter.config.js'
+import transporter from '../../Infrastructure/Mail/Config/transporter.config.js'
 import { EmailJobData } from '../../Infrastructure/Queue/Types/jobs.types.js'
 import { EmailType } from './email.type.js'
 
@@ -9,8 +9,8 @@ import { welcomeTemplate } from './Templates/auth/welcome.auth.template.js'
 import { organizationInvitationTemplate } from './Templates/organizationInvitation/organizationInvitation.template.js'
 
 class EmailService {
-  private async send(payload: EmailType['emailPayload']) {
-    return transporter.sendMail({
+  private async send(payload: EmailType['emailPayload']): Promise<void> {
+    transporter.sendMail({
       from: `"Orbit Drive" <${loadEnv.EMAIL_USER}>`,
       ...payload,
     })

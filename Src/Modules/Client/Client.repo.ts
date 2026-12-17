@@ -1,10 +1,10 @@
 import { and, count, desc, eq, ilike, or, SQL } from 'drizzle-orm'
 
 import { NodePgDatabase } from 'drizzle-orm/node-postgres'
-import { clients } from '../../Database/schemas/clients.Schema'
 import { VClient } from './client.validator'
-import { db } from '../../Database'
 import clientRefColumns from './client.refrence'
+import { clients } from '../../Infrastructure/Database/schemas/clients.Schema'
+import { db } from '../../Infrastructure/Database'
 
 class ClientRepo {
   public async create(tx: NodePgDatabase, data: typeof clients.$inferInsert) {

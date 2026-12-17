@@ -1,16 +1,12 @@
 import { CustomError } from '../../ErrorHandler/CustomError'
-import { IReply } from '../../Interfaces/IReply'
-import { cusrorUtils } from '../../Utils/cursot.utils'
+import { cursorUtils } from '../../Utils/Cursor/cursor.utils'
 import { VAuth } from '../Auth/auth.validator'
 import NotificationRepo from './Notification.repo'
 import { VNotification } from './notification.validator'
 
 export const notificationService = {
-  query: async (
-    user: VAuth.userId,
-    query: VNotification.query,
-  ): Promise<IReply.queryReturn> => {
-    const decodedCursor = cusrorUtils.decode(query.cursor)
+  query: async (user: VAuth.userId, query: VNotification.query) => {
+    const decodedCursor = cursorUtils.decode(query.cursor)
     const cursor = decodedCursor
       ? { id: decodedCursor.id, createdAt: new Date(decodedCursor.createdAt) }
       : null
@@ -24,7 +20,7 @@ export const notificationService = {
     const lastNotification = data[data.length - 1]
     const nextCursor =
       hasNextPage && lastNotification
-        ? cusrorUtils.encode({
+        ? cursorUtils.encode({
             id: lastNotification.id,
             createdAt: new Date(lastNotification.createdAt).toISOString(),
           })

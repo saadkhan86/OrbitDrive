@@ -1,6 +1,5 @@
-import { db } from '../../Database'
 import { CustomError } from '../../ErrorHandler/CustomError'
-import { IReply } from '../../Interfaces/IReply'
+import { db } from '../../Infrastructure/Database'
 import { getIo } from '../../Socket/server.socket'
 import AuditLogRepo from '../AuditLog/AuditLog.repo'
 import { VAuth } from '../Auth/auth.validator'
@@ -18,7 +17,7 @@ export const organizationMemberService = {
   query: async (
     param: VOrganizationMember.organizationId,
     query: VOrganizationMember.query,
-  ): Promise<IReply.queryReturn> => {
+  ) => {
     const { organizationMembers, count } = await OrganizationMembersRepo.query({
       ...param,
       ...query,

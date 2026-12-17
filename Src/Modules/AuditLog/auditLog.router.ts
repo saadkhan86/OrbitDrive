@@ -1,7 +1,7 @@
 import { FastifyInstance } from 'fastify'
-import { authenticate } from '../../Hooks/authentication.hook'
-import { authorize } from '../../Hooks/authorization.hook'
 import { auditLogController } from './auditLog.controller'
+import { authenticate } from '../../Infrastructure/Plugins/hooks/authentication.hook'
+import { authorize } from '../../Infrastructure/Plugins/hooks/authorization.hook'
 
 export const auditLogRouter = async (app: FastifyInstance) => {
   app.addHook('onRoute', (route) => {

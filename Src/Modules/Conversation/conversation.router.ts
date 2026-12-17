@@ -1,7 +1,7 @@
 import { FastifyInstance } from 'fastify'
-import { authenticate } from '../../Hooks/authentication.hook'
 import { conversationValidator } from './conversation.validator'
 import { conversationController } from './conversation.controller'
+import { authenticate } from '../../Infrastructure/Plugins/hooks/authentication.hook'
 export const conversationRouter = (app: FastifyInstance) => {
   app.addHook('preHandler', authenticate.user)
   app.addHook('onRoute', (route) => {

@@ -8,15 +8,15 @@ import {
   or,
   SQL,
 } from 'drizzle-orm'
-import { notifications } from '../../Database/schemas/notification.Schema'
 import { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import { VAuth } from '../Auth/auth.validator'
-import { db } from '../../Database'
 import { VNotification } from './notification.validator'
-import { organizations } from '../../Database/schemas/organization.Schema'
-import { ICursor } from '../../Interfaces/ICursor'
 import notificationRefColumns from './notification.refrence'
 import organizationRefColumns from '../Organization/organization.refrence'
+import { notifications } from '../../Infrastructure/Database/schemas/notification.Schema'
+import { CursorTypes } from '../../Utils/Cursor/cursor.types'
+import { db } from '../../Infrastructure/Database'
+import { organizations } from '../../Infrastructure/Database/schemas/organization.Schema'
 
 class NotificationRepo {
   public async create(
@@ -26,7 +26,9 @@ class NotificationRepo {
     return (await tx.insert(notifications).values(data).returning())[0]
   }
   public async query(
-    data: VAuth.userId & Omit<VNotification.query, 'cursor'> & ICursor.query,
+    data: VAuth.userId &
+      Omit<VNotification.query, 'cursor'> &
+      CursorTypes['CursorQuery'],
   ) {
     const _query: SQL[] = [eq(notifications.userId, data.userId)]
     if (data.cursor) {

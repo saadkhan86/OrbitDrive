@@ -1,14 +1,14 @@
 import { and, count, desc, eq, getTableColumns, lt, or, SQL } from 'drizzle-orm'
-import { audit_logs } from '../../Database/schemas/audit_log.Schema'
 import { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import { VAuditLog } from './auditLog.validator'
-import { db } from '../../Database'
-import { users } from '../../Database/schemas/users.Schema'
-import { organizations } from '../../Database/schemas/organization.Schema'
-import { ICursor } from '../../Interfaces/ICursor'
 import auditLogRefColumns from './audit.refrence'
 import organizationRefColumns from '../Organization/organization.refrence'
 import userRefColumns from '../User/user.reference'
+import { audit_logs } from '../../Infrastructure/Database/schemas/audit_log.Schema'
+import { db } from '../../Infrastructure/Database'
+import { users } from '../../Infrastructure/Database/schemas/users.Schema'
+import { organizations } from '../../Infrastructure/Database/schemas/organization.Schema'
+import { CursorTypes } from '../../Utils/Cursor/cursor.types'
 
 class AuditLogRepo {
   public async create(
@@ -20,7 +20,7 @@ class AuditLogRepo {
   public async query(
     data: VAuditLog.organizationId &
       Omit<VAuditLog.query, 'cursor'> &
-      ICursor.query,
+      CursorTypes['CursorQuery'],
   ) {
     const _query: SQL[] = [eq(audit_logs.organizationId, data.organizationId)]
     if (data.cursor) {

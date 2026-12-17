@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify'
-import { authenticate } from '../../Hooks/authentication.hook'
+import { authenticate } from '../../Infrastructure/Plugins/hooks/authentication.hook'
 import { organizationValidator } from './organization.validator'
 import { organizationController } from './organization.controller'
 
