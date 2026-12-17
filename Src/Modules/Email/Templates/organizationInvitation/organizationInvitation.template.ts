@@ -1,4 +1,4 @@
-import type { EmailJobData } from '../../../../Queue/Types/jobs.types'
+import { EmailJobData } from '../../../../Infrastructure/Queue/Types/jobs.types'
 
 export const organizationInvitationTemplate = (
   data: EmailJobData['organization-invitation-job'] & {

@@ -13,8 +13,8 @@ import { shutdownServer } from './shutdownServer.config'
 
 export const startServer = async (app: FastifyInstance) => {
   await checkDatabaseConnection()
-  await import('../Workers/email.worker')
-  await import('../Workers/invite.worker')
+  await import('../Infrastructure/Queue/Workers/email.worker')
+  await import('../Infrastructure/Queue/Workers/invite.worker')
   try {
     swaggerConfig(app)
     app.register(cors, {

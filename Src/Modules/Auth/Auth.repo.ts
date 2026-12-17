@@ -40,8 +40,11 @@ class AuthRepo {
         .update(users)
         .set({ isEmailVerified: true })
         .where(and(eq(users.id, data.userId), eq(users.isEmailVerified, false)))
-        .returning({ isEmailVerified: users.isEmailVerified })
-    )[0]?.isEmailVerified
+        .returning({
+          fullName: users.fullName,
+          email: users.email,
+        })
+    )[0]
   }
   public async updateRefreshToken(data: VAuth.refreshToken & VAuth.userId) {
     return (

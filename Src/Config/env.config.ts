@@ -12,6 +12,7 @@ const envSchema = z.object({
     .default('JWT_SECRET_KEY_ORBITDRIVE'),
   GOOGLE_CLIENT_ID: z.string().min(1, 'GOOGLE_CLIENT_ID is required'),
   TOKEN_EXPIRE_TIME: z.coerce.number().positive().default(15),
+  ORGANIZATION_INVITATION_EXPIRE_DAYS: z.coerce.number().positive().default(7),
   EMAIL_USER: z.email('Invalid EMAIL_USER address'),
   EMAIL_PASSWORD: z.string().min(1, 'EMAIL_PASSWORD is required'),
   EMAIL_JOB_CONCURRENCY: z.coerce.number().int().positive(),

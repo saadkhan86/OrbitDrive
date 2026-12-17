@@ -3,11 +3,10 @@ import { VAuth } from './auth.validator'
 import AuthRepo from './Auth.repo'
 import { CustomError } from '../../ErrorHandler/CustomError'
 import { tokenUtils } from '../../Utils/authToken.utils'
-import { addEmailJob } from '../../Queue/Queues/email.queue'
-import { Constants } from '../../Constants/constants'
 import UserRepo from '../User/User.repo'
-import { hash, randomInt } from 'node:crypto'
-import { redisTokenUtils } from '../../Utils/redis.utils'
+import { randomInt } from 'node:crypto'
+import EmailQueue from '../../Infrastructure/Queue/Queues/Email.queue'
+import { redisTokenUtils } from '../../Infrastructure/Redis/Utils/redis.utils'
 
 export const authService = {
   signup: async (body: VAuth.create) => {
@@ -29,14 +28,17 @@ export const authService = {
     })
     if (!user)
       throw new CustomError(500, 'something went wrong', 'SOMETHING_WENT_WRONG')
-    await addEmailJob('verify-email', {
+    await EmailQueue.addEmailJob('email-verification-job', {
       email: user.email,
-      fullName: user.fullName,
-      verificationToken: otp,
-      expiresIn: Constants.tokenExpireTime,
+      name: user.fullName,
+      token: otp,
     })
-    await redisTokenUtils.set('verify-email', hashedToken, { userId: user.id })
-    await redisTokenUtils.set('verify-email', user.id, { hashedToken })
+    await redisTokenUtils.set('email-verification', hashedToken, {
+      userId: user.id,
+    })
+    await redisTokenUtils.set('email-verification', user.id, {
+      hashToken: hashedToken,
+    })
     return user
   },
   login: async (body: VAuth.login) => {
@@ -83,24 +85,22 @@ export const authService = {
     }
     const otp = randomInt(100000, 1000000).toString()
     const hashedToken = await tokenUtils.hashToken(otp)
-    await addEmailJob('password-reset', {
+    await EmailQueue.addEmailJob('password-reset-job', {
       email: user.email,
-      fullName: user.fullName,
-      verificationToken: otp,
-      expiresIn: Constants.tokenExpireTime,
+      name: user.fullName,
+      token: otp,
     })
     await redisTokenUtils.set('password-reset', hashedToken, {
       userId: user.id,
     })
-    await redisTokenUtils.set('password-reset', user.id, { hashedToken })
+    await redisTokenUtils.set('password-reset', user.id, {
+      hashToken: hashedToken,
+    })
     return true
   },
   resetPassword: async (body: VAuth.passwordReset) => {
     const hashedToken = await tokenUtils.hashToken(body.token)
-    const session = await redisTokenUtils.get<{ userId: string }>(
-      'password-reset',
-      hashedToken,
-    )
+    const session = await redisTokenUtils.get('password-reset', hashedToken)
     if (!session || !session.userId) {
       throw new CustomError(500, 'request a new OTP', 'SERVER_ERROR')
     }

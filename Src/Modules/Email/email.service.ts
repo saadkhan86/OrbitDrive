@@ -1,6 +1,6 @@
 import { loadEnv } from '../../Config/env.config.js'
 import transporter from '../../Config/transporter.config.js'
-import { EmailJobData } from '../../Queue/Types/jobs.types.js'
+import { EmailJobData } from '../../Infrastructure/Queue/Types/jobs.types.js'
 import { EmailType } from './email.type.js'
 
 import { emailVerificationTemplate } from './Templates/auth/emailVerification.auth.template.js'
@@ -54,5 +54,4 @@ class EmailService {
     })
   }
 }
-
 export const emailService = new EmailService()

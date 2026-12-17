@@ -3,13 +3,13 @@ export type EmailJobData = {
     email: string
     name: string
     token: string
-    expiresIn: number
+    expiresIn?: number
   }
   'password-reset-job': {
     email: string
     name: string
     token: string
-    expiresIn: number
+    expiresIn?: number
   }
   'user-welcome-job': {
     email: string
@@ -19,7 +19,8 @@ export type EmailJobData = {
     email: string
     name: string
     token: string
-    expiresIn: number
+    role: string
+    expiresIn?: number
   }
 }
 export type InviteExpiryJobData = {

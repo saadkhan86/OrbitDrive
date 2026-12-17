@@ -1,11 +1,8 @@
 import { db } from '../../Database'
 import { CustomError } from '../../ErrorHandler/CustomError'
+import EmailQueue from '../../Infrastructure/Queue/Queues/Email.queue'
+import InviteQueue from '../../Infrastructure/Queue/Queues/Invite.queue'
 import { IReply } from '../../Interfaces/IReply'
-import { addEmailJob } from '../../Queue/Queues/email.queue'
-import {
-  cancelInviteExpiry,
-  scheduleInviteExpiry,
-} from '../../Queue/Queues/invite.queue'
 import { getIo } from '../../Socket/server.socket'
 import { tokenUtils } from '../../Utils/authToken.utils'
 import AuditLogRepo from '../AuditLog/AuditLog.repo'
@@ -108,14 +105,14 @@ export const organizationInvitationService = {
       )
     }
     await Promise.all([
-      await addEmailJob('organization-invitation', {
+      await EmailQueue.addEmailJob('organization-invitation-job', {
         email: invitation.email,
-        verificationToken: token,
+        token: token,
         expiresIn: 24,
-        organizationName: organization.name,
+        name: organization.name,
         role: invitation.role,
       }),
-      await scheduleInviteExpiry(invitation.id),
+      await InviteQueue.scheduleInviteExpiry({ inviteId: invitation.id }),
     ])
     return {
       invitation,
@@ -191,15 +188,19 @@ export const organizationInvitationService = {
         const organization = await OrganizationRepo.getById({
           organizationId: editedInvitation.organizationId,
         })
-        await cancelInviteExpiry(editedInvitation.id)
-        await scheduleInviteExpiry(editedInvitation.id)
-        await addEmailJob('organization-invitation', {
-          email: invitation.email,
-          verificationToken: token,
-          expiresIn: 24,
-          organizationName: organization!.name,
-          role: editedInvitation.role,
-        })
+        await Promise.all([
+          InviteQueue.cancelInviteExpiry({ inviteId: editedInvitation.id }),
+          InviteQueue.scheduleInviteExpiry({
+            inviteId: editedInvitation.id,
+          }),
+          EmailQueue.addEmailJob('organization-invitation-job', {
+            email: invitation.email,
+            token: token,
+            expiresIn: 24,
+            name: organization!.name,
+            role: editedInvitation.role,
+          }),
+        ])
       }
     })
   },
@@ -274,7 +275,7 @@ export const organizationInvitationService = {
           assignedRole: invitation!.role,
         },
       })
-      await cancelInviteExpiry(invitation.id)
+      await InviteQueue.cancelInviteExpiry({ inviteId: invitation.id })
       return createdMember
     })
     return true

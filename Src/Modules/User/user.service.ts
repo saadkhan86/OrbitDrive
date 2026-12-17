@@ -5,7 +5,7 @@ import { cleanerUtils } from '../../Utils/cleaner.utils'
 import { cusrorUtils } from '../../Utils/cursot.utils'
 import { IReply } from '../../Interfaces/IReply'
 import { uploaderUtils } from '../../Utils/uploader.utils'
-import { redisCache } from '../../Caching/redis.caching'
+import { redisCache } from '../../Infrastructure/Redis/Caching/redis.caching'
 export const userService = {
   me: async (user: VUser.userId) => {
     let foundUser = await redisCache.get(user.userId)

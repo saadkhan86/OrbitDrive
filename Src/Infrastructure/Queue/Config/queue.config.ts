@@ -1,6 +1,6 @@
 import { Queue, type JobsOptions } from 'bullmq'
-import { redisConnection } from '../../Config/redis.config.js'
 import { QueueType } from '../Types/queue.types.js'
+import { redisConnection } from '../../../Config/redis.config.js'
 
 class QueueConfig {
   private readonly BASE_JOB_OPTIONS: JobsOptions = {

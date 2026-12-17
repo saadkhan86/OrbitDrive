@@ -1,4 +1,4 @@
-import { EmailJobData } from '../../../../Queue/Types/jobs.types'
+import { EmailJobData } from '../../../../Infrastructure/Queue/Types/jobs.types'
 
 export const resetPasswordTemplate = (
   data: EmailJobData['password-reset-job'],

@@ -44,13 +44,19 @@ export const activities = pgTable(
     description: text('description'),
     occurredAt: timestamp('occurred_at', {
       withTimezone: true,
-    }).defaultNow(),
+    })
+      .defaultNow()
+      .notNull(),
     createdAt: timestamp('created_at', {
       withTimezone: true,
-    }).defaultNow(),
+    })
+      .defaultNow()
+      .notNull(),
     updatedAt: timestamp('updated_at', {
       withTimezone: true,
-    }).defaultNow(),
+    })
+      .defaultNow()
+      .notNull(),
   },
   (table) => [
     index('activities_created_at_table_id_idx').on(table.createdAt, table.id),

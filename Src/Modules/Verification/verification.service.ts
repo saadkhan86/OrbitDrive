@@ -1,21 +1,19 @@
 import { hash, randomInt } from 'node:crypto'
 import { Constants } from '../../Constants/constants'
 import { CustomError } from '../../ErrorHandler/CustomError'
-import { addEmailJob } from '../../Queue/Queues/email.queue'
 import { tokenUtils } from '../../Utils/authToken.utils'
 import AuthRepo from '../Auth/Auth.repo'
 import UserRepo from '../User/User.repo'
 import { VVerification } from './verification.validator'
-import { redisTokenUtils } from '../../Utils/redis.utils'
+import EmailQueue from '../../Infrastructure/Queue/Queues/Email.queue'
+import { redisTokenUtils } from '../../Infrastructure/Redis/Utils/redis.utils'
 
 export const verificationService = {
   verifyEmailVerification: async (body: VVerification.emailVerification) => {
     const hashedToken = await tokenUtils.hashToken(body.token!)
-    const session = await redisTokenUtils.get<{ userId: string }>(
-      'verify-email',
-      hashedToken,
-    )
-    if (!session) throw new CustomError(410, 'Expired token', 'EXPIRED_TOKEN')
+    const session = await redisTokenUtils.get('email-verification', hashedToken)
+    if (!session || !session.userId)
+      throw new CustomError(410, 'Expired token', 'EXPIRED_TOKEN')
     const updatedUser = await AuthRepo.updateIsEmailVerified({
       userId: session.userId,
     })
@@ -25,8 +23,12 @@ export const verificationService = {
         'something went wrong while verifying email',
         'COULD_NOT_VERIFY',
       )
-    await redisTokenUtils.delete('verify-email', hashedToken)
-    await redisTokenUtils.delete('verify-email', session.userId)
+    await redisTokenUtils.delete('email-verification', hashedToken)
+    await redisTokenUtils.delete('email-verification', session.userId)
+    await EmailQueue.addEmailJob('user-welcome-job', {
+      name: updatedUser.fullName,
+      email: updatedUser.email,
+    })
     return true
   },
   resendEmailVerification: async (body: VVerification.emailVerification) => {
@@ -40,26 +42,27 @@ export const verificationService = {
 
     if (user.isEmailVerified)
       throw new CustomError(409, 'Email already verified', 'ALREADY_VERIFIED')
-    const session = await redisTokenUtils.get('verify-email', user.id)
+    const session = await redisTokenUtils.get('email-verification', user.id)
     if (session) throw new CustomError(409, 'OTP already sent', 'ALREADY_SENT')
     const otp = randomInt(100000, 1000000).toString()
     const hashedToken = await tokenUtils.hashToken(otp)
-    await redisTokenUtils.set('verify-email', hashedToken, { userId: user.id })
-    await redisTokenUtils.set('verify-email', user.id, { hashedToken })
-    await addEmailJob('verify-email', {
+    await redisTokenUtils.set('email-verification', hashedToken, {
+      userId: user.id,
+    })
+    await redisTokenUtils.set('email-verification', user.id, {
+      hashToken: hashedToken,
+    })
+    await EmailQueue.addEmailJob('email-verification-job', {
       email: user.email,
-      fullName: user.fullName,
-      verificationToken: otp,
+      name: user.fullName,
+      token: otp,
       expiresIn: Constants.tokenExpireTime,
     })
     return true
   },
   passwordResetVerification: async (body: VVerification.passwordReset) => {
     const hashedToken = await tokenUtils.hashToken(body.token)
-    const session = await redisTokenUtils.get<{ userId: string }>(
-      'password-reset',
-      hashedToken,
-    )
+    const session = await redisTokenUtils.get('password-reset', hashedToken)
     if (!session || !session.userId) {
       throw new CustomError(400, 'OTP has been expired', 'EXPIRED_TOKEN')
     }
