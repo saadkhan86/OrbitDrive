@@ -1,4 +1,4 @@
-import { hash, randomInt } from 'node:crypto'
+import { randomInt } from 'node:crypto'
 import { CustomError } from '../../ErrorHandler/CustomError'
 import { tokenUtils } from '../../Utils/Token/authToken.utils'
 import AuthRepo from '../Auth/Auth.repo'
@@ -23,12 +23,14 @@ export const verificationService = {
         'something went wrong while verifying email',
         'COULD_NOT_VERIFY',
       )
-    await redisTokenUtils.delete('email-verification', hashedToken)
-    await redisTokenUtils.delete('email-verification', session.userId)
-    await EmailQueue.addEmailJob('user-welcome-job', {
-      name: updatedUser.fullName,
-      email: updatedUser.email,
-    })
+    await Promise.all([
+      redisTokenUtils.delete('email-verification', hashedToken),
+      redisTokenUtils.delete('email-verification', session.userId),
+      EmailQueue.addEmailJob('user-welcome-job', {
+        name: updatedUser.fullName,
+        email: updatedUser.email,
+      }),
+    ])
     return true
   },
   resendEmailVerification: async (body: VVerification.emailVerification) => {
@@ -46,18 +48,20 @@ export const verificationService = {
     if (session) throw new CustomError(409, 'OTP already sent', 'ALREADY_SENT')
     const otp = randomInt(100000, 1000000).toString()
     const hashedToken = await tokenUtils.hashToken(otp)
-    await redisTokenUtils.set('email-verification', hashedToken, {
-      userId: user.id,
-    })
-    await redisTokenUtils.set('email-verification', user.id, {
-      hashToken: hashedToken,
-    })
-    await EmailQueue.addEmailJob('email-verification-job', {
-      email: user.email,
-      name: user.fullName,
-      token: otp,
-      expiresIn: loadEnv.TOKEN_EXPIRE_TIME,
-    })
+    await Promise.all([
+      redisTokenUtils.set('email-verification', hashedToken, {
+        userId: user.id,
+      }),
+      redisTokenUtils.set('email-verification', user.id, {
+        hashToken: hashedToken,
+      }),
+      EmailQueue.addEmailJob('email-verification-job', {
+        email: user.email,
+        name: user.fullName,
+        token: otp,
+        expiresIn: loadEnv.TOKEN_EXPIRE_TIME,
+      }),
+    ])
     return true
   },
   passwordResetVerification: async (body: VVerification.passwordReset) => {
@@ -66,8 +70,10 @@ export const verificationService = {
     if (!session || !session.userId) {
       throw new CustomError(400, 'OTP has been expired', 'EXPIRED_TOKEN')
     }
-    await redisTokenUtils.delete('password-reset', hashedToken)
-    await redisTokenUtils.delete('password-reset', session.userId)
+    await Promise.all([
+      redisTokenUtils.delete('password-reset', hashedToken),
+      redisTokenUtils.delete('password-reset', session.userId),
+    ])
     const hashedUserId = await tokenUtils.hashToken(session.userId)
     await redisTokenUtils.set('password-reset', hashedUserId, {
       userId: session.userId,

@@ -23,7 +23,7 @@ export const users = pgTable(
     email: varchar('email', { length: 50 }).notNull().unique(),
     passwordHash: varchar('password_hash', { length: 255 }).notNull(),
     profile: jsonb('profile')
-      .$type<UserTypes.UserProfile>()
+      .$type<UserTypes['UserProfile']>()
       .default({ avatar: null, bio: null }),
     isEmailVerified: boolean('is_email_verified').default(false).notNull(),
     refreshToken: varchar('refresh_token').default(''),

@@ -27,8 +27,11 @@ export const userService = {
       body.profile.avatar = url || undefined
     }
     const updatedUser = await UserRepo.update({ ...body, userId: user.userId })
-    await redisCache.delete(user.userId)
-    await redisCache.set(user.userId, updatedUser, 5 * 60)
+    await Promise.all([
+      redisCache.delete(user.userId),
+      redisCache.set(user.userId, updatedUser, 5 * 60),
+    ])
+
     return updatedUser
   },
   logout: async (user: VUser.userId) => {

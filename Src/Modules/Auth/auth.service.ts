@@ -85,17 +85,19 @@ export const authService = {
     }
     const otp = randomInt(100000, 1000000).toString()
     const hashedToken = await tokenUtils.hashToken(otp)
-    await EmailQueue.addEmailJob('password-reset-job', {
-      email: user.email,
-      name: user.fullName,
-      token: otp,
-    })
-    await redisTokenUtils.set('password-reset', hashedToken, {
-      userId: user.id,
-    })
-    await redisTokenUtils.set('password-reset', user.id, {
-      hashToken: hashedToken,
-    })
+    await Promise.all([
+      redisTokenUtils.set('password-reset', hashedToken, {
+        userId: user.id,
+      }),
+      redisTokenUtils.set('password-reset', user.id, {
+        hashToken: hashedToken,
+      }),
+      EmailQueue.addEmailJob('password-reset-job', {
+        email: user.email,
+        name: user.fullName,
+        token: otp,
+      }),
+    ])
     return true
   },
   resetPassword: async (body: VAuth.passwordReset) => {
@@ -104,8 +106,10 @@ export const authService = {
     if (!session || !session.userId) {
       throw new CustomError(500, 'request a new OTP', 'SERVER_ERROR')
     }
-    await redisTokenUtils.delete('password-reset', body.token)
-    await redisTokenUtils.delete('password-reset', session.userId)
+    await Promise.all([
+      redisTokenUtils.delete('password-reset', body.token),
+      redisTokenUtils.delete('password-reset', session.userId),
+    ])
     const passwordHash = await argon2.hash(body.password)
     await UserRepo.update({
       userId: session.userId,

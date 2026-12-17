@@ -1,6 +1,7 @@
 import { CustomError } from '../../ErrorHandler/CustomError'
 import { users } from '../../Infrastructure/Database/schemas/users.Schema'
 import { googleClient } from '../../Infrastructure/Plugins/google/google.config'
+import EmailQueue from '../../Infrastructure/Queue/Queues/Email.queue'
 import { tokenUtils } from '../../Utils/Token/authToken.utils'
 import UserRepo from '../User/User.repo'
 import AuthRepo from './Auth.repo'
@@ -29,9 +30,9 @@ export const googleAuthService = {
         const existingUser = await AuthRepo.findByEmail({
           email: googlePayload.email,
         })
-        const updatedUser = existingUser
-          ? await AuthRepo.updateIsEmailVerified({ userId: existingUser?.id })
-          : null
+        if (existingUser) {
+          await AuthRepo.updateIsEmailVerified({ userId: existingUser?.id })
+        }
         user = existingUser
       }
     }
@@ -45,6 +46,12 @@ export const googleAuthService = {
         profile: { avatar: googlePayload.picture ?? null, bio: null },
         passwordHash: 'google_login',
       })
+      if (user) {
+        await EmailQueue.addEmailJob('user-welcome-job', {
+          email: user.email,
+          name: user.fullName,
+        })
+      }
     }
     if (!user) {
       throw new CustomError(404, 'User not found', 'USER_NOT_FOUND')

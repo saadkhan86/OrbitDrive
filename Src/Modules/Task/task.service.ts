@@ -1,6 +1,6 @@
 import { CustomError } from '../../ErrorHandler/CustomError'
 import { db } from '../../Infrastructure/Database'
-import { getIo } from '../../Socket/server.socket'
+import { getIo } from '../../Infrastructure/Socket/server.socket'
 import { cursorUtils } from '../../Utils/Cursor/cursor.utils'
 import AuditLogRepo from '../AuditLog/AuditLog.repo'
 import { VAuth } from '../Auth/auth.validator'

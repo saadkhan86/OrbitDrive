@@ -1,7 +1,6 @@
 import { FastifyInstance } from 'fastify'
 import { loadEnv } from './Config/env.config'
 import { GlobalErrorHandler } from './ErrorHandler/GlobalErrorHandler'
-import { SocketServer } from './Socket/server.socket'
 import { router } from './Router/router'
 import { shutdownServer } from './shutdown'
 import {
@@ -12,15 +11,20 @@ import {
 } from './Infrastructure/Plugins/fastify/fastify.plugins'
 import { responseTimeHook } from './Infrastructure/Plugins/hooks/responseTime.hook'
 import { checkDatabaseConnection } from './Infrastructure/Database'
+import { SocketServer } from './Infrastructure/Socket/server.socket'
 export const startServer = async (app: FastifyInstance) => {
-  await checkDatabaseConnection()
-  await import('./Infrastructure/Queue/Workers/email.worker')
-  await import('./Infrastructure/Queue/Workers/invite.worker')
+  await Promise.all([
+    checkDatabaseConnection(),
+    import('./Infrastructure/Queue/Workers/email.worker'),
+    import('./Infrastructure/Queue/Workers/invite.worker'),
+  ])
   try {
-    await app.register(rateLimitPlugin)
-    await app.register(swaggerPlugin)
-    await app.register(corsPlugin)
-    await app.register(jwtPlugin)
+    await Promise.all([
+      app.register(rateLimitPlugin),
+      app.register(swaggerPlugin),
+      app.register(corsPlugin),
+      app.register(jwtPlugin),
+    ])
     await app.register(responseTimeHook)
     app.setErrorHandler(GlobalErrorHandler)
     app.register(router, { prefix: '/api/v1' })

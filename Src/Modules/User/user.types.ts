@@ -1,5 +1,5 @@
-export declare namespace UserTypes {
-  interface UserProfile {
+export type UserTypes = {
+  UserProfile: {
     avatar: string | null
     bio: string | null
   }
