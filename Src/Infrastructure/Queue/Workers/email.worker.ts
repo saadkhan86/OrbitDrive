@@ -4,7 +4,7 @@ import { queueTypes } from '../Types/queue.types'
 import workerConfig from '../Config/worker.config'
 import type { EmailJobData, EmailJobName } from '../Types/jobs.types'
 import { emailService } from '../../../Modules/Email/email.service'
-import { redisConnection } from '../../../Config/redis.config'
+import { redisConnection } from '../../Redis/Config/redis.config'
 import { loadEnv } from '../../../Config/env.config'
 
 type EmailJobPayload = EmailJobData[EmailJobName]

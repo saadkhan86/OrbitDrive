@@ -28,5 +28,4 @@ export const swaggerConfig = async (app: FastifyInstance) => {
   await app.register(fastifySwaggerUi, {
     routePrefix: '/swagger',
   })
-  return
 }

@@ -1,17 +1,14 @@
 import * as argon2 from 'argon2'
 import { VUser } from './user.validator'
 import UserRepo from './User.repo'
-import { cleanerUtils } from '../../Utils/cleaner.utils'
-import { cusrorUtils } from '../../Utils/cursot.utils'
-import { IReply } from '../../Interfaces/IReply'
-import { uploaderUtils } from '../../Utils/uploader.utils'
 import { redisCache } from '../../Infrastructure/Redis/Caching/redis.caching'
+import { uploaderUtils } from '../../Infrastructure/Integration/Cloudinary/cloudinary.utils'
+import { cursorUtils } from '../../Utils/Cursor/cursor.utils'
 export const userService = {
   me: async (user: VUser.userId) => {
     let foundUser = await redisCache.get(user.userId)
     if (!foundUser) {
       foundUser = await UserRepo.findById({ userId: user.userId })
-      foundUser = cleanerUtils.user(foundUser as any)
       if (foundUser) {
         await redisCache.set(user.userId, foundUser, 5 * 60)
       }
@@ -39,8 +36,8 @@ export const userService = {
     await redisCache.delete(user.userId)
     return true
   },
-  query: async (query: VUser.query): Promise<IReply.queryReturn> => {
-    const decodedCursor = cusrorUtils.decode(query.cursor)
+  query: async (query: VUser.query) => {
+    const decodedCursor = cursorUtils.decode(query.cursor)
     const cursor = decodedCursor
       ? { createdAt: new Date(decodedCursor.createdAt), id: decodedCursor.id }
       : null
@@ -50,7 +47,7 @@ export const userService = {
     const lastUser = data[data.length - 1]
     const nextCursor =
       hasNextPage && lastUser
-        ? cusrorUtils.encode({
+        ? cursorUtils.encode({
             createdAt: new Date(lastUser.createdAt).toISOString(),
             id: lastUser.id,
           })

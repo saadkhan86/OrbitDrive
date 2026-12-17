@@ -1,11 +1,11 @@
-import "dotenv/config";
-import { defineConfig } from "drizzle-kit";
+import 'dotenv/config'
+import { defineConfig } from 'drizzle-kit'
 
 export default defineConfig({
-  schema: "./Src/Database/schemas/*.ts",
-  out: "./Src/Drizzle",
-  dialect: "postgresql",
+  schema: './Src/Infrastructure/Database/schemas/*.ts',
+  out: './Src/Infrastructure/Database/migrations',
+  dialect: 'postgresql',
   dbCredentials: {
-    url: "postgresql://postgres:sk8613013@localhost:5432/orbitdrive",
+    url: process.env.DATABASE_URL!,
   },
-});
+})

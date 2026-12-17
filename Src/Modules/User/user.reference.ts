@@ -1,5 +1,5 @@
 import { getTableColumns } from 'drizzle-orm'
-import { users } from '../../Database/schemas/users.Schema'
+import { users } from '../../Infrastructure/Database/schemas/users.Schema'
 
 const {
   provider,

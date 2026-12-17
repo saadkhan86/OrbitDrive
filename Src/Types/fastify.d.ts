@@ -1,4 +1,4 @@
-import type { JWTUtils } from '../Utils/JWT.utils'
+import type { JWTUtils } from '../Utils/Token/jwt.utils'
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -11,7 +11,6 @@ declare module '@fastify/jwt' {
       userId: string
       type: 'access' | 'refresh'
     }
-
     user: {
       userId: string
       email: string

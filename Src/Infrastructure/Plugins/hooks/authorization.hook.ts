@@ -1,11 +1,11 @@
 import { FastifyRequest } from 'fastify'
-import { OrganizationRole } from '../Types/organization'
-import { CustomError } from '../ErrorHandler/CustomError'
-import { VOrganizationInvitation } from '../Modules/OrganizationInvitations/organizationInvitation.validator'
-import { VOrganizationMember } from '../Modules/OrganizationMember/organizationMember.validator'
-import OrganizationMembersRepo from '../Modules/OrganizationMember/OrganizationMembers.repo'
-import OrganizationInvitationRepo from '../Modules/OrganizationInvitations/OrganizationInvitation.repo'
-import OrganizationRepo from '../Modules/Organization/Organization.repo'
+import { OrganizationRole } from '../../../Types/organization'
+import { VOrganizationMember } from '../../../Modules/OrganizationMember/organizationMember.validator'
+import OrganizationMembersRepo from '../../../Modules/OrganizationMember/OrganizationMembers.repo'
+import { CustomError } from '../../../ErrorHandler/CustomError'
+import { VOrganizationInvitation } from '../../../Modules/OrganizationInvitations/organizationInvitation.validator'
+import OrganizationInvitationRepo from '../../../Modules/OrganizationInvitations/OrganizationInvitation.repo'
+import OrganizationRepo from '../../../Modules/Organization/Organization.repo'
 
 export const authorize = {
   role: (

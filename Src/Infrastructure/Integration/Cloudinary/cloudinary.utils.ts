@@ -1,4 +1,4 @@
-import { cloudinaryService } from '../Services/cloudinary.service'
+import { cloudinaryService } from './cloudinary.service'
 
 export const uploaderUtils = {
   isValidUrl: (url: string): boolean => {

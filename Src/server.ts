@@ -1,19 +1,39 @@
-import './Config/env.config'
-import Fastify from 'fastify'
+import { FastifyInstance } from 'fastify'
+import { loadEnv } from './Config/env.config'
+import { GlobalErrorHandler } from './ErrorHandler/GlobalErrorHandler'
+import { SocketServer } from './Socket/server.socket'
+import { router } from './Router/router'
+import { shutdownServer } from './shutdown'
 import {
-  serializerCompiler,
-  validatorCompiler,
-} from 'fastify-type-provider-zod'
-import { startServer } from './Config/startServer.config'
-
-const server = Fastify({
-  trustProxy: true,
-  bodyLimit: 10 * 1024 * 1024,
-  logger: false,
-})
-
-server.setValidatorCompiler(validatorCompiler)
-
-server.setSerializerCompiler(serializerCompiler)
-
-startServer(server)
+  corsPlugin,
+  jwtPlugin,
+  rateLimitPlugin,
+  swaggerPlugin,
+} from './Infrastructure/Plugins/fastify/fastify.plugins'
+import { responseTimeHook } from './Infrastructure/Plugins/hooks/responseTime.hook'
+import { checkDatabaseConnection } from './Infrastructure/Database'
+export const startServer = async (app: FastifyInstance) => {
+  await checkDatabaseConnection()
+  await import('./Infrastructure/Queue/Workers/email.worker')
+  await import('./Infrastructure/Queue/Workers/invite.worker')
+  try {
+    await app.register(rateLimitPlugin)
+    await app.register(swaggerPlugin)
+    await app.register(corsPlugin)
+    await app.register(jwtPlugin)
+    await app.register(responseTimeHook)
+    app.setErrorHandler(GlobalErrorHandler)
+    app.register(router, { prefix: '/api/v1' })
+    SocketServer(app)
+    const port = await app.listen({
+      port: loadEnv.PORT || 8080,
+      host: '0.0.0.0',
+    })
+    process.on('SIGINT', () => shutdownServer(app, 'SIGINT'))
+    process.on('SIGTERM', () => shutdownServer(app, 'SIGTERM'))
+    console.log(`🚀 Server running on ${port}`)
+  } catch (error: any) {
+    console.log('Server crashed due to Error ' + error)
+    process.exit(1)
+  }
+}

@@ -1,9 +1,9 @@
-export declare namespace ICursor {
-  interface CursorPayload {
+export type CursorTypes = {
+  CursorPayload: {
     createdAt: string
     id: string
   }
-  interface query {
+  CursorQuery: {
     cursor: {
       createdAt: Date
       id: string

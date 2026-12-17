@@ -1,15 +1,15 @@
 import { FastifyInstance } from 'fastify'
-import { VAuth } from '../Modules/Auth/auth.validator'
+import { JWTTypes } from './jwt.types'
 
-export const CreateJWTUtils = (app: FastifyInstance) => {
+const jwtUtils = (app: FastifyInstance) => {
   return {
-    generateAccessToken: (data: VAuth.userId) => {
+    generateAccessToken: (data: JWTTypes['AuthPayload']): string => {
       return app.jwt.sign(
         { userId: data.userId, type: 'access' },
         { expiresIn: '1d' },
       )
     },
-    generateRefreshToken: (data: VAuth.userId) => {
+    generateRefreshToken: (data: JWTTypes['AuthPayload']): string => {
       return app.jwt.sign(
         { userId: data.userId, type: 'refresh' },
         { expiresIn: '7d' },
@@ -17,4 +17,4 @@ export const CreateJWTUtils = (app: FastifyInstance) => {
     },
   }
 }
-export type JWTUtils = ReturnType<typeof CreateJWTUtils>
+export type JWTUtils = ReturnType<typeof jwtUtils>

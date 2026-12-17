@@ -1,6 +1,6 @@
 import { ConnectionOptions } from 'bullmq'
 import Redis from 'ioredis'
-import { loadEnv } from './env.config'
+import { loadEnv } from '../../../Config/env.config'
 
 export const redisConnection: ConnectionOptions = {
   host: loadEnv.REDIS_HOST,

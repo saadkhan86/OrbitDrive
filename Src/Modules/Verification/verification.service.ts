@@ -1,12 +1,12 @@
 import { hash, randomInt } from 'node:crypto'
-import { Constants } from '../../Constants/constants'
 import { CustomError } from '../../ErrorHandler/CustomError'
-import { tokenUtils } from '../../Utils/authToken.utils'
+import { tokenUtils } from '../../Utils/Token/authToken.utils'
 import AuthRepo from '../Auth/Auth.repo'
 import UserRepo from '../User/User.repo'
 import { VVerification } from './verification.validator'
 import EmailQueue from '../../Infrastructure/Queue/Queues/Email.queue'
 import { redisTokenUtils } from '../../Infrastructure/Redis/Utils/redis.utils'
+import { loadEnv } from '../../Config/env.config'
 
 export const verificationService = {
   verifyEmailVerification: async (body: VVerification.emailVerification) => {
@@ -56,7 +56,7 @@ export const verificationService = {
       email: user.email,
       name: user.fullName,
       token: otp,
-      expiresIn: Constants.tokenExpireTime,
+      expiresIn: loadEnv.TOKEN_EXPIRE_TIME,
     })
     return true
   },

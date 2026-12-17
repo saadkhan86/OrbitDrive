@@ -7,7 +7,7 @@ declare module 'fastify' {
   }
 }
 
-const ResponseTimeHookPlugin: FastifyPluginAsync = async (app) => {
+const responseTimeHookPlugin: FastifyPluginAsync = async (app) => {
   app.decorateRequest('startTime', 0)
 
   app.addHook('onRequest', async (request) => {
@@ -21,4 +21,4 @@ const ResponseTimeHookPlugin: FastifyPluginAsync = async (app) => {
   })
 }
 
-export const ResponseTimeHook = fp(ResponseTimeHookPlugin)
+export const responseTimeHook = fp(responseTimeHookPlugin)

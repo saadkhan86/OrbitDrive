@@ -1,7 +1,7 @@
 import { FastifyInstance } from 'fastify'
-import { redis } from './redis.config'
-import { emailWorker } from '../Infrastructure/Queue/Workers/email.worker'
-import { inviteWorker } from '../Infrastructure/Queue/Workers/invite.worker'
+import { redis } from './Infrastructure/Redis/Config/redis.config'
+import { emailWorker } from './Infrastructure/Queue/Workers/email.worker'
+import { inviteWorker } from './Infrastructure/Queue/Workers/invite.worker'
 
 export const shutdownServer = async (
   server: FastifyInstance,

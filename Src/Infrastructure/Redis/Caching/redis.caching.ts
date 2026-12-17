@@ -1,5 +1,5 @@
 import type { Redis } from 'ioredis'
-import { redis } from '../../../Config/redis.config'
+import { redis } from '../Config/redis.config'
 
 class RedisCache {
   constructor(private readonly redis: Redis) {}
