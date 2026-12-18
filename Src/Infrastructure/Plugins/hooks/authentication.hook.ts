@@ -6,10 +6,10 @@ export const authenticate = {
     const payload = await request.jwtVerify<{ userId: string }>()
     const user = await UserRepo.findById({ userId: payload.userId })
     if (!user || !user.isEmailVerified) {
-      throw new CustomError(404, 'User Not Found', 'USER_NOT_FOUND')
+      throw new CustomError(404)
     }
     if (!user.refreshToken) {
-      throw new CustomError(401, 'Expired token! Try to login', 'EXPIRED_TOKEN')
+      throw new CustomError(401)
     }
     request.user = {
       userId: user.id,

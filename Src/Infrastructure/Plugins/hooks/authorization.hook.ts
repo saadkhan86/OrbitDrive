@@ -17,14 +17,8 @@ export const authorize = {
         organizationId: params.organizationId,
         userId: request.user.userId,
       })
-      if (!member)
-        throw new CustomError(403, 'organization not found', 'NOT_FOUND')
-      if (!allowedRoles.includes(member.role))
-        throw new CustomError(
-          403,
-          'you are not authorized to perform this action',
-          'NOT_AUTHORIZED',
-        )
+      if (!member) throw new CustomError(403)
+      if (!allowedRoles.includes(member.role)) throw new CustomError(403)
     }
   },
   manageMember: () => {
@@ -34,21 +28,16 @@ export const authorize = {
         action == 'update' &&
         (request.body as VOrganizationMember.role).role == 'owner'
       ) {
-        throw new CustomError(
-          400,
-          'organization can have only single owner',
-          'INVALID_INPUT',
-        )
+        throw new CustomError(403)
       }
       const params = request.params as VOrganizationMember.memberId
       const targetMember = await OrganizationMembersRepo.getById({ ...params })
       if (!targetMember)
-        throw new CustomError(404, 'member not found', 'NOT_FOUND')
+        throw new CustomError(404)
       if (targetMember.user.id === request.user.userId)
         throw new CustomError(
           400,
           `you can not ${action} yourself`,
-          `YOU_CANNOT_${action.toUpperCase()}_YOURSELF`,
         )
       const requestingMember = await OrganizationMembersRepo.getByUserId({
         organizationId: params.organizationId,
@@ -56,21 +45,17 @@ export const authorize = {
       })
       if (!requestingMember)
         throw new CustomError(
-          403,
-          'you are not authorized to perform this action',
-          'NOT_AUTHORIZED',
+          403
         )
       if (targetMember.role === 'owner')
         throw new CustomError(
           403,
           `you can not ${action} owner`,
-          `YOU_CANNOT_${action.toUpperCase()}_OWNER`,
         )
       if (requestingMember.role === 'admin' && targetMember.role === 'admin')
         throw new CustomError(
           403,
           `only owner of this organization can ${action} ${targetMember.role}`,
-          'NOT_AUTHORIZED',
         )
     }
   },
@@ -79,17 +64,15 @@ export const authorize = {
       const params = request.params as VOrganizationInvitation.invitationId
       const invitation = await OrganizationInvitationRepo.getById({ ...params })
       if (!invitation)
-        throw new CustomError(404, 'Invitation not found', 'NOT_FOUND')
+        throw new CustomError(404)
       const organization = await OrganizationRepo.getById({
         organizationId: params.organizationId,
       })
       if (!organization)
-        throw new CustomError(404, 'Organization not found', 'NOT_FOUND')
+        throw new CustomError(404)
       if (request.user.userId != organization.owner.id) {
         throw new CustomError(
-          400,
-          'Only owner can modify this invitation',
-          'ACCESS_DENIED',
+          403
         )
       }
     }

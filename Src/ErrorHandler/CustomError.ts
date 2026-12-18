@@ -1,12 +1,35 @@
+const DEFAULT_ERROR = {
+  message: 'Internal server error',
+  code: 'INTERNAL_SERVER_ERROR',
+}
+
+const HTTP_ERROR_DEFAULTS: Record<number, { message: string; code: string }> = {
+  400: { message: 'Bad request', code: 'BAD_REQUEST' },
+  401: { message: 'Unauthorized', code: 'UNAUTHORIZED' },
+  403: { message: 'Forbidden', code: 'FORBIDDEN' },
+  404: { message: 'Resource not found', code: 'NOT_FOUND' },
+  409: { message: 'Conflict', code: 'CONFLICT' },
+  422: { message: 'Unprocessable entity', code: 'UNPROCESSABLE_ENTITY' },
+  429: { message: 'Too many requests', code: 'TOO_MANY_REQUESTS' },
+  500: DEFAULT_ERROR,
+  502: { message: 'Bad gateway', code: 'BAD_GATEWAY' },
+  503: { message: 'Service unavailable', code: 'SERVICE_UNAVAILABLE' },
+}
+
 export class CustomError extends Error {
   statusCode: number
   message: string
   code: string
-  constructor(statusCode: number, message: string, code: string) {
-    super(message)
+
+  constructor(statusCode: number, message?: string, code?: string) {
+    const defaults = HTTP_ERROR_DEFAULTS[statusCode] ?? DEFAULT_ERROR
+    const finalMessage = message || defaults.message
+    const finalCode = code || defaults.code
+
+    super(finalMessage)
     this.statusCode = statusCode
-    this.message = message
-    this.code = code
+    this.message = finalMessage
+    this.code = finalCode
     Error.captureStackTrace(this, this.constructor)
   }
 }
