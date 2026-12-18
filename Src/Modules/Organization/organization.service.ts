@@ -5,6 +5,7 @@ import OrganizationMembersRepo from '../OrganizationMember/OrganizationMembers.r
 import OrganizationRepo from './Organization.repo'
 import { VOrganization } from './organization.validator'
 import { generateSlug } from './organizationSlug.utils'
+import EmailQueue from '../../Infrastructure/Queue/Queues/Email.queue'
 
 export const organizationService = {
   create: async (user: VAuth.userId, body: VOrganization.create) => {
@@ -61,6 +62,12 @@ export const organizationService = {
     return organization
   },
   delete: async (user: VAuth.userId, param: VOrganization.organizationId) => {
-    return await OrganizationRepo.delete({ ...user, ...param })
+    const organization = await OrganizationRepo.delete({ ...user, ...param })
+    if (organization) {
+      await EmailQueue.addEmailJob('deleted-organization-job', {
+        name: organization.name,
+      })
+    }
+    return organization
   },
 }

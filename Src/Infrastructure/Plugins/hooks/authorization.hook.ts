@@ -1,5 +1,5 @@
 import { FastifyRequest } from 'fastify'
-import { OrganizationRole } from '../../../Types/organization'
+import { OrganizationRole } from '../../../Modules/OrganizationMember/organizationMember.types'
 import { VOrganizationMember } from '../../../Modules/OrganizationMember/organizationMember.validator'
 import OrganizationMembersRepo from '../../../Modules/OrganizationMember/OrganizationMembers.repo'
 import { CustomError } from '../../../ErrorHandler/CustomError'

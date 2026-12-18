@@ -6,7 +6,6 @@ export const organizationValidator = {
       .string({ message: 'invalid name of organization' })
       .min(5, { message: 'name must be greater than 5 characters' })
       .max(100, { message: 'name must be smaller than 100 characters' }),
-    logo: z.string({ message: 'logo must be type of string' }).optional(),
   }),
 
   update: z.object({

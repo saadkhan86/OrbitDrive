@@ -10,12 +10,14 @@ export const clientRouter = async (app: FastifyInstance) => {
   })
 
   app.addHook('preHandler', authenticate.user)
+
   app.post(
     '/',
     {
       config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
       preHandler: [authorize.role(['owner', 'admin', 'member'])],
       schema: {
+        summary: 'Create a new client in an organization',
         params: clientValidator.organizationId,
         body: clientValidator.create,
       },
@@ -28,6 +30,7 @@ export const clientRouter = async (app: FastifyInstance) => {
     {
       preHandler: [authorize.role()],
       schema: {
+        summary: 'List or search clients in an organization',
         params: clientValidator.organizationId,
         querystring: clientValidator.query,
       },
@@ -40,6 +43,7 @@ export const clientRouter = async (app: FastifyInstance) => {
     {
       preHandler: [authorize.role()],
       schema: {
+        summary: 'Get client details by ID',
         params: clientValidator.clientId,
       },
     },
@@ -52,6 +56,7 @@ export const clientRouter = async (app: FastifyInstance) => {
       config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
       preHandler: [authorize.role(['owner', 'admin', 'member'])],
       schema: {
+        summary: 'Update client details',
         params: clientValidator.clientId,
         body: clientValidator.update,
       },
@@ -65,6 +70,7 @@ export const clientRouter = async (app: FastifyInstance) => {
       config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
       preHandler: [authorize.role(['owner', 'admin'])],
       schema: {
+        summary: 'Delete a client from an organization',
         params: clientValidator.clientId,
       },
     },

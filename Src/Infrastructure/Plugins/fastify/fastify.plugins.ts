@@ -1,4 +1,4 @@
-export { swaggerConfig as swaggerPlugin } from './swagger.plugin'
-export { rateLimitPlugin } from './rateLimit.plugin'
-export { JWTPlugin as jwtPlugin } from './jwt.plugin'
-export { corsPlugin } from './cors.plugin'
+export { rateLimitConfig as rateLimitPlugin } from './rateLimit.config'
+export { JWTConfig as jwtPlugin } from './jwt.config'
+export { corsConfig as corsPlugin } from './cors.config'
+export { swaggerConfig as swaggerPlugin } from './swagger.config'

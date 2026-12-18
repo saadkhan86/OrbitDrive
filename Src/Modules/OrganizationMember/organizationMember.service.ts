@@ -61,7 +61,7 @@ export const organizationMemberService = {
         userId: user.userId,
         metadata: {
           changedBy: user.userId,
-          newRole: body.role,
+          newRole: updatedMember!.role,
           previousRole: targetOrganizationMember.role,
           targetMember: targetOrganizationMember.user.id,
         },
@@ -97,21 +97,22 @@ export const organizationMemberService = {
       )
     }
     const member = await db.transaction(async (tx) => {
-      await OrganizationMembersRepo.delete(tx, {
-        ...param,
-      })
-      await AuditLogRepo.create(tx, {
-        organizationId: targetOrganizationMember.organizationId,
-        action: 'delete',
-        entityType: 'organization_member',
-        entityId: targetOrganizationMember.id,
-        metadata: {
-          deletedBy: user.userId,
-          roleOfDeletedMember: targetOrganizationMember.role,
-          targetMember: targetOrganizationMember.user.id,
-        },
-      })
-
+      await Promise.all([
+        OrganizationMembersRepo.delete(tx, {
+          ...param,
+        }),
+        AuditLogRepo.create(tx, {
+          organizationId: targetOrganizationMember.organizationId,
+          action: 'delete',
+          entityType: 'organization_member',
+          entityId: targetOrganizationMember.id,
+          metadata: {
+            deletedBy: user.userId,
+            roleOfDeletedMember: targetOrganizationMember.role,
+            targetMember: targetOrganizationMember.user.id,
+          },
+        }),
+      ])
       const notification = NotificationRepo.create(tx, {
         type: 'role',
         userId: targetOrganizationMember.user.id,

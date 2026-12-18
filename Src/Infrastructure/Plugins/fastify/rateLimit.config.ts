@@ -1,7 +1,7 @@
 import rateLimit from '@fastify/rate-limit'
 import { FastifyInstance } from 'fastify'
 
-export const rateLimitPlugin = async (app: FastifyInstance) => {
+export const rateLimitConfig = async (app: FastifyInstance) => {
   app.register(rateLimit, {
     global: true,
     max: 100,

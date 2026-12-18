@@ -9,4 +9,4 @@ const jwtPlugin = async (app: FastifyInstance) => {
   app.decorate('jwtUtils', jwtUtils(app))
 }
 
-export const JWTPlugin = fp(jwtPlugin)
+export const JWTConfig = fp(jwtPlugin)

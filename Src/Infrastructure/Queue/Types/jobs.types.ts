@@ -22,6 +22,9 @@ export type EmailJobData = {
     role: string
     expiresIn?: number
   }
+  'deleted-organization-job': {
+    name: string
+  }
 }
 export type InviteExpiryJobData = {
   'expire-invite-job': {

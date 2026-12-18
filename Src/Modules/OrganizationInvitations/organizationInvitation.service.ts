@@ -39,7 +39,7 @@ export const organizationInvitationService = {
         'INVITATION_ALREADY_EXISTS',
       )
     }
-    if (invitations[0]?.status == 'accepted') {
+    if (invitations.length == 1 && invitations[0]?.status == 'accepted') {
       throw new CustomError(
         409,
         'Invitation already accepted',
@@ -92,7 +92,6 @@ export const organizationInvitationService = {
       }
       return createdInvitation
     })
-
     const organization = await OrganizationRepo.getById({
       organizationId: invitation.organizationId,
     })
@@ -218,17 +217,18 @@ export const organizationInvitationService = {
         'INVALID_INVITATION_token',
       )
     }
-    if (invitation.status == 'accepted') {
+    if (
+      invitation.status == 'accepted' ||
+      invitation.status == 'expired' ||
+      invitation.status == 'revoked'
+    ) {
       throw new CustomError(
         409,
-        'Invitation already accepted',
-        'INVITATION_ALREADY_ACCEPTED',
+        `Invitation ${invitation.status}`,
+        `INVITATION_${invitation.status.toUpperCase()}`,
       )
     }
-    if (invitation.status == 'revoked') {
-      throw new CustomError(400, 'Invitation revoked', 'INVITATION_REVOKED')
-    }
-    if (invitation.status == 'expired') {
+    if (invitation.expiresAt && invitation.expiresAt < new Date()) {
       await db.transaction(async (tx) => {
         await OrganizationInvitationRepo.update(tx, {
           id: invitation.id,

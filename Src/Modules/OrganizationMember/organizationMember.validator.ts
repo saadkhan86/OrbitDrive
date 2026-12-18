@@ -1,5 +1,5 @@
 import z from 'zod'
-import { organizationRoles } from '../../Types/organization'
+import { organizationRoles } from './organizationMember.types'
 export const organizationMemberValidator = {
   role: z.object({
     role: z.enum(organizationRoles, { message: 'Invalid role selected' }),

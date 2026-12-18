@@ -37,10 +37,6 @@ export const emailWorker = new Worker<EmailJobPayload, void, EmailJobName>(
           job.data as EmailJobData['user-welcome-job'],
         )
         break
-      default: {
-        const exhaustiveCheck: never = job.name
-        throw new Error(`Unknown email job: ${exhaustiveCheck}`)
-      }
     }
   },
   {

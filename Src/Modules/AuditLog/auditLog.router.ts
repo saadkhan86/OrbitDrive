@@ -9,6 +9,24 @@ export const auditLogRouter = async (app: FastifyInstance) => {
   })
   app.addHook('preHandler', authenticate.user)
   app.addHook('preHandler', authorize.role(['admin', 'owner']))
-  app.get('/', auditLogController.query)
-  app.get('/:auditLogId', auditLogController.findById)
+
+  app.get(
+    '/',
+    {
+      schema: {
+        summary: 'List or search audit logs in an organization',
+      },
+    },
+    auditLogController.query,
+  )
+
+  app.get(
+    '/:auditLogId',
+    {
+      schema: {
+        summary: 'Get audit log details by ID',
+      },
+    },
+    auditLogController.findById,
+  )
 }

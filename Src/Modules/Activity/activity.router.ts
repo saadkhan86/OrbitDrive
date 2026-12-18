@@ -18,6 +18,7 @@ export const activityRouter = async (app: FastifyInstance) => {
       config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
       preHandler: [authenticate.user, authorize.role()],
       schema: {
+        summary: 'Create a new activity in an organization',
         params: activityValidator.organizationId,
         body: activityValidator.create,
       },
@@ -31,6 +32,7 @@ export const activityRouter = async (app: FastifyInstance) => {
     {
       preHandler: [authenticate.user, authorize.role()],
       schema: {
+        summary: 'List or search activities in an organization',
         params: activityValidator.organizationId,
         querystring: activityValidator.query,
       },
@@ -44,6 +46,7 @@ export const activityRouter = async (app: FastifyInstance) => {
     {
       preHandler: [authenticate.user, authorize.role()],
       schema: {
+        summary: 'Get activity details by ID',
         params: activityValidator.activityId,
       },
     },
@@ -56,6 +59,7 @@ export const activityRouter = async (app: FastifyInstance) => {
     {
       preHandler: [authenticate.user, authorize.role()],
       schema: {
+        summary: 'Get all activities for a specific client',
         params: activityValidator.clientId,
       },
     },
@@ -68,6 +72,7 @@ export const activityRouter = async (app: FastifyInstance) => {
     {
       preHandler: [authenticate.user, authorize.role()],
       schema: {
+        summary: 'Get all activities for a specific deal',
         params: activityValidator.dealId,
       },
     },
@@ -84,6 +89,7 @@ export const activityRouter = async (app: FastifyInstance) => {
         authorize.role(['admin', 'member', 'owner']),
       ],
       schema: {
+        summary: 'Update activity details',
         params: activityValidator.activityId,
         body: activityValidator.update,
       },
@@ -98,6 +104,7 @@ export const activityRouter = async (app: FastifyInstance) => {
       config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
       preHandler: [authenticate.user, authorize.role(['owner', 'admin'])],
       schema: {
+        summary: 'Delete an activity from an organization',
         params: activityValidator.activityId,
       },
     },

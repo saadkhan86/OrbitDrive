@@ -9,11 +9,13 @@ export const organizationInvitationRouter = (app: FastifyInstance) => {
     route.schema = { ...route.schema, tags: ['organization Invitation'] }
   })
   app.addHook('preHandler', authenticate.user)
+
   app.post(
     '/:organizationId',
     {
       config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
       schema: {
+        summary: 'Create and send an organization invitation',
         params: organizationInvitationValidator.organizationId,
         body: organizationInvitationValidator.create,
       },
@@ -21,10 +23,12 @@ export const organizationInvitationRouter = (app: FastifyInstance) => {
     },
     organizationInvitationController.create,
   )
+
   app.get(
     '/:organizationId',
     {
       schema: {
+        summary: 'List or search invitations for an organization',
         params: organizationInvitationValidator.organizationId,
         querystring: organizationInvitationValidator.query,
       },
@@ -32,21 +36,25 @@ export const organizationInvitationRouter = (app: FastifyInstance) => {
     },
     organizationInvitationController.query,
   )
+
   app.get(
     '/:organizationId/:invitationId',
     {
       schema: {
+        summary: 'Get organization invitation details by ID',
         params: organizationInvitationValidator.invitationId,
       },
       preHandler: [authorize.role(['admin', 'owner'])],
     },
     organizationInvitationController.getById,
   )
+
   app.patch(
     '/:organizationId/:invitationId',
     {
       config: { rateLimit: { max: 3, timeWindow: '1 minute' } },
       schema: {
+        summary: 'Update or resend an organization invitation',
         params: organizationInvitationValidator.invitationId,
         body: organizationInvitationValidator.update,
       },
@@ -54,11 +62,15 @@ export const organizationInvitationRouter = (app: FastifyInstance) => {
     },
     organizationInvitationController.update,
   )
+
   app.patch(
     '/accept/:token',
     {
       config: { rateLimit: { max: 3, timeWindow: '1 minute' } },
-      schema: { params: organizationInvitationValidator.accept },
+      schema: {
+        summary: 'Accept an organization invitation using token',
+        params: organizationInvitationValidator.accept,
+      },
     },
     organizationInvitationController.accept,
   )

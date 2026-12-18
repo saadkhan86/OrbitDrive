@@ -9,11 +9,22 @@ export const organizationMemberRouter = async (app: FastifyInstance) => {
     route.schema = { ...route.schema, tags: ['organization Member'] }
   })
   app.addHook('preHandler', authenticate.user)
-  app.get('/', organizationMemberController.getForCurrentUser)
+
+  app.get(
+    '/',
+    {
+      schema: {
+        summary: 'Get organization memberships for current user',
+      },
+    },
+    organizationMemberController.getForCurrentUser,
+  )
+
   app.get(
     '/:organizationId',
     {
       schema: {
+        summary: 'List or search members of an organization',
         params: organizationMemberValidator.organizationId,
         querystring: organizationMemberValidator.query,
       },
@@ -21,21 +32,25 @@ export const organizationMemberRouter = async (app: FastifyInstance) => {
     },
     organizationMemberController.query,
   )
+
   app.get(
     '/:organizationId/:organizationMemberId',
     {
       schema: {
+        summary: 'Get organization member details by ID',
         params: organizationMemberValidator.memberId,
       },
       preHandler: [authorize.role()],
     },
     organizationMemberController.getById,
   )
+
   app.patch(
     '/:organizationId/:organizationMemberId',
     {
       config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
       schema: {
+        summary: 'Update an organization member role',
         params: organizationMemberValidator.memberId,
         body: organizationMemberValidator.role,
       },
@@ -46,11 +61,13 @@ export const organizationMemberRouter = async (app: FastifyInstance) => {
     },
     organizationMemberController.update,
   )
+
   app.delete(
     '/:organizationId/:organizationMemberId',
     {
       config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
       schema: {
+        summary: 'Remove a member from an organization',
         params: organizationMemberValidator.memberId,
       },
       preHandler: [

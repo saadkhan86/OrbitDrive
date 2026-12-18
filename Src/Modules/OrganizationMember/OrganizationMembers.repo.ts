@@ -78,16 +78,18 @@ class OrganizationMembers {
   public async update(
     data: VOrganizationMember.role & VOrganizationMember.memberId,
   ) {
-    return await db
-      .update(organization_members)
-      .set({ role: data.role })
-      .where(
-        and(
-          eq(organization_members.organizationId, data.organizationId),
-          eq(organization_members.id, data.organizationMemberId),
-        ),
-      )
-      .returning()
+    return (
+      await db
+        .update(organization_members)
+        .set({ role: data.role })
+        .where(
+          and(
+            eq(organization_members.organizationId, data.organizationId),
+            eq(organization_members.id, data.organizationMemberId),
+          ),
+        )
+        .returning()
+    )[0]
   }
   public async delete(tx: NodePgDatabase, data: VOrganizationMember.memberId) {
     return (

@@ -9,11 +9,13 @@ export const dealRouter = async (app: FastifyInstance) => {
     route.schema = { ...route.schema, tags: ['deals'] }
   })
   app.addHook('preHandler', authenticate.user)
+
   app.post(
     '/',
     {
       config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
       schema: {
+        summary: 'Create a new deal in an organization',
         params: dealValidator.organizationId,
         body: dealValidator.create,
       },
@@ -26,6 +28,7 @@ export const dealRouter = async (app: FastifyInstance) => {
     '/',
     {
       schema: {
+        summary: 'List or search deals in an organization',
         params: dealValidator.organizationId,
         querystring: dealValidator.query,
       },
@@ -38,6 +41,7 @@ export const dealRouter = async (app: FastifyInstance) => {
     '/:dealId',
     {
       schema: {
+        summary: 'Get deal details by ID',
         params: dealValidator.dealId,
       },
       preHandler: authorize.role(['admin', 'member', 'owner']),
@@ -50,6 +54,7 @@ export const dealRouter = async (app: FastifyInstance) => {
     {
       config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
       schema: {
+        summary: 'Update deal details',
         params: dealValidator.dealId,
         body: dealValidator.update,
       },
@@ -63,6 +68,7 @@ export const dealRouter = async (app: FastifyInstance) => {
     {
       config: { rateLimit: { max: 30, timeWindow: '1 minute' } },
       schema: {
+        summary: 'Delete a deal from an organization',
         params: dealValidator.dealId,
       },
       preHandler: authorize.role(['admin', 'owner']),

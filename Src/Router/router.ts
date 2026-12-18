@@ -15,9 +15,18 @@ import { auditLogRouter } from '../Modules/AuditLog/auditLog.router'
 import { notificationRouter } from '../Modules/Notification/notification.router'
 
 export const router = async (app: FastifyInstance) => {
-  app.get('/ping', async function (request, reply) {
-    return { message: 'pong' }
-  })
+  app.get(
+    '/ping',
+    {
+      schema: {
+        tags: ['Health'],
+        summary: 'Check if the API server is running',
+      },
+    },
+    async function (request, reply) {
+      return { message: 'pong' }
+    },
+  )
   app.register(authRouter, { prefix: '/auth' })
   app.register(verificationRouter, { prefix: '/verification' })
   app.register(userRouter, { prefix: '/users' })
