@@ -29,6 +29,7 @@ export type DashboardOverview = {
       total: number
     }[]
   }
+  recentDeals: Awaited<ReturnType<typeof DashboardRepo.recentDeals>>
   recentActivities: Awaited<ReturnType<typeof DashboardRepo.recentActivities>>
   upcomingTasks: Awaited<ReturnType<typeof DashboardRepo.upcommingTasks>>
 }

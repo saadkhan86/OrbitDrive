@@ -18,6 +18,7 @@ export const dashboardService = {
       activitiesStats,
       recentActivities,
       upcommingTasks,
+      recentDeals,
     ] = await Promise.all([
       DashboardRepo.dealsStats(param),
       DashboardRepo.clientsStats(param),
@@ -27,6 +28,7 @@ export const dashboardService = {
       DashboardRepo.activitiesStats(param),
       DashboardRepo.recentActivities(param),
       DashboardRepo.upcommingTasks(param),
+      DashboardRepo.recentDeals(param),
     ])
     const overview: DashboardOverview = {
       stats: {
@@ -68,6 +70,7 @@ export const dashboardService = {
           { type: 'note', total: activitiesStats?.notes ?? 0 },
         ],
       },
+      recentDeals: recentDeals,
       recentActivities: recentActivities,
       upcomingTasks: upcommingTasks,
     }
