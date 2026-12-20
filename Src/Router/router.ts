@@ -14,6 +14,7 @@ import { messageRouter } from '../Modules/Message/message.router'
 import { auditLogRouter } from '../Modules/AuditLog/auditLog.router'
 import { notificationRouter } from '../Modules/Notification/notification.router'
 import { searchRouter } from '../Modules/Search/search.router'
+import { dashboardRouter } from '../Modules/Dashboard/dashboard.router'
 
 export const router = async (app: FastifyInstance) => {
   app.get(
@@ -32,6 +33,7 @@ export const router = async (app: FastifyInstance) => {
   app.register(verificationRouter, { prefix: '/verification' })
   app.register(userRouter, { prefix: '/users' })
   app.register(organizationRouter, { prefix: '/organizations' })
+  app.register(dashboardRouter, { prefix: '/:organizationId/dashboard' })
   app.register(organizationMemberRouter, {
     prefix: '/organization-members',
   })

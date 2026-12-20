@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, or, SQL } from 'drizzle-orm'
+import { and, count, desc, eq, ilike, or, sql, SQL } from 'drizzle-orm'
 
 import { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import { VClient } from './client.validator'
@@ -37,7 +37,7 @@ class ClientRepo {
         or(
           ilike(clients.name, searchPattern),
           ilike(clients.email, searchPattern),
-          ilike(clients.phone, searchPattern),
+          ilike(sql`${clients.phone}::text`, searchPattern),
           ilike(clients.company, searchPattern),
         ) as SQL,
       )

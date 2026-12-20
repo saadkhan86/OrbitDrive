@@ -8,8 +8,8 @@ export const searchRouter = async (app: FastifyInstance) => {
   app.addHook('onRoute', (route) => {
     route.schema = { ...route.schema, tags: ['Search'] }
   })
-  // app.addHook('preHandler', authenticate.user)
-  // app.addHook('preHandler', authorizationHook.role())
+  app.addHook('preHandler', authenticate.user)
+  app.addHook('preHandler', authorizationHook.role())
   app.get(
     '/',
     {

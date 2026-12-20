@@ -1,4 +1,4 @@
-import { eq, and, ilike, or, count, desc, SQL } from 'drizzle-orm'
+import { eq, and, ilike, or, count, desc, SQL, sql } from 'drizzle-orm'
 import { NodePgDatabase } from 'drizzle-orm/node-postgres'
 import { VDeal } from './deal.validator'
 import clientRefColumns from '../Client/client.refrence'
@@ -55,8 +55,8 @@ class DealRepo {
       _query.push(
         or(
           ilike(deals.title, searchPattern),
-          ilike(deals.value, searchPattern),
-          ilike(deals.currency, searchPattern),
+          ilike(sql`${deals.value}::text`, searchPattern),
+          ilike(sql`${deals.currency}::text`, searchPattern),
         ) as SQL,
       )
     }
