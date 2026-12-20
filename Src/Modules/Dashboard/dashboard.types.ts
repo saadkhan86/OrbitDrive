@@ -1,13 +1,34 @@
 import DashboardRepo from './Dashboard.repo'
 
 export type DashboardOverview = {
-  dealsStats: Awaited<ReturnType<typeof DashboardRepo.dealsStats>>
-  clientsStats: Awaited<ReturnType<typeof DashboardRepo.clientsStats>>
-  memebersStats: Awaited<ReturnType<typeof DashboardRepo.memebersStats>>
-  tasksStatsByPriority: Awaited<
-    ReturnType<typeof DashboardRepo.tasksStatsByPriority>
-  >
-  tasksStatsByStatus: Awaited<
-    ReturnType<typeof DashboardRepo.tasksStatsByStatus>
-  >
+  stats: {
+    deals: Awaited<ReturnType<typeof DashboardRepo.dealsStats>>
+    clients: Awaited<ReturnType<typeof DashboardRepo.clientsStats>>
+    members: Awaited<ReturnType<typeof DashboardRepo.membersStats>>
+    tasksByPriority: Awaited<
+      ReturnType<typeof DashboardRepo.tasksStatsByPriority>
+    >
+    tasksByStatus: Awaited<ReturnType<typeof DashboardRepo.tasksStatsByStatus>>
+    activities: Awaited<ReturnType<typeof DashboardRepo.activitiesStats>>
+  }
+  charts: {
+    dealsByStage: {
+      stage: 'lead' | 'qualified' | 'proposal' | 'negotiation' | 'won' | 'lost'
+      total: number
+    }[]
+    tasksByPriority: {
+      priority: 'low' | 'medium' | 'high' | 'urgent'
+      total: number
+    }[]
+    tasksByStatus: {
+      status: 'todo' | 'in_progress' | 'completed' | 'cancelled'
+      total: number
+    }[]
+    activitiesByType: {
+      type: 'call' | 'email' | 'meeting' | 'note'
+      total: number
+    }[]
+  }
+  recentActivities: Awaited<ReturnType<typeof DashboardRepo.recentActivities>>
+  upcomingTasks: Awaited<ReturnType<typeof DashboardRepo.upcommingTasks>>
 }
