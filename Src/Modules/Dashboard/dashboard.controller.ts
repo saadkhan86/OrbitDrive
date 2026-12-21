@@ -13,4 +13,15 @@ export const dashboardController = {
       data: { result: overview },
     })
   },
+  revenue: async (request: FastifyRequest, reply: FastifyReply) => {
+    const revenue = await dashboardService.revenue(
+      request.params as VDashboard.organizationId,
+      request.query as VDashboard.revenueQuery,
+    )
+    reply.status(200).send({
+      success: true,
+      message: 'Dashboard revenue retrieved successfully',
+      data: { result: revenue },
+    })
+  },
 }

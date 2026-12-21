@@ -10,10 +10,21 @@ export const dashboardRouter = async (app: FastifyInstance) => {
     '/overview',
     {
       schema: {
-        summary: 'Dashboard Stats',
-        params: dashboardValidator.overview,
+        summary: 'Dashboard Overview',
+        params: dashboardValidator.organizationId,
       },
     },
     dashboardController.overview,
+  )
+  app.get(
+    '/revenue',
+    {
+      schema: {
+        summary: 'Dashboard Revenue',
+        params: dashboardValidator.organizationId,
+        querystring: dashboardValidator.revenueQuery,
+      },
+    },
+    dashboardController.revenue,
   )
 }

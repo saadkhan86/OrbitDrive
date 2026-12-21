@@ -19,7 +19,7 @@ export const dealRouter = async (app: FastifyInstance) => {
         params: dealValidator.organizationId,
         body: dealValidator.create,
       },
-      preHandler: authorize.role(['admin', 'member', 'owner']),
+      preHandler: authorize.role(['admin', 'owner']),
     },
     dealController.create,
   )
@@ -44,7 +44,7 @@ export const dealRouter = async (app: FastifyInstance) => {
         summary: 'Get deal details by ID',
         params: dealValidator.dealId,
       },
-      preHandler: authorize.role(['admin', 'member', 'owner']),
+      preHandler: authorize.role(),
     },
     dealController.findById,
   )
@@ -58,7 +58,7 @@ export const dealRouter = async (app: FastifyInstance) => {
         params: dealValidator.dealId,
         body: dealValidator.update,
       },
-      preHandler: authorize.role(['admin', 'member', 'owner']),
+      preHandler: authorize.updateDeal(),
     },
     dealController.update,
   )

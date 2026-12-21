@@ -2,6 +2,7 @@ import z from 'zod'
 
 export const dealValidator = {
   create: z.object({
+    assignedTo: z.uuid({ message: 'invalid type of assignedTo' }).optional(),
     clientId: z.uuid({ message: 'invalid type of  clientId' }),
     title: z
       .string({ message: 'title must be of type string' })
@@ -25,6 +26,7 @@ export const dealValidator = {
 
   update: z
     .object({
+      assignedTo: z.uuid({ message: 'invalid type of assignedTo' }).optional(),
       title: z
         .string()
         .min(5, { message: 'title must between 5-150 characters' })

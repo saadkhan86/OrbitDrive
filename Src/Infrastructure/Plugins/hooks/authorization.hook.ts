@@ -6,6 +6,8 @@ import { CustomError } from '../../../ErrorHandler/CustomError'
 import { VOrganizationInvitation } from '../../../Modules/OrganizationInvitations/organizationInvitation.validator'
 import OrganizationInvitationRepo from '../../../Modules/OrganizationInvitations/OrganizationInvitation.repo'
 import OrganizationRepo from '../../../Modules/Organization/Organization.repo'
+import DealRepo from '../../../Modules/Deal/Deal.repo'
+import { VDeal } from '../../../Modules/Deal/deal.validator'
 
 export const authorize = {
   role: (
@@ -17,7 +19,6 @@ export const authorize = {
         organizationId: params.organizationId,
         userId: request.user.userId,
       })
-      console.log(member)
       if (!member) throw new CustomError(403)
       if (!allowedRoles.includes(member.role)) throw new CustomError(403)
     }
@@ -62,6 +63,32 @@ export const authorize = {
       if (request.user.userId != organization.owner.id) {
         throw new CustomError(403)
       }
+    }
+  },
+  updateDeal: () => {
+    return async (request: FastifyRequest) => {
+      const params = request.params as VDeal.dealId
+      const body = request.body as VDeal.update
+      const organizationMember = await OrganizationMembersRepo.getByUserId({
+        userId: request.user.userId,
+        organizationId: params.organizationId,
+      })
+      if (!organizationMember) throw new CustomError(404)
+
+      if (organizationMember.role == 'viewer') throw new CustomError(403)
+
+      if (
+        organizationMember.role == 'admin' ||
+        organizationMember.role == 'owner'
+      ) {
+        return
+      }
+      const deal = await DealRepo.findById({ ...params })
+      if (!deal) throw new CustomError(404)
+      if (request.user.userId != deal.assignedTo?.id) throw new CustomError(403)
+
+      if (body.assignedTo || body.value || body.currency)
+        throw new CustomError(403)
     }
   },
 }

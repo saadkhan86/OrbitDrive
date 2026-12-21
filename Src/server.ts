@@ -12,11 +12,15 @@ import {
 import { responseTimeHook } from './Infrastructure/Plugins/hooks/responseTime.hook'
 import { checkDatabaseConnection } from './Infrastructure/Database/config/database.config'
 import { SocketServer } from './Infrastructure/Socket/server.socket'
+import { emailWorker } from './Infrastructure/Queue/Workers/email.worker'
+import { inviteWorker } from './Infrastructure/Queue/Workers/invite.worker'
 export const startServer = async (app: FastifyInstance) => {
-  await checkDatabaseConnection()
-  await import('./Infrastructure/Queue/Workers/email.worker')
-  await import('./Infrastructure/Queue/Workers/invite.worker')
   try {
+    await checkDatabaseConnection()
+    await Promise.all([
+      inviteWorker.waitUntilReady(),
+      emailWorker.waitUntilReady(),
+    ])
     await app.register(rateLimitPlugin)
     await app.register(swaggerPlugin)
     await app.register(corsPlugin)

@@ -5,9 +5,9 @@ import {
   desc,
   eq,
   gte,
-  lte,
-  ne,
+  lt,
   notInArray,
+  SQL,
   sql,
 } from 'drizzle-orm'
 import { db } from '../../Infrastructure/Database/config/database.config'
@@ -26,64 +26,48 @@ import activityRefColumns from '../Activity/activity.refrence'
 
 class DashboardRepo {
   public async membersStats(data: VDashboard.organizationId) {
-    //   'owner',
-    // 'admin',
-    // 'member',
-    // 'viewer',
     return (
       await db
         .select({
           total: count(),
-          owner: sql<number>`Count(*) FILTER (WHERE ${organization_members.role} = 'owner')::int`,
-          admins: sql<number>`Count(*) FILTER (WHERE ${organization_members.role} = 'admin')::int`,
-          members: sql<number>`Count(*) FILTER (WHERE ${organization_members.role} = 'member')::int`,
-          viewers: sql<number>`Count(*) FILTER (WHERE ${organization_members.role} = 'viewer')::int`,
+          owner: sql<number>`COUNT(*) FILTER (WHERE ${organization_members.role} = 'owner')::int`,
+          admins: sql<number>`COUNT(*) FILTER (WHERE ${organization_members.role} = 'admin')::int`,
+          members: sql<number>`COUNT(*) FILTER (WHERE ${organization_members.role} = 'member')::int`,
+          viewers: sql<number>`COUNT(*) FILTER (WHERE ${organization_members.role} = 'viewer')::int`,
         })
         .from(organization_members)
         .where(eq(organization_members.organizationId, data.organizationId))
     )[0]
   }
   public async clientsStats(data: VDashboard.organizationId) {
-    //     'active',
-    //   'inactive',
-    //   'prospect',
-    //   'customer',
-    //   'lead',
-    //   'vip',
+ 
     return (
       await db
         .select({
-          total: sql<number>`Count(*)::int`,
-          active: sql<number>`Count(*) FILTER (WHERE ${clients.status} = 'active')::int`,
-          inactive: sql<number>`Count(*) FILTER (WHERE ${clients.status} = 'inactive')::int`,
-          prospect: sql<number>`Count(*) FILTER (WHERE ${clients.status} = 'prospect')::int`,
-          customer: sql<number>`Count(*) FILTER (WHERE ${clients.status} = 'customer')::int`,
-          lead: sql<number>`Count(*) FILTER (WHERE ${clients.status} = 'lead')::int`,
-          vip: sql<number>`Count(*) FILTER (WHERE ${clients.status} = 'vip')::int`,
+          total: sql<number>`COUNT(*)::int`,
+          active: sql<number>`COUNT(*) FILTER (WHERE ${clients.status} = 'active')::int`,
+          inactive: sql<number>`COUNT(*) FILTER (WHERE ${clients.status} = 'inactive')::int`,
+          prospect: sql<number>`COUNT(*) FILTER (WHERE ${clients.status} = 'prospect')::int`,
+          customer: sql<number>`COUNT(*) FILTER (WHERE ${clients.status} = 'customer')::int`,
+          lead: sql<number>`COUNT(*) FILTER (WHERE ${clients.status} = 'lead')::int`,          vip: sql<number>`COUNT(*) FILTER (WHERE ${clients.status} = 'vip')::int`,
         })
         .from(clients)
         .where(eq(clients.organizationId, data.organizationId))
     )[0]
   }
   public async dealsStats(data: VDashboard.organizationId) {
-    //     'lead',
-    //   'qualified',
-    //   'proposal',
-    //   'negotiation',
-    //   'won',
-    //   'lost',
     return (
       await db
         .select({
-          total: sql<number>`Count(*)::int`,
-          open: sql<number>`Count(*) FILTER (WHERE ${deals.stage} NOT IN ('won','lost'))::int`,
-          lead: sql<number>`Count(*) FILTER (WHERE ${deals.stage} = 'lead')::int`,
-          qualified: sql<number>`Count(*) FILTER (WHERE ${deals.stage} = 'qualified')::int`,
-          proposal: sql<number>`Count(*) FILTER (WHERE ${deals.stage} = 'proposal')::int`,
-          negotiation: sql<number>`Count(*) FILTER (WHERE ${deals.stage} = 'negotiation')::int`,
-          won: sql<number>`Count(*) FILTER (WHERE ${deals.stage} = 'won')::int`,
-          lost: sql<number>`Count(*) FILTER (WHERE ${deals.stage} = 'lost')::int`,
-          pipelineValue: sql<number>`SUM(${deals.value}) FILTER (WHERE ${deals.stage} NOT IN ('won','lost'))::int`,
+          total: sql<number>`COUNT(*)::int`,
+          open: sql<number>`COUNT(*) FILTER (WHERE ${deals.stage} NOT IN ('won', 'lost'))::int`,
+          lead: sql<number>`COUNT(*) FILTER (WHERE ${deals.stage} = 'lead')::int`,
+          qualified: sql<number>`COUNT(*) FILTER (WHERE ${deals.stage} = 'qualified')::int`,
+          proposal: sql<number>`COUNT(*) FILTER (WHERE ${deals.stage} = 'proposal')::int`,
+          negotiation: sql<number>`COUNT(*) FILTER (WHERE ${deals.stage} = 'negotiation')::int`,
+          won: sql<number>`COUNT(*) FILTER (WHERE ${deals.stage} = 'won')::int`,
+          lost: sql<number>`COUNT(*) FILTER (WHERE ${deals.stage} = 'lost')::int`,
+          pipelineValue: sql<number>`SUM(${deals.value}) FILTER (WHERE ${deals.stage} NOT IN ('won', 'lost'))::int`,
         })
         .from(deals)
         .where(eq(deals.organizationId, data.organizationId))
@@ -93,11 +77,11 @@ class DashboardRepo {
     return (
       await db
         .select({
-          total: sql<number>`Count(*)::int`,
-          calls: sql<number>`Count(*) FILTER (WHERE ${activities.type}='call')::int`,
-          emails: sql<number>`Count(*) FILTER (WHERE ${activities.type}='email')::int`,
-          meetings: sql<number>`Count(*) FILTER (WHERE ${activities.type}='meeting')::int`,
-          notes: sql<number>`Count(*) FILTER (WHERE ${activities.type}='note')::int`,
+          total: sql<number>`COUNT(*)::int`,
+          calls: sql<number>`COUNT(*) FILTER (WHERE ${activities.type} = 'call')::int`,
+          emails: sql<number>`COUNT(*) FILTER (WHERE ${activities.type} = 'email')::int`,
+          meetings: sql<number>`COUNT(*) FILTER (WHERE ${activities.type} = 'meeting')::int`,
+          notes: sql<number>`COUNT(*) FILTER (WHERE ${activities.type} = 'note')::int`,
         })
         .from(activities)
         .where(eq(activities.organizationId, data.organizationId))
@@ -107,13 +91,13 @@ class DashboardRepo {
     return (
       await db
         .select({
-          total: sql<number>`Count(*)::int`,
-          todo: sql<number>`Count(*) FILTER (WHERE ${tasks.status} = 'todo')::int`,
-          inProgress: sql<number>`Count(*) FILTER (WHERE ${tasks.status} = 'in_progress')::int`,
-          completed: sql<number>`Count(*) FILTER (WHERE ${tasks.status} = 'completed')::int`,
-          cancelled: sql<number>`Count(*) FILTER (WHERE ${tasks.status} = 'cancelled')::int`,
-          overdue: sql<number>`Count(*) FILTER (WHERE ${tasks.dueDate} < NOW() AND ${tasks.status} NOT IN ('completed','cancelled'))::int`,
-          upcoming: sql<number>`Count(*) FILTER (WHERE ${tasks.dueDate} > NOW() AND ${tasks.status} NOT IN ('completed','cancelled'))::int`,
+          total: sql<number>`COUNT(*)::int`,
+          todo: sql<number>`COUNT(*) FILTER (WHERE ${tasks.status} = 'todo')::int`,
+          inProgress: sql<number>`COUNT(*) FILTER (WHERE ${tasks.status} = 'in_progress')::int`,
+          completed: sql<number>`COUNT(*) FILTER (WHERE ${tasks.status} = 'completed')::int`,
+          cancelled: sql<number>`COUNT(*) FILTER (WHERE ${tasks.status} = 'cancelled')::int`,
+          overdue: sql<number>`COUNT(*) FILTER (WHERE ${tasks.dueDate} < NOW() AND ${tasks.status} NOT IN ('completed', 'cancelled'))::int`,
+          upcoming: sql<number>`COUNT(*) FILTER (WHERE ${tasks.dueDate} > NOW() AND ${tasks.status} NOT IN ('completed', 'cancelled'))::int`,
         })
         .from(tasks)
         .where(eq(tasks.organizationId, data.organizationId))
@@ -124,10 +108,10 @@ class DashboardRepo {
       await db
         .select({
           total: count(),
-          low: sql<number>`Count(*) FILTER (WHERE ${tasks.priority} = 'low')::int`,
-          medium: sql<number>`Count(*) FILTER (WHERE ${tasks.priority} = 'medium')::int`,
-          high: sql<number>`Count(*) FILTER (WHERE ${tasks.priority} = 'high')::int`,
-          urgent: sql<number>`Count(*) FILTER (WHERE ${tasks.priority} = 'urgent')::int`,
+          low: sql<number>`COUNT(*) FILTER (WHERE ${tasks.priority} = 'low')::int`,
+          medium: sql<number>`COUNT(*) FILTER (WHERE ${tasks.priority} = 'medium')::int`,
+          high: sql<number>`COUNT(*) FILTER (WHERE ${tasks.priority} = 'high')::int`,
+          urgent: sql<number>`COUNT(*) FILTER (WHERE ${tasks.priority} = 'urgent')::int`,
         })
         .from(tasks)
         .where(eq(tasks.organizationId, data.organizationId))
@@ -183,5 +167,35 @@ class DashboardRepo {
       .orderBy(asc(tasks.dueDate))
       .limit(5)
   }
+  public async revenueChart(
+    data: VDashboard.organizationId & VDashboard.revenueQuery,
+  ) {
+    const conditions: SQL[] = [eq(deals.organizationId, data.organizationId)]
+    const period = sql<string>`DATE_TRUNC(${sql.raw(`'${data.groupBy}'`)}, ${deals.expectedCloseDate})`
+    if (data.from) {
+      conditions.push(gte(deals.expectedCloseDate, data.from))
+    }
+    if (data.to) {
+      const endDate = new Date(data.to)
+      endDate.setDate(endDate.getDate() + 1)
+      conditions.push(lt(deals.expectedCloseDate, endDate))
+    }
+    if (data.stage !== 'all') {
+      conditions.push(eq(deals.stage, data.stage))
+    }
+    return await db
+      .select({
+        period: sql<Date>`TO_CHAR(${period}, 'YYYY-MM-DD')`,
+        wonValue: sql<number>`COALESCE(SUM(${deals.value}) FILTER (WHERE ${deals.stage} = 'won'), 0)::float8`,
+        lostValue: sql<number>`COALESCE(SUM(${deals.value}) FILTER (WHERE ${deals.stage} = 'lost'), 0)::float8`,
+        wonDeals: sql<number>`COUNT(*) FILTER (WHERE ${deals.stage} = 'won')::int`,
+        lostDeals: sql<number>`COUNT(*) FILTER (WHERE ${deals.stage} = 'lost')::int`,
+      })
+      .from(deals)
+      .where(and(...conditions))
+      .groupBy(period)
+      .orderBy(period)
+  }
 }
+
 export default new DashboardRepo()

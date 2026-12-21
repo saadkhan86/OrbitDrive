@@ -12,16 +12,6 @@ export const dealService = {
     param: VDeal.organizationId,
     body: VDeal.create,
   ) => {
-    const client = await ClientRepo.getById({
-      organizationId: param.organizationId,
-      clientId: body.clientId,
-    })
-    if (!client) {
-      throw new CustomError(404)
-    }
-    if (client && client.organizationId != param.organizationId) {
-      throw new CustomError(400)
-    }
     const deal = await db.transaction(async (tx) => {
       const createdDeal = await DealRepo.create(tx, {
         ...body,
@@ -37,6 +27,7 @@ export const dealService = {
         entityType: 'deal',
         entityId: createdDeal.id,
         metadata: {
+          assignedTo: createdDeal.assignedTo,
           title: createdDeal.title,
           clientId: createdDeal.clientId,
           value: createdDeal.value,
@@ -73,11 +64,11 @@ export const dealService = {
     param: VDeal.dealId & VDeal.organizationId,
     body: VDeal.update,
   ) => {
-    const found = await DealRepo.findById({
+    const prev = await DealRepo.findById({
       dealId: param.dealId,
       organizationId: param.organizationId,
     })
-    if (!found) throw new CustomError(404)
+    if (!prev) throw new CustomError(404)
     const updatedDeal = await db.transaction(async (tx) => {
       const updated = await DealRepo.update(tx, {
         dealId: param.dealId,
@@ -92,15 +83,9 @@ export const dealService = {
         entityType: 'deal',
         entityId: updated.id,
         metadata: {
-          previous: {
-            title: found.title,
-            clientId: found.client.id,
-            value: found.value,
-          },
+          previous: {},
           updated: {
-            title: updated.title,
-            clientId: updated.clientId,
-            value: updated.value,
+            ...updated,
           },
         },
       })

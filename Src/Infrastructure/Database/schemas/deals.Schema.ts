@@ -1,6 +1,5 @@
 import {
   foreignKey,
-  index,
   numeric,
   pgEnum,
   pgTable,
@@ -10,8 +9,11 @@ import {
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core'
+
 import { organizations } from './organization.Schema'
 import { clients } from './clients.Schema'
+import { organization_members } from './organization_members.Schema'
+import { sql } from 'drizzle-orm'
 
 export const dealStageEnum = pgEnum('deal_stage', [
   'lead',
@@ -31,11 +33,8 @@ export const deals = pgTable(
       .references(() => organizations.id, {
         onDelete: 'cascade',
       }),
-    clientId: uuid('client_id')
-      .notNull()
-      .references(() => clients.id, {
-        onDelete: 'cascade',
-      }),
+    assignedTo: uuid('assigned_to').default(sql`null`),
+    clientId: uuid('client_id').notNull(),
     title: varchar('title', { length: 150 }).notNull(),
     value: numeric('value', {
       precision: 12,
@@ -64,6 +63,14 @@ export const deals = pgTable(
       columns: [table.clientId, table.organizationId],
       foreignColumns: [clients.id, clients.organizationId],
       name: 'deals_client_org_fk',
+    }).onDelete('restrict'),
+    foreignKey({
+      columns: [table.organizationId, table.assignedTo],
+      foreignColumns: [
+        organization_members.organizationId,
+        organization_members.userId,
+      ],
+      name: 'deals_assigned_usr_org_id_fk',
     }).onDelete('restrict'),
   ],
 )

@@ -6,6 +6,8 @@ import dealRefColumns from './deal.refrence'
 import { deals } from '../../Infrastructure/Database/schemas/deals.Schema'
 import { clients } from '../../Infrastructure/Database/schemas/clients.Schema'
 import { db } from '../../Infrastructure/Database/config/database.config'
+import userRefColumns from '../User/user.reference'
+import { users } from '../../Infrastructure/Database/schemas/users.Schema'
 
 class DealRepo {
   public async create(
@@ -18,6 +20,7 @@ class DealRepo {
         .values({
           organizationId: data.organizationId,
           clientId: data.clientId,
+          assignedTo: data.assignedTo,
           title: data.title,
           value: data.value.toString(),
           currency: data.currency,
@@ -33,9 +36,11 @@ class DealRepo {
       await db
         .select({
           ...dealRefColumns,
+          assignedTo: { ...userRefColumns },
           client: { ...clientRefColumns },
         })
         .from(deals)
+        .leftJoin(users, eq(deals.assignedTo, users.id))
         .innerJoin(clients, eq(clients.id, deals.clientId))
         .where(
           and(
