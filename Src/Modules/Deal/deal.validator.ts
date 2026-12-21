@@ -26,6 +26,7 @@ export const dealValidator = {
 
   update: z
     .object({
+      clientId: z.uuid({ message: 'invalid type of clientId' }).optional(),
       assignedTo: z.uuid({ message: 'invalid type of assignedTo' }).optional(),
       title: z
         .string()

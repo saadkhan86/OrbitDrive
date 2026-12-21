@@ -69,26 +69,35 @@ export const authorize = {
     return async (request: FastifyRequest) => {
       const params = request.params as VDeal.dealId
       const body = request.body as VDeal.update
+
       const organizationMember = await OrganizationMembersRepo.getByUserId({
         userId: request.user.userId,
         organizationId: params.organizationId,
       })
-      if (!organizationMember) throw new CustomError(404)
 
-      if (organizationMember.role == 'viewer') throw new CustomError(403)
-
-      if (
-        organizationMember.role == 'admin' ||
-        organizationMember.role == 'owner'
-      ) {
-        return
+      if (!organizationMember) {
+        throw new CustomError(404)
       }
-      const deal = await DealRepo.findById({ ...params })
-      if (!deal) throw new CustomError(404)
-      if (request.user.userId != deal.assignedTo?.id) throw new CustomError(403)
 
-      if (body.assignedTo || body.value || body.currency)
+      if (organizationMember.role === 'viewer') {
         throw new CustomError(403)
+      }
+
+      const deal = await DealRepo.findById({ ...params })
+
+      if (!deal) {
+        throw new CustomError(404)
+      }
+
+      const isAdmin =
+        organizationMember.role === 'admin' ||
+        organizationMember.role === 'owner'
+
+      const isAssignedMember = request.user.userId === deal.assignedTo?.id
+
+      if (!isAdmin && !isAssignedMember) {
+        throw new CustomError(403)
+      }
     }
   },
 }

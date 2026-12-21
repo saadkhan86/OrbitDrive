@@ -68,33 +68,49 @@ export const dealService = {
       dealId: param.dealId,
       organizationId: param.organizationId,
     })
+
     if (!prev) throw new CustomError(404)
+    const previous: Record<string, unknown> = {}
+    const updated: Record<string, unknown> = {}
+
+    for (const key of Object.keys(body) as (keyof VDeal.update)[]) {
+      const oldValue = prev[key as keyof typeof prev]
+      const newValue = body[key as keyof typeof body]
+
+      if (newValue === undefined || oldValue === newValue) continue
+
+      previous[key] = oldValue
+      updated[key] = newValue
+    }
+
     const updatedDeal = await db.transaction(async (tx) => {
       const updated = await DealRepo.update(tx, {
         dealId: param.dealId,
         organizationId: param.organizationId,
         ...body,
       })
+
       if (!updated) throw new CustomError(500)
-      await AuditLogRepo.create(tx, {
-        organizationId: updated.organizationId,
-        userId: user.userId,
-        action: 'update',
-        entityType: 'deal',
-        entityId: updated.id,
-        metadata: {
-          previous: {},
-          updated: {
-            ...updated,
+
+      if (Object.keys(updated).length > 0) {
+        await AuditLogRepo.create(tx, {
+          organizationId: updated.organizationId,
+          userId: user.userId,
+          action: 'update',
+          entityType: 'deal',
+          entityId: updated.id,
+          metadata: {
+            previous,
+            updated,
           },
-        },
-      })
+        })
+      }
+
       return updated
     })
 
     return updatedDeal
   },
-
   delete: async (
     user: VAuth.userId,
     param: VDeal.organizationId & VDeal.dealId,
