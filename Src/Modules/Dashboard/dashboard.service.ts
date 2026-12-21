@@ -106,15 +106,21 @@ export const dashboardService = {
       averageLostDealsValue,
       winRate,
     }
-    return { chart, stats }
+    return { chart, stats } as DashboardTypes['revenue']
   },
   revenueForecast: async (
     param: VDashboard.organizationId,
     query: VDashboard.revenueForecastQuery,
   ) => {
-    const stats: DashboardTypes['dealsForecastRevenue']['stats'] =
-      await DashboardRepo.dealsForecastStats({ ...param, ...query })
-    return { stats }
+    const filter = { ...param, ...query }
+    const forecast: DashboardTypes['dealsForecastRevenue'] = {
+      stats: await DashboardRepo.dealsForecastStats(filter),
+      chart: await DashboardRepo.dealsForecastChart(filter),
+      stageBreakDown: await DashboardRepo.dealsForecastByStage(filter),
+      upcomingDeals: await DashboardRepo.dealsUpcoming(filter),
+      overdueDeals: await DashboardRepo.dealsOverdue(filter),
+    }
+    return { ...forecast }
   },
   teamPerformance: async (request: FastifyRequest, reply: FastifyReply) => {},
 }

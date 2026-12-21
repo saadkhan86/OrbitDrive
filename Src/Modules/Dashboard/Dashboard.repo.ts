@@ -8,6 +8,7 @@ import {
   inArray,
   isNotNull,
   lt,
+  lte,
   notInArray,
   SQL,
   sql,
@@ -25,7 +26,8 @@ import dealRefColumns from '../Deal/deal.refrence'
 import { activities } from '../../Infrastructure/Database/schemas/activity.Schema'
 import { users } from '../../Infrastructure/Database/schemas/users.Schema'
 import activityRefColumns from '../Activity/activity.refrence'
-import { stageProbability } from './dashboard.types'
+import { openStages, stageProbability } from './dashboard.types'
+
 class DashboardRepo {
   public async membersStats(data: VDashboard.organizationId) {
     return (
@@ -204,7 +206,6 @@ class DashboardRepo {
   public async dealsForecastStats(
     data: VDashboard.revenueForecastQuery & VDashboard.organizationId,
   ) {
-    const openStages = ['lead', 'qualified', 'proposal', 'negotiation'] as const
     const weightedRevenue = sql<number>`COALESCE(SUM(
       ${deals.value} * 
       CASE ${deals.stage}
@@ -232,6 +233,92 @@ class DashboardRepo {
           ),
         )
     )[0]
+  }
+  public async dealsForecastChart(
+    data: VDashboard.revenueForecastQuery & VDashboard.organizationId,
+  ) {
+    const conditions: SQL[] = [
+      eq(deals.organizationId, data.organizationId),
+      inArray(deals.stage, openStages),
+      isNotNull(deals.expectedCloseDate),
+      gte(deals.expectedCloseDate, data.from),
+      lte(deals.expectedCloseDate, data.to),
+    ]
+    const period = sql<string>`DATE_TRUNC(${sql.raw(`'${data.groupBy}'`)},${deals.expectedCloseDate})::text`
+    const weightedRevenue = sql<number>`COALESCE(SUM(${deals.value} * 
+        CASE ${deals.stage}
+        WHEN 'lead' THEN ${stageProbability.lead}::int
+        WHEN 'qualified' THEN ${stageProbability.qualified}::int
+        WHEN 'proposal' THEN ${stageProbability.proposal}::int
+        WHEN 'negotiation' THEN ${stageProbability.negotiation}::int
+        ELSE 0
+      END
+    ),0)`
+    return await db
+      .select({
+        period,
+        expectedRevenue: sql<number>`COALESCE(SUM(${deals.value}),0)`,
+        weightedRevenue,
+        expectedDeals: count(),
+      })
+      .from(deals)
+      .where(and(...conditions))
+      .groupBy(period)
+      .orderBy(period)
+  }
+  public async dealsForecastByStage(
+    data: VDashboard.organizationId & VDashboard.revenueForecastQuery,
+  ) {
+    const conditions: SQL[] = [
+      eq(deals.organizationId, data.organizationId),
+      inArray(deals.stage, openStages),
+      isNotNull(deals.expectedCloseDate),
+      gte(deals.expectedCloseDate, data.from),
+      lte(deals.expectedCloseDate, data.to),
+    ]
+    return await db
+      .select({
+        stage: deals.stage,
+        deals: count(),
+        value: sql<number>`SUM(${deals.value})`,
+      })
+      .from(deals)
+      .where(and(...conditions))
+      .groupBy(deals.stage)
+      .orderBy(deals.stage)
+  }
+  public async dealsUpcoming(
+    data: VDashboard.organizationId & VDashboard.revenueForecastQuery,
+  ) {
+    const conditions: SQL[] = [
+      eq(deals.organizationId, data.organizationId),
+      inArray(deals.stage, openStages),
+      isNotNull(deals.expectedCloseDate),
+      gte(deals.expectedCloseDate, data.from),
+      lte(deals.expectedCloseDate, data.to),
+    ]
+    return await db
+      .select()
+      .from(deals)
+      .where(and(...conditions))
+      .orderBy(asc(deals.expectedCloseDate))
+      .limit(data.limit)
+  }
+  public async dealsOverdue(
+    data: VDashboard.organizationId & VDashboard.revenueForecastQuery,
+  ) {
+    const conditions: SQL[] = [
+      eq(deals.organizationId, data.organizationId),
+      inArray(deals.stage, openStages),
+      isNotNull(deals.expectedCloseDate),
+      lt(deals.expectedCloseDate, new Date()),
+    ]
+    return await db
+      .select()
+      .from(deals)
+      .where(and(...conditions))
+      .orderBy(desc(deals.expectedCloseDate))
+      .limit(data.limit)
   }
 }
 

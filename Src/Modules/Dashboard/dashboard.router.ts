@@ -38,4 +38,37 @@ export const dashboardRouter = async (app: FastifyInstance) => {
     },
     dashboardController.revenueForecast,
   )
+  /*
+  {
+  "success": true,
+  "message": "Revenue forecast retrieved successfully",
+  "data": {
+    "result": {
+      "stats": {
+        "expectedRevenue": 2500000,
+        "weightedRevenue": 1500000,
+        "upcomingDeals": 12,
+        "overdueDeals": 5
+      },
+      "chart": [
+        {
+          "period": "2027-01-01",
+          "expectedRevenue": 2500000,
+          "weightedRevenue": 1500000,
+          "expectedDeals": 12
+        }
+      ],
+      "stageBreakdown": [
+        {
+          "stage": "lead",
+          "deals": 20,
+          "value": 500000
+        }
+      ],
+      "upcomingDeals": [],
+      "overdueDeals": []
+    }
+  }
+}
+  */
 }

@@ -56,6 +56,12 @@ export type DashboardTypes = {
   }
   dealsForecastRevenue: {
     stats: Awaited<ReturnType<typeof DashboardRepo.dealsForecastStats>>
+    chart: Awaited<ReturnType<typeof DashboardRepo.dealsForecastChart>>
+    stageBreakDown: Awaited<
+      ReturnType<typeof DashboardRepo.dealsForecastByStage>
+    >
+    upcomingDeals: Awaited<ReturnType<typeof DashboardRepo.dealsUpcoming>>
+    overdueDeals: Awaited<ReturnType<typeof DashboardRepo.dealsOverdue>>
   }
 }
 
@@ -64,4 +70,10 @@ export const stageProbability = {
   qualified: 25,
   proposal: 50,
   negotiation: 75,
-}
+} as const
+export const openStages = [
+  'lead',
+  'qualified',
+  'proposal',
+  'negotiation',
+] as const

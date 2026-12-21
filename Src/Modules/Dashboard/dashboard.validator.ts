@@ -25,6 +25,10 @@ export const dashboardValidator = {
         return date
       }),
       groupBy: z.enum(['day', 'week', 'month', 'year']).default('month'),
+      limit: z.coerce
+        .number()
+        .nonnegative({ message: 'limit can not be nagative' })
+        .default(5),
     })
     .refine((data) => !data.from || !data.to || data.from <= data.to, {
       message: 'From date must be before or equal to To date',
