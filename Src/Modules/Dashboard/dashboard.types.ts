@@ -1,6 +1,6 @@
 import DashboardRepo from './Dashboard.repo'
 
-export type DashboardOverview = {
+export type DashboardTypes = {
   overView: {
     stats: {
       deals: Awaited<ReturnType<typeof DashboardRepo.dealsStats>>
@@ -54,4 +54,14 @@ export type DashboardOverview = {
     }
     chart: Awaited<ReturnType<typeof DashboardRepo.revenueChart>>
   }
+  dealsForecastRevenue: {
+    stats: Awaited<ReturnType<typeof DashboardRepo.dealsForecastStats>>
+  }
+}
+
+export const stageProbability = {
+  lead: 10,
+  qualified: 25,
+  proposal: 50,
+  negotiation: 75,
 }

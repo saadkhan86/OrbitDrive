@@ -5,6 +5,8 @@ import {
   desc,
   eq,
   gte,
+  inArray,
+  isNotNull,
   lt,
   notInArray,
   SQL,
@@ -23,7 +25,7 @@ import dealRefColumns from '../Deal/deal.refrence'
 import { activities } from '../../Infrastructure/Database/schemas/activity.Schema'
 import { users } from '../../Infrastructure/Database/schemas/users.Schema'
 import activityRefColumns from '../Activity/activity.refrence'
-
+import { stageProbability } from './dashboard.types'
 class DashboardRepo {
   public async membersStats(data: VDashboard.organizationId) {
     return (
@@ -40,7 +42,6 @@ class DashboardRepo {
     )[0]
   }
   public async clientsStats(data: VDashboard.organizationId) {
- 
     return (
       await db
         .select({
@@ -49,7 +50,8 @@ class DashboardRepo {
           inactive: sql<number>`COUNT(*) FILTER (WHERE ${clients.status} = 'inactive')::int`,
           prospect: sql<number>`COUNT(*) FILTER (WHERE ${clients.status} = 'prospect')::int`,
           customer: sql<number>`COUNT(*) FILTER (WHERE ${clients.status} = 'customer')::int`,
-          lead: sql<number>`COUNT(*) FILTER (WHERE ${clients.status} = 'lead')::int`,          vip: sql<number>`COUNT(*) FILTER (WHERE ${clients.status} = 'vip')::int`,
+          lead: sql<number>`COUNT(*) FILTER (WHERE ${clients.status} = 'lead')::int`,
+          vip: sql<number>`COUNT(*) FILTER (WHERE ${clients.status} = 'vip')::int`,
         })
         .from(clients)
         .where(eq(clients.organizationId, data.organizationId))
@@ -170,15 +172,18 @@ class DashboardRepo {
   public async revenueChart(
     data: VDashboard.organizationId & VDashboard.revenueQuery,
   ) {
-    const conditions: SQL[] = [eq(deals.organizationId, data.organizationId)]
-    const period = sql<string>`DATE_TRUNC(${sql.raw(`'${data.groupBy}'`)}, ${deals.expectedCloseDate})`
+    const conditions: SQL[] = [
+      eq(deals.organizationId, data.organizationId),
+      isNotNull(deals.actualCloseDate),
+    ]
+    const period = sql<string>`DATE_TRUNC(${sql.raw(`'${data.groupBy}'`)}, ${deals.actualCloseDate})`
     if (data.from) {
-      conditions.push(gte(deals.expectedCloseDate, data.from))
+      conditions.push(gte(deals.actualCloseDate, new Date(data.from)))
     }
     if (data.to) {
       const endDate = new Date(data.to)
       endDate.setDate(endDate.getDate() + 1)
-      conditions.push(lt(deals.expectedCloseDate, endDate))
+      conditions.push(lt(deals.actualCloseDate, endDate))
     }
     if (data.stage !== 'all') {
       conditions.push(eq(deals.stage, data.stage))
@@ -195,6 +200,38 @@ class DashboardRepo {
       .where(and(...conditions))
       .groupBy(period)
       .orderBy(period)
+  }
+  public async dealsForecastStats(
+    data: VDashboard.revenueForecastQuery & VDashboard.organizationId,
+  ) {
+    const openStages = ['lead', 'qualified', 'proposal', 'negotiation'] as const
+    const weightedRevenue = sql<number>`COALESCE(SUM(
+      ${deals.value} * 
+      CASE ${deals.stage}
+        WHEN 'lead' THEN ${stageProbability.lead}::int
+        WHEN 'qualified' THEN ${stageProbability.qualified}::int
+        WHEN 'proposal' THEN ${stageProbability.proposal}::int
+        WHEN 'negotiation' THEN ${stageProbability.negotiation}::int
+        ELSE 0
+      END
+    ),0)
+    `
+    return (
+      await db
+        .select({
+          expectedRevenue: sql<number>`COALESCE(SUM(${deals.value}),0)`,
+          weightedRevenue,
+          upcomingDeals: sql<number>`COUNT(*) FILTER (WHERE ${deals.expectedCloseDate} >= ${new Date(data.from)} AND ${deals.expectedCloseDate} <= ${new Date(data.to)})`,
+          overdueDeals: sql<number>`COUNT(*) FILTER(WHERE ${deals.expectedCloseDate} < ${new Date()})`,
+        })
+        .from(deals)
+        .where(
+          and(
+            eq(deals.organizationId, data.organizationId),
+            inArray(deals.stage, openStages),
+          ),
+        )
+    )[0]
   }
 }
 

@@ -1,5 +1,5 @@
 {
-  "id": "d83a89a3-a88f-4f59-b5df-03f2721f6ac1",
+  "id": "aed88603-db6d-441a-b8c4-cbe89161521f",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -618,6 +618,13 @@
           "primaryKey": false,
           "notNull": true
         },
+        "assigned_to": {
+          "name": "assigned_to",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "null"
+        },
         "client_id": {
           "name": "client_id",
           "type": "uuid",
@@ -651,17 +658,24 @@
           "notNull": true,
           "default": "'lead'"
         },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "expected_close_date": {
           "name": "expected_close_date",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },
-        "description": {
-          "name": "description",
-          "type": "text",
+        "actual_close_date": {
+          "name": "actual_close_date",
+          "type": "timestamp with time zone",
           "primaryKey": false,
-          "notNull": false
+          "notNull": false,
+          "default": "null"
         },
         "created_at": {
           "name": "created_at",
@@ -678,7 +692,95 @@
           "default": "now()"
         }
       },
-      "indexes": {},
+      "indexes": {
+        "deals_org_idx": {
+          "name": "deals_org_idx",
+          "columns": [
+            {
+              "expression": "organization_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "deals_org_assigned_idx": {
+          "name": "deals_org_assigned_idx",
+          "columns": [
+            {
+              "expression": "organization_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "assigned_to",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "deals_org_stage_idx": {
+          "name": "deals_org_stage_idx",
+          "columns": [
+            {
+              "expression": "organization_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "stage",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "deals_expected_close_date_idx": {
+          "name": "deals_expected_close_date_idx",
+          "columns": [
+            {
+              "expression": "expected_close_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "deals_actual_close_date_idx": {
+          "name": "deals_actual_close_date_idx",
+          "columns": [
+            {
+              "expression": "actual_close_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "deals_organization_id_organizations_id_fk": {
           "name": "deals_organization_id_organizations_id_fk",
@@ -686,19 +788,6 @@
           "tableTo": "organizations",
           "columnsFrom": [
             "organization_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "deals_client_id_clients_id_fk": {
-          "name": "deals_client_id_clients_id_fk",
-          "tableFrom": "deals",
-          "tableTo": "clients",
-          "columnsFrom": [
-            "client_id"
           ],
           "columnsTo": [
             "id"
@@ -717,6 +806,21 @@
           "columnsTo": [
             "id",
             "organization_id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "deals_assigned_usr_org_id_fk": {
+          "name": "deals_assigned_usr_org_id_fk",
+          "tableFrom": "deals",
+          "tableTo": "organization_members",
+          "columnsFrom": [
+            "organization_id",
+            "assigned_to"
+          ],
+          "columnsTo": [
+            "organization_id",
+            "user_id"
           ],
           "onDelete": "restrict",
           "onUpdate": "no action"
@@ -1308,13 +1412,15 @@
         },
         "priority": {
           "name": "priority",
-          "type": "varchar(50)",
+          "type": "task_priority",
+          "typeSchema": "public",
           "primaryKey": false,
           "notNull": true
         },
         "status": {
           "name": "status",
-          "type": "varchar(50)",
+          "type": "task_status",
+          "typeSchema": "public",
           "primaryKey": false,
           "notNull": true
         },

@@ -10,11 +10,15 @@ export async function seedSearchData() {
       v_member_id UUID;
       v_client_id UUID;
       v_deal_id UUID;
+      v_task_id UUID;
       v_activity_id UUID;
+
+      v_stage deal_stage;
 
       v_user_ids UUID[] := ARRAY[]::UUID[];
       v_client_ids UUID[] := ARRAY[]::UUID[];
       v_deal_ids UUID[] := ARRAY[]::UUID[];
+      v_task_ids UUID[] := ARRAY[]::UUID[];
       v_activity_ids UUID[] := ARRAY[]::UUID[];
 
       i INT;
@@ -87,8 +91,6 @@ export async function seedSearchData() {
       END LOOP;
 
       -- 4. Clean previous demo data
-      -- This organization should be dedicated to testing.
-
       DELETE FROM tasks
       WHERE organization_id = v_org_id;
 
@@ -104,8 +106,14 @@ export async function seedSearchData() {
       DELETE FROM clients
       WHERE organization_id = v_org_id;
 
-      -- 5. Generate 50 clients
-      FOR i IN 1..50 LOOP
+      -- Reset arrays
+      v_client_ids := ARRAY[]::UUID[];
+      v_deal_ids := ARRAY[]::UUID[];
+      v_task_ids := ARRAY[]::UUID[];
+      v_activity_ids := ARRAY[]::UUID[];
+
+      -- 5. Generate 200 clients
+      FOR i IN 1..200 LOOP
 
         INSERT INTO clients (
           organization_id,
@@ -146,35 +154,50 @@ export async function seedSearchData() {
 
       END LOOP;
 
-      -- 6. Generate 100 deals
-      FOR i IN 1..100 LOOP
+      -- 6. Generate 1000 deals
+      FOR i IN 1..1000 LOOP
+
+        v_stage := (ARRAY[
+          'lead',
+          'qualified',
+          'proposal',
+          'negotiation',
+          'won',
+          'lost'
+        ])[((i - 1) % 6) + 1]::deal_stage;
 
         INSERT INTO deals (
           organization_id,
+          assigned_to,
           client_id,
           title,
           value,
           currency,
           stage,
           expected_close_date,
+          actual_close_date,
           description,
           created_at
         )
         VALUES (
           v_org_id,
-          v_client_ids[((i - 1) % 50) + 1],
+          v_user_ids[((i - 1) % 5) + 1],
+          v_client_ids[((i - 1) % 200) + 1],
           'Business Deal ' || i,
-          i * 1500,
+          (i * 1500) + ((i % 10) * 250),
           'USD',
-          (ARRAY[
-            'lead',
-            'qualified',
-            'proposal',
-            'negotiation',
-            'won',
-            'lost'
-          ])[((i - 1) % 6) + 1]::deal_stage,
-          NOW() + ((i % 60) - 20) * INTERVAL '1 day',
+          v_stage,
+
+          -- Past, upcoming and future expected dates
+          NOW() + ((i % 180) - 60) * INTERVAL '1 day',
+
+          -- Actual close date only for won/lost deals
+          CASE
+            WHEN v_stage IN ('won', 'lost')
+            THEN NOW() - ((i % 180) + 1) * INTERVAL '1 day'
+            ELSE NULL
+          END,
+
           'Dummy deal for analytics testing',
           NOW() - (i * INTERVAL '1 day')
         )
@@ -184,8 +207,8 @@ export async function seedSearchData() {
 
       END LOOP;
 
-      -- 7. Generate 150 tasks
-      FOR i IN 1..150 LOOP
+      -- 7. Generate 2000 tasks
+      FOR i IN 1..2000 LOOP
 
         INSERT INTO tasks (
           organization_id,
@@ -201,9 +224,9 @@ export async function seedSearchData() {
         )
         VALUES (
           v_org_id,
-          v_client_ids[((i - 1) % 50) + 1],
+          v_client_ids[((i - 1) % 200) + 1],
           v_user_ids[((i - 1) % 5) + 1],
-          v_deal_ids[((i - 1) % 100) + 1],
+          v_deal_ids[((i - 1) % 1000) + 1],
           'Project Task ' || i,
           'Dummy task for dashboard testing',
           (ARRAY[
@@ -211,21 +234,24 @@ export async function seedSearchData() {
             'high',
             'medium',
             'low'
-          ])[((i - 1) % 4) + 1],
+          ])[((i - 1) % 4) + 1]::task_priority,
           (ARRAY[
             'todo',
             'in_progress',
             'completed',
             'cancelled'
-          ])[((i - 1) % 4) + 1],
-          NOW() + ((i % 30) - 15) * INTERVAL '1 day',
+          ])[((i - 1) % 4) + 1]::task_status,
+          NOW() + ((i % 60) - 30) * INTERVAL '1 day',
           NOW() - (i * INTERVAL '1 day')
-        );
+        )
+        RETURNING id INTO v_task_id;
+
+        v_task_ids := array_append(v_task_ids, v_task_id);
 
       END LOOP;
 
-      -- 8. Generate 100 activities
-      FOR i IN 1..100 LOOP
+      -- 8. Generate 2000 activities
+      FOR i IN 1..2000 LOOP
 
         INSERT INTO activities (
           organization_id,
@@ -239,8 +265,8 @@ export async function seedSearchData() {
         )
         VALUES (
           v_org_id,
-          v_client_ids[((i - 1) % 50) + 1],
-          v_deal_ids[((i - 1) % 100) + 1],
+          v_client_ids[((i - 1) % 200) + 1],
+          v_deal_ids[((i - 1) % 1000) + 1],
           v_user_ids[((i - 1) % 5) + 1],
           (ARRAY[
             'call',
@@ -258,8 +284,8 @@ export async function seedSearchData() {
 
       END LOOP;
 
-      -- 9. Generate 100 audit logs
-      FOR i IN 1..100 LOOP
+      -- 9. Generate 1000 audit logs
+      FOR i IN 1..1000 LOOP
 
         INSERT INTO audit_logs (
           organization_id,
@@ -275,10 +301,10 @@ export async function seedSearchData() {
           v_user_ids[((i - 1) % 5) + 1],
 
           (ARRAY[
+            'activity',
             'client',
             'deal',
             'task',
-            'activity',
             'organization_member'
           ])[((i - 1) % 5) + 1]::audit_log_entity_type,
 
@@ -291,11 +317,11 @@ export async function seedSearchData() {
           ])[((i - 1) % 5) + 1]::audit_log_action,
 
           CASE
-            WHEN i % 5 = 0 THEN v_activity_ids[((i - 1) % 100) + 1]
-            WHEN i % 5 = 1 THEN v_client_ids[((i - 1) % 50) + 1]
-            WHEN i % 5 = 2 THEN v_deal_ids[((i - 1) % 100) + 1]
-            WHEN i % 5 = 3 THEN v_user_ids[((i - 1) % 5) + 1]
-            ELSE v_deal_ids[((i - 1) % 100) + 1]
+            WHEN i % 5 = 1 THEN v_activity_ids[((i - 1) % 2000) + 1]
+            WHEN i % 5 = 2 THEN v_client_ids[((i - 1) % 200) + 1]
+            WHEN i % 5 = 3 THEN v_deal_ids[((i - 1) % 1000) + 1]
+            WHEN i % 5 = 4 THEN v_task_ids[((i - 1) % 2000) + 1]
+            ELSE v_user_ids[((i - 1) % 5) + 1]
           END,
 
           jsonb_build_object(

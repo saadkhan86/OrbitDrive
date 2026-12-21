@@ -1,13 +1,13 @@
 import { FastifyReply, FastifyRequest } from 'fastify'
 import { redisCache } from '../../Infrastructure/Redis/Caching/redis.caching'
 import DashboardRepo from './Dashboard.repo'
-import { DashboardOverview } from './dashboard.types'
+import { DashboardTypes } from './dashboard.types'
 import { VDashboard } from './dashboard.validator'
 export const dashboardService = {
   overview: async (param: VDashboard.organizationId) => {
     const cacheKey = `dashboard:overview:${param.organizationId}`
     const cachedData =
-      await redisCache.get<DashboardOverview['overView']>(cacheKey)
+      await redisCache.get<DashboardTypes['overView']>(cacheKey)
     if (cachedData) {
       return { ...cachedData }
     }
@@ -32,7 +32,7 @@ export const dashboardService = {
       DashboardRepo.upcommingTasks(param),
       DashboardRepo.recentDeals(param),
     ])
-    const overview: DashboardOverview['overView'] = {
+    const overview: DashboardTypes['overView'] = {
       stats: {
         deals: dealsStats,
         clients: clientsStats,
@@ -83,7 +83,7 @@ export const dashboardService = {
     param: VDashboard.organizationId,
     query: VDashboard.revenueQuery,
   ) => {
-    const chart: DashboardOverview['revenue']['chart'] =
+    const chart: DashboardTypes['revenue']['chart'] =
       await DashboardRepo.revenueChart({ ...param, ...query })
     const totalWonValue = chart.reduce((sum, curr) => sum + curr.wonValue, 0)
     const totalLostValue = chart.reduce((sum, curr) => sum + curr.lostValue, 0)
@@ -93,9 +93,11 @@ export const dashboardService = {
     const averageWonDealsValue =
       totalWonDeals > 0 ? totalWonValue / totalWonDeals : 0
     const averageLostDealsValue =
-      totalLostDeals > 0 ? totalLostValue / totalLostDeals : 0
+      totalLostDeals > 0
+        ? Number((totalLostValue / totalLostDeals).toFixed(3))
+        : 0
     const winRate = totalDeals > 0 ? (totalWonDeals / totalDeals) * 100 : 0
-    const stats: DashboardOverview['revenue']['stats'] = {
+    const stats: DashboardTypes['revenue']['stats'] = {
       totalWonValue,
       totalLostValue,
       totalWonDeals,
@@ -106,7 +108,13 @@ export const dashboardService = {
     }
     return { chart, stats }
   },
-  teamPerformance: async (request: FastifyRequest, reply: FastifyReply) => {
-    
+  revenueForecast: async (
+    param: VDashboard.organizationId,
+    query: VDashboard.revenueForecastQuery,
+  ) => {
+    const stats: DashboardTypes['dealsForecastRevenue']['stats'] =
+      await DashboardRepo.dealsForecastStats({ ...param, ...query })
+    return { stats }
   },
+  teamPerformance: async (request: FastifyRequest, reply: FastifyReply) => {},
 }

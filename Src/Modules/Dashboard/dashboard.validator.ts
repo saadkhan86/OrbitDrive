@@ -15,8 +15,26 @@ export const dashboardValidator = {
       message: 'From date must be before or equal to To date',
       path: ['to'],
     }),
+
+  revenueForecastQuery: z
+    .object({
+      from: z.coerce.date().default(() => new Date()),
+      to: z.coerce.date().default(() => {
+        const date = new Date()
+        date.setDate(date.getDate() + 30)
+        return date
+      }),
+      groupBy: z.enum(['day', 'week', 'month', 'year']).default('month'),
+    })
+    .refine((data) => !data.from || !data.to || data.from <= data.to, {
+      message: 'From date must be before or equal to To date',
+      path: ['to'],
+    }),
 }
 export declare namespace VDashboard {
   type organizationId = z.infer<typeof dashboardValidator.organizationId>
   type revenueQuery = z.infer<typeof dashboardValidator.revenueQuery>
+  type revenueForecastQuery = z.infer<
+    typeof dashboardValidator.revenueForecastQuery
+  >
 }

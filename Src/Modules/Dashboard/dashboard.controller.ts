@@ -24,4 +24,15 @@ export const dashboardController = {
       data: { result: revenue },
     })
   },
+  revenueForecast: async (request:FastifyRequest,reply:FastifyReply) => {
+    const forecast = await dashboardService.revenueForecast(
+      request.params as VDashboard.organizationId,
+      request.query as VDashboard.revenueForecastQuery,
+    )
+    reply.status(200).send({
+      success: true,
+      message: 'Dashboard revenue forecast retrieved successfully',
+      data: { result: forecast },
+    })
+  },
 }

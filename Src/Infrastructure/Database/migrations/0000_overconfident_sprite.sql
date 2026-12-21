@@ -69,13 +69,15 @@ CREATE TABLE "conversations" (
 CREATE TABLE "deals" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"organization_id" uuid NOT NULL,
+	"assigned_to" uuid DEFAULT null,
 	"client_id" uuid NOT NULL,
 	"title" varchar(150) NOT NULL,
 	"value" numeric(12, 2) NOT NULL,
 	"currency" varchar(3) DEFAULT 'USD' NOT NULL,
 	"stage" "deal_stage" DEFAULT 'lead' NOT NULL,
-	"expected_close_date" timestamp with time zone,
 	"description" text,
+	"expected_close_date" timestamp with time zone,
+	"actual_close_date" timestamp with time zone DEFAULT null,
 	"created_at" timestamp with time zone DEFAULT now(),
 	"updated_at" timestamp with time zone DEFAULT now(),
 	CONSTRAINT "deals_id_org_unique" UNIQUE("id","organization_id")
@@ -146,8 +148,8 @@ CREATE TABLE "tasks" (
 	"deal_id" uuid,
 	"title" varchar(255) NOT NULL,
 	"description" text,
-	"priority" varchar(50) NOT NULL,
-	"status" varchar(50) NOT NULL,
+	"priority" "task_priority" NOT NULL,
+	"status" "task_status" NOT NULL,
 	"due_date" timestamp with time zone,
 	"created_at" timestamp with time zone DEFAULT now(),
 	"updated_at" timestamp with time zone DEFAULT now()
@@ -180,8 +182,8 @@ ALTER TABLE "conversation_members" ADD CONSTRAINT "conversation_members_conversa
 ALTER TABLE "conversation_members" ADD CONSTRAINT "conversation_members_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "conversations" ADD CONSTRAINT "conversations_created_by_users_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "deals" ADD CONSTRAINT "deals_organization_id_organizations_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organizations"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "deals" ADD CONSTRAINT "deals_client_id_clients_id_fk" FOREIGN KEY ("client_id") REFERENCES "public"."clients"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "deals" ADD CONSTRAINT "deals_client_org_fk" FOREIGN KEY ("client_id","organization_id") REFERENCES "public"."clients"("id","organization_id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "deals" ADD CONSTRAINT "deals_assigned_usr_org_id_fk" FOREIGN KEY ("organization_id","assigned_to") REFERENCES "public"."organization_members"("organization_id","user_id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "messages" ADD CONSTRAINT "messages_conversation_id_conversations_id_fk" FOREIGN KEY ("conversation_id") REFERENCES "public"."conversations"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "messages" ADD CONSTRAINT "messages_sender_id_users_id_fk" FOREIGN KEY ("sender_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "notifications" ADD CONSTRAINT "notifications_organization_id_organizations_id_fk" FOREIGN KEY ("organization_id") REFERENCES "public"."organizations"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -203,6 +205,11 @@ CREATE UNIQUE INDEX "conversation_member_unique_idx" ON "conversation_members" U
 CREATE INDEX "conversation_member_joined_at_idx" ON "conversation_members" USING btree ("joined_at","id");--> statement-breakpoint
 CREATE INDEX "conversation_created_by_idx" ON "conversations" USING btree ("created_by");--> statement-breakpoint
 CREATE INDEX "conversation_id_created_at_idx" ON "conversations" USING btree ("id","created_at");--> statement-breakpoint
+CREATE INDEX "deals_org_idx" ON "deals" USING btree ("organization_id");--> statement-breakpoint
+CREATE INDEX "deals_org_assigned_idx" ON "deals" USING btree ("organization_id","assigned_to");--> statement-breakpoint
+CREATE INDEX "deals_org_stage_idx" ON "deals" USING btree ("organization_id","stage");--> statement-breakpoint
+CREATE INDEX "deals_expected_close_date_idx" ON "deals" USING btree ("expected_close_date");--> statement-breakpoint
+CREATE INDEX "deals_actual_close_date_idx" ON "deals" USING btree ("actual_close_date");--> statement-breakpoint
 CREATE INDEX "messages_conversation_created_idx" ON "messages" USING btree ("id","conversation_id","created_at");--> statement-breakpoint
 CREATE INDEX "notification_created_at_id_idx" ON "notifications" USING btree ("id","created_at");--> statement-breakpoint
 CREATE INDEX "tasks_org_createdAt_idx" ON "tasks" USING btree ("created_at","organization_id","id");--> statement-breakpoint
