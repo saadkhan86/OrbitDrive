@@ -85,6 +85,7 @@ class DealRepo {
     data: VDeal.update & VDeal.dealId & VDeal.organizationId,
   ) {
     let newData: Partial<typeof deals.$inferInsert> = {}
+    if (data.clientId) newData.clientId = data.clientId
     if (data.assignedTo) newData.assignedTo = data.assignedTo
     if (data.currency) newData.currency = data.currency
     if (data.description) newData.description = data.description
@@ -93,6 +94,9 @@ class DealRepo {
     if (data.stage) newData.stage = data.stage
     if (data.title) newData.title = data.title
     if (data.value) newData.value = data.value.toString()
+    if (data.stage == 'won' || data.stage == 'lost') {
+      newData.actualCloseDate = new Date()
+    }
     return (
       await tx
         .update(deals)

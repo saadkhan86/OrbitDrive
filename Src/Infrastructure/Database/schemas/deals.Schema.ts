@@ -53,7 +53,7 @@ export const deals = pgTable(
     }),
     actualCloseDate: timestamp('actual_close_date', {
       withTimezone: true,
-    }),
+    }).default(sql`null`),
     createdAt: timestamp('created_at', {
       withTimezone: true,
     }).defaultNow(),
