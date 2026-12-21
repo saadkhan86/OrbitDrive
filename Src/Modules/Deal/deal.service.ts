@@ -76,22 +76,17 @@ export const dealService = {
     for (const key of Object.keys(body) as (keyof VDeal.update)[]) {
       const oldValue = prev[key as keyof typeof prev]
       const newValue = body[key as keyof typeof body]
-
       if (newValue === undefined || oldValue === newValue) continue
-
       previous[key] = oldValue
       updated[key] = newValue
     }
-
     const updatedDeal = await db.transaction(async (tx) => {
       const updated = await DealRepo.update(tx, {
         dealId: param.dealId,
         organizationId: param.organizationId,
         ...body,
       })
-
       if (!updated) throw new CustomError(500)
-
       if (Object.keys(updated).length > 0) {
         await AuditLogRepo.create(tx, {
           organizationId: updated.organizationId,
@@ -105,10 +100,8 @@ export const dealService = {
           },
         })
       }
-
       return updated
     })
-
     return updatedDeal
   },
   delete: async (

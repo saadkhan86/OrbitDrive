@@ -85,6 +85,7 @@ class DealRepo {
     data: VDeal.update & VDeal.dealId & VDeal.organizationId,
   ) {
     let newData: Partial<typeof deals.$inferInsert> = {}
+    if (data.assignedTo) newData.assignedTo = data.assignedTo
     if (data.currency) newData.currency = data.currency
     if (data.description) newData.description = data.description
     if (data.expectedCloseDate)

@@ -1,5 +1,6 @@
 import {
   foreignKey,
+  index,
   numeric,
   pgEnum,
   pgTable,
@@ -46,10 +47,13 @@ export const deals = pgTable(
       .notNull()
       .default('USD'),
     stage: dealStageEnum('stage').notNull().default('lead'),
+    description: text('description'),
     expectedCloseDate: timestamp('expected_close_date', {
       withTimezone: true,
     }),
-    description: text('description'),
+    actualCloseDate: timestamp('actual_close_date', {
+      withTimezone: true,
+    }),
     createdAt: timestamp('created_at', {
       withTimezone: true,
     }).defaultNow(),
@@ -72,5 +76,10 @@ export const deals = pgTable(
       ],
       name: 'deals_assigned_usr_org_id_fk',
     }).onDelete('restrict'),
+    index('deals_org_idx').on(table.organizationId),
+    index('deals_org_assigned_idx').on(table.organizationId, table.assignedTo),
+    index('deals_org_stage_idx').on(table.organizationId, table.stage),
+    index('deals_expected_close_date_idx').on(table.expectedCloseDate),
+    index('deals_actual_close_date_idx').on(table.actualCloseDate),
   ],
 )

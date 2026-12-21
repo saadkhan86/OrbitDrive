@@ -44,7 +44,6 @@ export const dealController = {
       request.params as VDeal.dealId & VDeal.organizationId,
       request.body as VDeal.update,
     )
-
     return reply.code(200).send({
       success: true,
       message: 'deal updated successfully',
@@ -56,7 +55,6 @@ export const dealController = {
       request.user as VAuth.userId,
       request.params as VDeal.organizationId & VDeal.dealId,
     )
-
     return reply.code(204).send({
       success: true,
       message: 'Deal deleted successfully',
