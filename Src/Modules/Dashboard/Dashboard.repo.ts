@@ -206,32 +206,35 @@ class DashboardRepo {
   public async dealsForecastStats(
     data: VDashboard.revenueForecastQuery & VDashboard.organizationId,
   ) {
-    const weightedRevenue = sql<number>`COALESCE(SUM(
-      ${deals.value} * 
-      CASE ${deals.stage}
-        WHEN 'lead' THEN ${stageProbability.lead}::int
-        WHEN 'qualified' THEN ${stageProbability.qualified}::int
-        WHEN 'proposal' THEN ${stageProbability.proposal}::int
-        WHEN 'negotiation' THEN ${stageProbability.negotiation}::int
-        ELSE 0
-      END
-    ),0)
-    `
+    const conditions = [
+      eq(deals.organizationId, data.organizationId),
+      inArray(deals.stage, openStages),
+      gte(deals.expectedCloseDate, data.from),
+      lte(deals.expectedCloseDate, data.to),
+    ]
+    const weightedRevenue = sql<number>`ROUND(COALESCE(SUM(
+    ${deals.value} *
+    CASE ${deals.stage}
+      WHEN 'lead' THEN ${stageProbability.lead}::int
+      WHEN 'qualified' THEN ${stageProbability.qualified}::int
+      WHEN 'proposal' THEN ${stageProbability.proposal}::int
+      WHEN 'negotiation' THEN ${stageProbability.negotiation}::int
+      ELSE 0
+    END / 100.0
+  ), 0),2)`
+
     return (
       await db
         .select({
-          expectedRevenue: sql<number>`COALESCE(SUM(${deals.value}),0)`,
+          expectedRevenue: sql<number>`COALESCE(SUM(${deals.value}), 0)`,
           weightedRevenue,
-          upcomingDeals: sql<number>`COUNT(*) FILTER (WHERE ${deals.expectedCloseDate} >= ${new Date(data.from)} AND ${deals.expectedCloseDate} <= ${new Date(data.to)})`,
-          overdueDeals: sql<number>`COUNT(*) FILTER(WHERE ${deals.expectedCloseDate} < ${new Date()})`,
+          upcomingDeals: sql<number>`COUNT(*)`,
+          overdueDeals: sql<number>`COUNT(*) FILTER (
+          WHERE ${deals.expectedCloseDate} < NOW()
+        )`,
         })
         .from(deals)
-        .where(
-          and(
-            eq(deals.organizationId, data.organizationId),
-            inArray(deals.stage, openStages),
-          ),
-        )
+        .where(and(...conditions))
     )[0]
   }
   public async dealsForecastChart(
@@ -245,15 +248,15 @@ class DashboardRepo {
       lte(deals.expectedCloseDate, data.to),
     ]
     const period = sql<string>`DATE_TRUNC(${sql.raw(`'${data.groupBy}'`)},${deals.expectedCloseDate})::text`
-    const weightedRevenue = sql<number>`COALESCE(SUM(${deals.value} * 
+    const weightedRevenue = sql<number>`ROUND(COALESCE(SUM(${deals.value} * 
         CASE ${deals.stage}
         WHEN 'lead' THEN ${stageProbability.lead}::int
         WHEN 'qualified' THEN ${stageProbability.qualified}::int
         WHEN 'proposal' THEN ${stageProbability.proposal}::int
         WHEN 'negotiation' THEN ${stageProbability.negotiation}::int
         ELSE 0
-      END
-    ),0)`
+      END / 100.0
+    ),0),2)`
     return await db
       .select({
         period,
