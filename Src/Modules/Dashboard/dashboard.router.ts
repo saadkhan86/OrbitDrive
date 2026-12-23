@@ -38,5 +38,112 @@ export const dashboardRouter = async (app: FastifyInstance) => {
     },
     dashboardController.revenueForecast,
   )
-  app.get('/team-performance')
+  app.get(
+    '/team-performance',
+    {
+      schema: {
+        summary: 'Team Progresss',
+        params: dashboardValidator.organizationId,
+      },
+    },
+    dashboardController.teamPerformance,
+  )
+  //   {
+  //   "success": true,
+  //   "message": "Team performance retrieved successfully",
+  //   "data": {
+  //     "result": {
+  //       "stats": {
+  //         "totalMembers": 20,
+  //         "activeMembers": 18,
+
+  //         "totalDeals": 120,
+  //         "wonDeals": 45,
+  //         "lostDeals": 15,
+  //         "openDeals": 60,
+  //         "completedDeals": 60,
+  //         "dealCompletionRate": 50,
+  //         "winRate": 75,
+
+  //         "totalTasks": 200,
+  //         "completedTasks": 150,
+  //         "pendingTasks": 30,
+  //         "overdueTasks": 20,
+  //         "taskCompletionRate": 75
+  //       },
+
+  //       "members": [
+  //         {
+  //           "userId": "uuid",
+  //           "name": "John Doe",
+  //           "email": "john@example.com",
+  //           "avatar": null,
+
+  //           "deals": {
+  //             "assigned": 20,
+  //             "won": 9,
+  //             "lost": 3,
+  //             "open": 8,
+  //             "completed": 12,
+  //             "completionRate": 60,
+  //             "winRate": 75
+  //           },
+
+  //           "tasks": {
+  //             "assigned": 20,
+  //             "completed": 15,
+  //             "pending": 3,
+  //             "overdue": 2,
+  //             "completionRate": 75
+  //           }
+  //         }
+  //       ],
+
+  //       "charts": {
+  //         "dealsPerformance": [
+  //           {
+  //             "userId": "uuid",
+  //             "name": "John Doe",
+  //             "won": 9,
+  //             "lost": 3,
+  //             "open": 8
+  //           }
+  //         ],
+
+  //         "tasksPerformance": [
+  //           {
+  //             "userId": "uuid",
+  //             "name": "John Doe",
+  //             "completed": 15,
+  //             "pending": 3,
+  //             "overdue": 2
+  //           }
+  //         ],
+
+  //         "workloadDistribution": [
+  //           {
+  //             "userId": "uuid",
+  //             "name": "John Doe",
+  //             "assignedDeals": 20,
+  //             "assignedTasks": 20,
+  //             "totalWorkload": 40
+  //           }
+  //         ],
+
+  //         "productivityTrend": [
+  //           {
+  //             "period": "2026-12-01",
+  //             "completedDeals": 8,
+  //             "completedTasks": 25
+  //           },
+  //           {
+  //             "period": "2026-12-02",
+  //             "completedDeals": 5,
+  //             "completedTasks": 18
+  //           }
+  //         ]
+  //       }
+  //     }
+  //   }
+  // }
 }

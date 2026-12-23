@@ -6,8 +6,12 @@ export const dashboardValidator = {
   }),
   revenueQuery: z
     .object({
-      from: z.coerce.date().optional(),
-      to: z.coerce.date().optional(),
+      from: z.coerce.date().default(() => {
+        const date = new Date()
+        date.setDate(date.getDate() - 30)
+        return date
+      }),
+      to: z.coerce.date().default(() => new Date()),
       stage: z.enum(['all', 'won', 'lost']).default('all'),
       groupBy: z.enum(['day', 'week', 'month', 'year']).default('month'),
     })

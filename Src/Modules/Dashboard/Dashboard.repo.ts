@@ -323,6 +323,21 @@ class DashboardRepo {
       .orderBy(desc(deals.expectedCloseDate))
       .limit(data.limit)
   }
+  public async teamPerformanceStats(data: VDashboard.organizationId) {
+    return await db
+      .select({
+        totalMembers: sql<number>`COALESCE(COUNT(*), 0)::int`,
+        totalDeals: sql<number>`COALESCE(COUNT(*) FILTER (WHERE ${deals.stage} = 'won'), 0)::float8`,
+        wonDeals: sql<number>`COALESCE(SUM(${deals.value}) FILTER (WHERE ${deals.stage} = 'lost'), 0)::float8`,
+        lostDeals: sql<number>`COUNT(*) FILTER (WHERE ${deals.stage} = 'won')::int`,
+        openDeals: sql<number>`COALESCE(COUNT(*) FILTER (WHERE ${deals.stage} NOT IN ('won','lost')),0)::int`,
+        completedDeals: sql<number>`COALESCE(COUNT(*) FILTER (WHERE ${deals.stage} IN ('won','lost')))`,
+      })
+      .from(deals)
+      .where(eq(deals.organizationId, data.organizationId))
+      .orderBy(desc(deals.createdAt))
+      .limit(5)
+  }
 }
 
 export default new DashboardRepo()

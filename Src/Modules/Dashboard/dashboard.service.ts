@@ -122,5 +122,7 @@ export const dashboardService = {
     }
     return { ...forecast }
   },
-  teamPerformance: async (request: FastifyRequest, reply: FastifyReply) => {},
+  teamPerformance: async (param: VDashboard.organizationId) => {
+    const stats = await DashboardRepo.teamPerformanceStats(param)
+  },
 }
