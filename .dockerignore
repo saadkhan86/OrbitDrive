@@ -6,3 +6,4 @@ dist
 !.env.docker
 npm-debug.log
 coverage
+.openpost

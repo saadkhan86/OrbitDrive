@@ -27,11 +27,11 @@ services:
       POSTGRES_PASSWORD: orbitdrive
       POSTGRES_DB: orbitdrive
     ports:
-      - '5432:5432'
+      - '5433:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U orbit -d orbitdrive']
+      test: ['CMD-SHELL', 'pg_isready -U saad_orbitdrive -d orbitdrive']
       interval: 5s
       timeout: 5s
       retries: 5
@@ -41,7 +41,7 @@ services:
     container_name: orbit-redis
     restart: unless-stopped
     ports:
-      - '6379:6379'
+      - '6380:6379'
     volumes:
       - redis_data:/data
     healthcheck:
