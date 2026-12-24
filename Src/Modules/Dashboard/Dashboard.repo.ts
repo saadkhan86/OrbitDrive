@@ -123,28 +123,17 @@ class DashboardRepo {
   }
   public async recentDeals(data: VDashboard.organizationId) {
     return await db
-      .select({
-        ...dealRefColumns,
-        client: { ...clientRefColumns },
-      })
+      .select()
       .from(deals)
-      .leftJoin(clients, eq(deals.clientId, clients.id))
       .where(eq(deals.organizationId, data.organizationId))
       .orderBy(desc(deals.createdAt))
       .limit(5)
   }
   public async recentActivities(data: VDashboard.organizationId) {
     return await db
-      .select({
-        ...activityRefColumns,
-        user: { ...userRefColumns },
-        client: { ...clientRefColumns },
-        deal: { ...dealRefColumns },
-      })
+      .select()
       .from(activities)
-      .leftJoin(users, eq(activities.userId, users.id))
       .leftJoin(clients, eq(activities.clientId, clients.id))
-      .leftJoin(deals, eq(activities.dealId, deals.id))
       .where(eq(activities.organizationId, data.organizationId))
       .orderBy(desc(activities.createdAt))
       .limit(5)
