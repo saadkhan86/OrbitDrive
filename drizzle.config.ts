@@ -6,6 +6,6 @@ export default defineConfig({
   out: './Src/Infrastructure/Database/migrations',
   dialect: 'postgresql',
   dbCredentials: {
-    url: 'postgresql://postgres:sk8613013@localhost:5432/orbitdrive',
+    url: process.env.DATABASE_URI!,
   },
 })
