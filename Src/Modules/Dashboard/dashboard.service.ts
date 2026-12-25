@@ -123,6 +123,11 @@ export const dashboardService = {
     return { ...forecast }
   },
   teamPerformance: async (param: VDashboard.organizationId) => {
-    const stats = await DashboardRepo.teamPerformanceStats(param)
+    const stats: DashboardTypes['teamPerformance']['stats'] = {
+      members: await DashboardRepo.membersStats(param),
+      deals: await DashboardRepo.dealsStats(param),
+      tasks: await DashboardRepo.tasksStatsByStatus(param),
+    }
+    const membersPerformance:
   },
 }

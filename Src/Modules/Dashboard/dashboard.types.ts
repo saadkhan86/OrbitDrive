@@ -63,6 +63,16 @@ export type DashboardTypes = {
     upcomingDeals: Awaited<ReturnType<typeof DashboardRepo.dealsUpcoming>>
     overdueDeals: Awaited<ReturnType<typeof DashboardRepo.dealsOverdue>>
   }
+  teamPerformance: {
+    stats: {
+      members: Awaited<ReturnType<typeof DashboardRepo.membersStats>>
+      deals: Awaited<ReturnType<typeof DashboardRepo.dealsStats>>
+      tasks: Awaited<ReturnType<typeof DashboardRepo.tasksStatsByStatus>>
+    }
+  }
+  membersPerformance: {
+    
+  }
 }
 
 export const stageProbability = {
