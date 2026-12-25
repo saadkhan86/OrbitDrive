@@ -353,14 +353,15 @@ class DashboardRepo {
   public async dealsPerformance(data: VDashboard.organizationId) {
     return await db
       .select({
+        userId: deals.assignedTo,
         assigned: count(),
         completed: sum(
           sql`CASE WHEN ${deals.stage} IN ('lost','won') THEN 1 ELSE 0  END`,
         ),
-        won: sum(sql`CASE ${deals.stage} = 'won' THEN 1 ELSE 0 END`),
-        lost: sum(sql`CASE ${deals.stage} = 'lost' THEN 1 ELSE 0 END`),
+        won: sum(sql`CASE WHEN ${deals.stage} = 'won' THEN 1 ELSE 0 END`),
+        lost: sum(sql`CASE WHEN ${deals.stage} = 'lost' THEN 1 ELSE 0 END`),
         open: sum(
-          sql`CASE ${deals.stage} NOT IN ('won','lost') THEN 1 ELSE 0 END`,
+          sql`CASE WHEN ${deals.stage} NOT IN ('won','lost') THEN 1 ELSE 0 END`,
         ),
       })
       .from(deals)
