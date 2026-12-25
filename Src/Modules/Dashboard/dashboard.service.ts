@@ -128,6 +128,7 @@ export const dashboardService = {
       deals: await DashboardRepo.dealsStats(param),
       tasks: await DashboardRepo.tasksStatsByStatus(param),
     }
-    const membersPerformance:
+    const members = await DashboardRepo.members(param)
+    return { members, stats }
   },
 }
