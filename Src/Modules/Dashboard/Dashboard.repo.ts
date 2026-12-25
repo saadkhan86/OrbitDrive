@@ -12,6 +12,7 @@ import {
   notInArray,
   SQL,
   sql,
+  sum,
 } from 'drizzle-orm'
 import { db } from '../../Infrastructure/Database/config/database.config'
 import { clients } from '../../Infrastructure/Database/schemas/clients.Schema'
@@ -317,13 +318,59 @@ class DashboardRepo {
     return await db
       .select({
         ...organizationMemberRefColumns,
-        user: {
+        member: {
           ...userRefColumns,
         },
       })
       .from(organization_members)
       .innerJoin(users, eq(organization_members.userId, users.id))
       .where(eq(organization_members.organizationId, data.organizationId))
+  }
+  public async tasksPerformance(data: VDashboard.organizationId) {
+    return await db
+      .select({
+        userId: tasks.assignedTo,
+        assigned: count(),
+        completed: sum(
+          sql`CASE WHEN ${tasks.status}='completed' THEN 1 ELSE 0 END`,
+        ),
+        pending: sum(
+          sql`CASE WHEN ${tasks.status} IN ('in_progress','todo') THEN 1 ELSE 0 END`,
+        ),
+        overdue: sum(
+          sql`CASE WHEN ${tasks.dueDate} < NOW() AND ${tasks.status} NOT IN ('completed','cancelled') THEN 1 ELSE 0 END`,
+        ),
+      })
+      .from(tasks)
+      .where(
+        and(
+          eq(tasks.organizationId, data.organizationId),
+          isNotNull(tasks.assignedTo),
+        ),
+      )
+      .groupBy(tasks.assignedTo)
+  }
+  public async dealsPerformance(data: VDashboard.organizationId) {
+    return await db
+      .select({
+        assigned: count(),
+        completed: sum(
+          sql`CASE WHEN ${deals.stage} IN ('lost','won') THEN 1 ELSE 0  END`,
+        ),
+        won: sum(sql`CASE ${deals.stage} = 'won' THEN 1 ELSE 0 END`),
+        lost: sum(sql`CASE ${deals.stage} = 'lost' THEN 1 ELSE 0 END`),
+        open: sum(
+          sql`CASE ${deals.stage} NOT IN ('won','lost') THEN 1 ELSE 0 END`,
+        ),
+      })
+      .from(deals)
+      .where(
+        and(
+          isNotNull(deals.assignedTo),
+          eq(deals.organizationId, data.organizationId),
+        ),
+      )
+      .groupBy(deals.assignedTo)
   }
 }
 
