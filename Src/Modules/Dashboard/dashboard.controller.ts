@@ -38,6 +38,7 @@ export const dashboardController = {
   teamPerformance: async (request: FastifyRequest, reply: FastifyReply) => {
     const data = await dashboardService.teamPerformance(
       request.params as VDashboard.organizationId,
+      request.query as VDashboard.teamPerformanceQuery,
     )
     reply.status(200).send({
       success: true,

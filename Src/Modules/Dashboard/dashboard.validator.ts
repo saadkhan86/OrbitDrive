@@ -38,11 +38,23 @@ export const dashboardValidator = {
       message: 'From date must be before or equal to To date',
       path: ['to'],
     }),
+  teamPerformanceQuery: z.object({
+    from: z.coerce.date().default(() => new Date()),
+    to: z.coerce.date().default(() => {
+      const date = new Date()
+      date.setDate(date.getDate() + 30)
+      return date
+    }),
+    groupBy: z.enum(['day', 'week', 'month', 'year']).default('month'),
+  }),
 }
 export declare namespace VDashboard {
   type organizationId = z.infer<typeof dashboardValidator.organizationId>
   type revenueQuery = z.infer<typeof dashboardValidator.revenueQuery>
   type revenueForecastQuery = z.infer<
     typeof dashboardValidator.revenueForecastQuery
+  >
+  type teamPerformanceQuery = z.infer<
+    typeof dashboardValidator.teamPerformanceQuery
   >
 }

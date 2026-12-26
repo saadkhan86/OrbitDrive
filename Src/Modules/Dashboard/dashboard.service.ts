@@ -123,7 +123,10 @@ export const dashboardService = {
     }
     return { ...forecast }
   },
-  teamPerformance: async (param: VDashboard.organizationId) => {
+  teamPerformance: async (
+    param: VDashboard.organizationId,
+    query: VDashboard.teamPerformanceQuery,
+  ) => {
     const stats: DashboardTypes['teamPerformance']['stats'] = {
       members: await DashboardRepo.membersStats(param),
       deals: await DashboardRepo.dealsStats(param),
@@ -140,7 +143,14 @@ export const dashboardService = {
         return new Map(deals.map((deal) => [deal.userId, deal]))
       },
     )
-
+    const dealsTrends = await DashboardRepo.completedDealsTrends({
+      ...query,
+      ...param,
+    })
+    const tasksTrends = await DashboardRepo.completedTasksTrends({
+      ...query,
+      ...param,
+    })
     const membersPerformance: DashboardTypes['teamPerformance']['members'] =
       members.map((member) => {
         return {
@@ -152,9 +162,7 @@ export const dashboardService = {
     const performanceChart: DashboardTypes['teamPerformance']['charts'] = {
       dealsPerformance: members.map((member) => {
         return {
-          id: member.user.id,
-          name: member.user.fullName,
-          profile: member.user.profile?.avatar,
+          user: member.user,
           won: Number(dealsMap.get(member.user.id)?.won ?? 0),
           lost: Number(dealsMap.get(member.user.id)?.lost ?? 0),
           open: Number(dealsMap.get(member.user.id)?.open ?? 0),
@@ -162,14 +170,25 @@ export const dashboardService = {
       }),
       tasksPerformance: members.map((member) => {
         return {
-          id: member.user.id,
-          name: member.user.fullName,
-          profile: member.user.profile?.avatar,
+          user: member.user,
           completed: Number(tasksMap.get(member.user.id)?.completed ?? 0),
           pending: Number(tasksMap.get(member.user.id)?.pending ?? 0),
           overdue: Number(tasksMap.get(member.user.id)?.overdue ?? 0),
         }
       }),
+      workloadDistribution: members.map((member) => {
+        return {
+          user: member.user,
+          assignedDeals: Number(dealsMap.get(member.user.id)?.assigned ?? 0),
+          assignedTasks: Number(tasksMap.get(member.user.id)?.assigned ?? 0),
+          totalWorkload: Number(
+            (dealsMap.get(member.user.id)?.assigned ?? 0) +
+              (tasksMap.get(member.user.id)?.assigned ?? 0),
+          ),
+        }
+      }),
+      dealsTrends,
+      tasksTrends,
     }
     const teamPerformance: DashboardTypes['teamPerformance'] = {
       stats,

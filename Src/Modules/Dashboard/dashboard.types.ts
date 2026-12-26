@@ -79,21 +79,29 @@ export type DashboardTypes = {
     })[]
     charts: {
       dealsPerformance: {
-        id: string
-        name: string
-        profile: any
+        user: Awaited<ReturnType<typeof DashboardRepo.members>>[number]['user']
         won: number
         lost: number
         open: number
       }[]
       tasksPerformance: {
-        id: string
-        name: string
-        profile: any
+        user: Awaited<ReturnType<typeof DashboardRepo.members>>[number]['user']
         completed: number
         pending: number
         overdue: number
       }[]
+      workloadDistribution: {
+        user: Awaited<ReturnType<typeof DashboardRepo.members>>[number]['user']
+        assignedDeals: number
+        assignedTasks: number
+        totalWorkload: number
+      }[]
+      dealsTrends: Awaited<
+        ReturnType<typeof DashboardRepo.completedDealsTrends>
+      >
+      tasksTrends: Awaited<
+        ReturnType<typeof DashboardRepo.completedTasksTrends>
+      >
     }
   }
 }

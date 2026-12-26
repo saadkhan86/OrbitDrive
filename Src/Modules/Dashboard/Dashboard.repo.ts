@@ -377,6 +377,51 @@ class DashboardRepo {
       )
       .groupBy(deals.assignedTo)
   }
+  public async completedDealsTrends(
+    data: VDashboard.organizationId & VDashboard.teamPerformanceQuery,
+  ) {
+    const period = sql`date_trunc(${data.groupBy},${deals.actualCloseDate})`
+    return await db
+      .select({
+        period,
+        completedDeals: count(),
+      })
+      .from(deals)
+      .where(
+        and(
+          eq(deals.organizationId, data.organizationId),
+          inArray(deals.stage, ['won', 'lost']),
+          isNotNull(deals.actualCloseDate),
+          gte(deals.actualCloseDate, data.from),
+          lte(deals.actualCloseDate, data.to),
+        ),
+      )
+      .groupBy(period)
+      .orderBy(period)
+  }
+  public async completedTasksTrends(
+    data: VDashboard.teamPerformanceQuery & VDashboard.organizationId,
+  ) {
+    const period = sql`date_trunc(${data.groupBy}, ${tasks.dueDate})`
+
+    return db
+      .select({
+        period,
+        completedTasks: count(),
+      })
+      .from(tasks)
+      .where(
+        and(
+          eq(tasks.organizationId, data.organizationId),
+          eq(tasks.status, 'completed'),
+          isNotNull(tasks.dueDate),
+          gte(tasks.dueDate, data.from),
+          lte(tasks.dueDate, data.to),
+        ),
+      )
+      .groupBy(period)
+      .orderBy(period)
+  }
 }
 
 export default new DashboardRepo()
