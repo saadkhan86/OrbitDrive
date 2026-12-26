@@ -127,6 +127,12 @@ export const dashboardService = {
     param: VDashboard.organizationId,
     query: VDashboard.teamPerformanceQuery,
   ) => {
+    const key = `teamPerformance:${param.organizationId}:${query.from}:${query.to}:${query.groupBy}`
+    const cachedData =
+      await redisCache.get<DashboardTypes['teamPerformance']>(key)
+    if (cachedData) {
+      return { ...cachedData }
+    }
     const stats: DashboardTypes['teamPerformance']['stats'] = {
       members: await DashboardRepo.membersStats(param),
       deals: await DashboardRepo.dealsStats(param),
@@ -195,6 +201,7 @@ export const dashboardService = {
       members: membersPerformance,
       charts: performanceChart,
     }
+    await redisCache.set(key, teamPerformance)
     return { ...teamPerformance }
   },
 }

@@ -380,7 +380,6 @@ class DashboardRepo {
   public async completedDealsTrends(
     data: VDashboard.organizationId & VDashboard.teamPerformanceQuery,
   ) {
-    console.log(data)
     const period = sql<string>`DATE_TRUNC(${sql.raw(`'${data.groupBy}'`)}, ${deals.actualCloseDate})`
     return await db
       .select({
