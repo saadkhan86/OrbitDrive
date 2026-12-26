@@ -38,15 +38,20 @@ export const dashboardValidator = {
       message: 'From date must be before or equal to To date',
       path: ['to'],
     }),
-  teamPerformanceQuery: z.object({
-    from: z.coerce.date().default(() => new Date()),
-    to: z.coerce.date().default(() => {
-      const date = new Date()
-      date.setDate(date.getDate() + 30)
-      return date
+  teamPerformanceQuery: z
+    .object({
+      from: z.coerce.date().default(() => {
+        const date = new Date()
+        date.setDate(date.getDate() - 30)
+        return date
+      }),
+      to: z.coerce.date().default(() => new Date()),
+      groupBy: z.enum(['day', 'week', 'month', 'year']).default('month'),
+    })
+    .refine((data) => data.to > new Date(), {
+      message: 'End date cannot be in the future',
+      path: ['to'],
     }),
-    groupBy: z.enum(['day', 'week', 'month', 'year']).default('month'),
-  }),
 }
 export declare namespace VDashboard {
   type organizationId = z.infer<typeof dashboardValidator.organizationId>

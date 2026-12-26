@@ -380,7 +380,8 @@ class DashboardRepo {
   public async completedDealsTrends(
     data: VDashboard.organizationId & VDashboard.teamPerformanceQuery,
   ) {
-    const period = sql<string>`date_trunc(${sql.raw(`'${data.groupBy}'`)}, ${deals.actualCloseDate})`
+    console.log(data)
+    const period = sql<string>`DATE_TRUNC(${sql.raw(`'${data.groupBy}'`)}, ${deals.actualCloseDate})`
     return await db
       .select({
         period,
@@ -402,8 +403,7 @@ class DashboardRepo {
   public async completedTasksTrends(
     data: VDashboard.teamPerformanceQuery & VDashboard.organizationId,
   ) {
-    const period = sql<string>`date_trunc(${sql.raw(`'${data.groupBy}'`)}, ${tasks.dueDate})`
-
+    const period = sql<string>`DATE_TRUNC(${sql.raw(`'${data.groupBy}'`)}, ${tasks.dueDate})`
     return db
       .select({
         period,
