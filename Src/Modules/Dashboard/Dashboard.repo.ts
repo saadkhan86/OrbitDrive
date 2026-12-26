@@ -318,7 +318,7 @@ class DashboardRepo {
     return await db
       .select({
         ...organizationMemberRefColumns,
-        member: {
+        user: {
           ...userRefColumns,
         },
       })
@@ -332,13 +332,13 @@ class DashboardRepo {
         userId: tasks.assignedTo,
         assigned: count(),
         completed: sum(
-          sql`CASE WHEN ${tasks.status}='completed' THEN 1 ELSE 0 END`,
+          sql<number>`CASE WHEN ${tasks.status}='completed' THEN 1 ELSE 0 END`,
         ),
         pending: sum(
-          sql`CASE WHEN ${tasks.status} IN ('in_progress','todo') THEN 1 ELSE 0 END`,
+          sql<number>`CASE WHEN ${tasks.status} IN ('in_progress','todo') THEN 1 ELSE 0 END`,
         ),
         overdue: sum(
-          sql`CASE WHEN ${tasks.dueDate} < NOW() AND ${tasks.status} NOT IN ('completed','cancelled') THEN 1 ELSE 0 END`,
+          sql<number>`CASE WHEN ${tasks.dueDate} < NOW() AND ${tasks.status} NOT IN ('completed','cancelled') THEN 1 ELSE 0 END`,
         ),
       })
       .from(tasks)
@@ -356,12 +356,16 @@ class DashboardRepo {
         userId: deals.assignedTo,
         assigned: count(),
         completed: sum(
-          sql`CASE WHEN ${deals.stage} IN ('lost','won') THEN 1 ELSE 0  END`,
+          sql<number>`CASE WHEN ${deals.stage} IN ('lost','won') THEN 1 ELSE 0  END`,
         ),
-        won: sum(sql`CASE WHEN ${deals.stage} = 'won' THEN 1 ELSE 0 END`),
-        lost: sum(sql`CASE WHEN ${deals.stage} = 'lost' THEN 1 ELSE 0 END`),
+        won: sum(
+          sql<number>`CASE WHEN ${deals.stage} = 'won' THEN 1 ELSE 0 END`,
+        ),
+        lost: sum(
+          sql<number>`CASE WHEN ${deals.stage} = 'lost' THEN 1 ELSE 0 END`,
+        ),
         open: sum(
-          sql`CASE WHEN ${deals.stage} NOT IN ('won','lost') THEN 1 ELSE 0 END`,
+          sql<number>`CASE WHEN ${deals.stage} NOT IN ('won','lost') THEN 1 ELSE 0 END`,
         ),
       })
       .from(deals)

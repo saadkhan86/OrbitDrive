@@ -1,4 +1,4 @@
-import { FastifyReply, FastifyRequest } from 'fastify'
+import { deals } from '../../Infrastructure/Database/schemas/deals.Schema'
 import { redisCache } from '../../Infrastructure/Redis/Caching/redis.caching'
 import DashboardRepo from './Dashboard.repo'
 import { DashboardTypes } from './dashboard.types'
@@ -96,7 +96,8 @@ export const dashboardService = {
       totalLostDeals > 0
         ? Number((totalLostValue / totalLostDeals).toFixed(3))
         : 0
-    const winRate = totalDeals > 0 ? (totalWonDeals / totalDeals) * 100 : 0
+    const winRate =
+      totalDeals > 0 ? Number((totalWonDeals / totalDeals) * 100).toFixed(2) : 0
     const stats: DashboardTypes['revenue']['stats'] = {
       totalWonValue,
       totalLostValue,
@@ -104,7 +105,7 @@ export const dashboardService = {
       totalLostDeals,
       averageWonDealsValue,
       averageLostDealsValue,
-      winRate,
+      winRate: Number(winRate),
     }
     return { chart, stats } as DashboardTypes['revenue']
   },
@@ -129,8 +130,52 @@ export const dashboardService = {
       tasks: await DashboardRepo.tasksStatsByStatus(param),
     }
     const members = await DashboardRepo.members(param)
-    const tasks = await DashboardRepo.tasksPerformance(param)
-    const deals = await DashboardRepo.dealsPerformance(param)
-    return { members, stats, tasks, deals }
+    const tasksMap = await DashboardRepo.tasksPerformance(param).then(
+      (tasks) => {
+        return new Map(tasks.map((task) => [task.userId, task]))
+      },
+    )
+    const dealsMap = await DashboardRepo.dealsPerformance(param).then(
+      (deals) => {
+        return new Map(deals.map((deal) => [deal.userId, deal]))
+      },
+    )
+
+    const membersPerformance: DashboardTypes['teamPerformance']['members'] =
+      members.map((member) => {
+        return {
+          ...member,
+          deals: dealsMap.get(member.user.id) ?? null,
+          tasks: tasksMap.get(member.user.id) ?? null,
+        }
+      })
+    const performanceChart: DashboardTypes['teamPerformance']['charts'] = {
+      dealsPerformance: members.map((member) => {
+        return {
+          id: member.user.id,
+          name: member.user.fullName,
+          profile: member.user.profile?.avatar,
+          won: Number(dealsMap.get(member.user.id)?.won ?? 0),
+          lost: Number(dealsMap.get(member.user.id)?.lost ?? 0),
+          open: Number(dealsMap.get(member.user.id)?.open ?? 0),
+        }
+      }),
+      tasksPerformance: members.map((member) => {
+        return {
+          id: member.user.id,
+          name: member.user.fullName,
+          profile: member.user.profile?.avatar,
+          completed: Number(tasksMap.get(member.user.id)?.completed ?? 0),
+          pending: Number(tasksMap.get(member.user.id)?.pending ?? 0),
+          overdue: Number(tasksMap.get(member.user.id)?.overdue ?? 0),
+        }
+      }),
+    }
+    const teamPerformance: DashboardTypes['teamPerformance'] = {
+      stats,
+      members: membersPerformance,
+      charts: performanceChart,
+    }
+    return { ...teamPerformance }
   },
 }

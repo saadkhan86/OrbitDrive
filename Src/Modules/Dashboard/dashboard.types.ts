@@ -69,9 +69,32 @@ export type DashboardTypes = {
       deals: Awaited<ReturnType<typeof DashboardRepo.dealsStats>>
       tasks: Awaited<ReturnType<typeof DashboardRepo.tasksStatsByStatus>>
     }
-  }
-  membersPerformance: {
-    
+    members: (Awaited<ReturnType<typeof DashboardRepo.members>>[number] & {
+      deals:
+        | Awaited<ReturnType<typeof DashboardRepo.dealsPerformance>>[number]
+        | null
+      tasks:
+        | Awaited<ReturnType<typeof DashboardRepo.tasksPerformance>>[number]
+        | null
+    })[]
+    charts: {
+      dealsPerformance: {
+        id: string
+        name: string
+        profile: any
+        won: number
+        lost: number
+        open: number
+      }[]
+      tasksPerformance: {
+        id: string
+        name: string
+        profile: any
+        completed: number
+        pending: number
+        overdue: number
+      }[]
+    }
   }
 }
 

@@ -1,4 +1,4 @@
-import z, { decodeAsync } from 'zod'
+import z from 'zod'
 
 export const conversationMemberValidator = {
   conversationId: z.object({
